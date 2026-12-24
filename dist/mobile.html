@@ -1,0 +1,6409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="微光巡林 - 治愈系探索射击 × 轻肉鸽搜打撤小游戏，竖屏单手畅玩，适配233乐园 H5 平台。" />
+  <title>微光巡林（手机版）· 治愈探索射击</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23DCECC6'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%A6%8A%3C/text%3E%3C/svg%3E" />
+  <style>
+/* =========================================================
+   《微光巡林》治愈绘本风样式表
+   色彩体系：暖羊皮纸奶油色 + 森林苔藓绿 + 蜜糖琥珀金 + 暖棕墨线
+   适配：9:16 竖屏移动端全屏（含安全区） + 桌面居中精致画框
+   ========================================================= */
+
+:root {
+  --bg-outer: #dfd8c4;
+  --paper: #fbf6e9;
+  --paper-soft: #f3ead3;
+  --paper-deep: #e7dab9;
+  --ink: #3b2b23;
+  --ink-muted: #705c4e;
+  --sage: #4c8c5e;
+  --sage-dark: #386e48;
+  --amber: #e89b35;
+  --amber-deep: #c97a1f;
+  --coral: #e46b65;
+  --teal: #3f9b8c;
+  --shadow-ink: 0 4px 0 rgba(59, 43, 35, 0.22);
+  --shadow-soft: 0 10px 28px rgba(59, 43, 35, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 30% 20%, #ece6d5 0%, #d4ccb6 100%);
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.app-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 460px;
+  max-height: 920px;
+  overflow: hidden;
+  background: #dcecc6;
+  box-shadow: 0 22px 60px rgba(49, 38, 28, 0.28);
+}
+
+@media (min-width: 520px) and (min-height: 680px) {
+  .game-stage {
+    height: min(94vh, 840px);
+    width: min(440px, calc(min(94vh, 840px) * 0.5625));
+    border-radius: 28px;
+    border: 4px solid #5a4435;
+  }
+}
+
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ================= 通用按钮与组件 ================= */
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  color: inherit;
+  transition: transform 0.12s ease, filter 0.12s ease, background-color 0.15s ease;
+}
+
+button:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #5ea56e 0%, #448455 100%);
+  color: #fffdf6;
+  font-weight: 800;
+  font-size: 16px;
+  padding: 13px 18px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  letter-spacing: 0.03em;
+}
+
+.btn-primary.big {
+  width: 100%;
+  font-size: 18px;
+  padding: 15px 20px;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.05);
+}
+
+.btn-accent {
+  background: linear-gradient(180deg, #f7be52 0%, #e19129 100%);
+  color: #3b2616;
+  font-weight: 800;
+  font-size: 15px;
+  padding: 12px 16px;
+  border-radius: 15px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.btn-secondary {
+  background: var(--paper-soft);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 rgba(59, 43, 35, 0.26);
+}
+
+.btn-secondary.full {
+  width: 100%;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-muted);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+.btn-ghost:hover {
+  background: rgba(59, 43, 35, 0.07);
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(251, 246, 233, 0.94);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px 0 rgba(59, 43, 35, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.icon-btn.sm {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+}
+
+.icon-btn.off {
+  opacity: 0.48;
+  filter: grayscale(0.8);
+}
+
+/* ================= 战斗 HUD ================= */
+
+.hud-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(10px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
+}
+
+.hud-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exp-bar-wrap {
+  position: relative;
+  height: 14px;
+  background: rgba(59, 43, 35, 0.42);
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+
+.exp-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #64d6b5 0%, #9df7d8 100%);
+  transition: width 0.16s ease-out;
+}
+
+.exp-level-tag {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  font-weight: 800;
+  color: #fffef8;
+  text-shadow: 0 1px 2px rgba(40, 26, 18, 0.9);
+}
+
+.hud-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hud-status-row button {
+  pointer-events: auto;
+}
+
+.hud-hp-group {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hp-bar-track {
+  position: relative;
+  flex: 1;
+  height: 22px;
+  background: rgba(59, 43, 35, 0.5);
+  border-radius: 11px;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+
+.hp-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #e76964 0%, #f5947d 100%);
+  transition: width 0.14s ease-out;
+}
+
+.hp-bar-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fffef9;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(45, 25, 18, 0.85);
+}
+
+.shield-pill {
+  background: #e5fbff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.hud-timer-box {
+  background: rgba(251, 246, 233, 0.92);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 3px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+
+.hud-timer {
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-phase {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--sage-dark);
+}
+
+.hud-bag-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bag-chip {
+  background: rgba(251, 246, 233, 0.88);
+  border: 1.8px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.boss-bar-wrap {
+  background: rgba(251, 246, 233, 0.94);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  padding: 6px 10px;
+  box-shadow: var(--shadow-ink);
+}
+
+.boss-bar-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.boss-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(59, 43, 35, 0.25);
+  overflow: hidden;
+}
+
+.boss-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #d65548 0%, #f3a14e 100%);
+  transition: width 0.12s ease;
+}
+
+.hud-toast {
+  position: absolute;
+  top: calc(108px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  background: rgba(59, 43, 35, 0.88);
+  color: #fff9e6;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 228, 132, 0.55);
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(32, 22, 14, 0.28);
+}
+
+.hud-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hud-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-width: 72%;
+}
+
+.skill-pip {
+  background: rgba(251, 246, 233, 0.92);
+  border: 1.8px solid var(--ink);
+  border-radius: 10px;
+  padding: 3px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.skill-pip.evolved {
+  background: #ffe89a;
+  border-color: #a15d12;
+}
+
+.dash-btn {
+  pointer-events: auto;
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe384 0%, #eeb03d 100%);
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+
+.dash-btn.cooling {
+  background: #cfc6b2;
+  opacity: 0.82;
+}
+
+.dash-icon {
+  font-size: 20px;
+}
+
+.dash-label {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.dash-cd {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(59, 43, 35, 0.65);
+  color: #fffef5;
+  font-size: 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================= 营地主界面 ================= */
+
+.overlay-screen {
+  position: absolute;
+  inset: 0;
+  padding: calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(
+    180deg,
+    rgba(251, 246, 233, 0.82) 0%,
+    rgba(246, 238, 217, 0.64) 44%,
+    rgba(251, 246, 233, 0.94) 100%
+  );
+  backdrop-filter: blur(2.5px);
+}
+
+.camp-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.resource-pills {
+  display: flex;
+  gap: 8px;
+}
+
+.res-pill {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 rgba(59, 43, 35, 0.2);
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-toggles {
+  display: flex;
+  gap: 6px;
+}
+
+.camp-hero {
+  text-align: center;
+  margin-top: 4px;
+}
+
+.fox-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  box-shadow: var(--shadow-ink);
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.game-title {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  text-shadow: 0 2px 0 rgba(255, 252, 240, 0.95);
+}
+
+.game-subtitle {
+  margin: 6px 0 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--sage-dark);
+}
+
+.camp-stats-line {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.biome-panel {
+  background: rgba(251, 246, 233, 0.94);
+  border: 2.5px solid var(--ink);
+  border-radius: 20px;
+  padding: 12px;
+  box-shadow: var(--shadow-soft);
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 9px;
+}
+
+.hint-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  background: var(--paper-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.biome-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.biome-card {
+  width: 100%;
+  text-align: left;
+  background: var(--paper-soft);
+  border: 2px solid rgba(59, 43, 35, 0.25);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.biome-card.selected {
+  background: #fff9e5;
+  border-color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.biome-card.locked {
+  opacity: 0.85;
+}
+
+.biome-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  border: 2px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.biome-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.biome-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.biome-mult {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(76, 140, 94, 0.16);
+  color: var(--sage-dark);
+}
+
+.biome-sub {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.biome-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.camp-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.camp-dock {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.dock-btn {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  padding: 9px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 rgba(59, 43, 35, 0.24);
+}
+
+.dock-btn.accent {
+  background: #fff2c7;
+}
+
+.dock-ico {
+  font-size: 18px;
+}
+
+/* ================= 弹窗与抽屉 ================= */
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(42, 31, 24, 0.56);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 30;
+}
+
+.modal-card {
+  width: 100%;
+  max-height: 90%;
+  overflow-y: auto;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  padding: 18px 16px;
+  box-shadow: 0 14px 36px rgba(34, 23, 15, 0.35);
+}
+
+.modal-header {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.modal-card h2 {
+  margin: 6px 0 4px;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.modal-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.badge-warm {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #ffe699;
+  border: 1.8px solid var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.skill-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.skill-card {
+  width: 100%;
+  text-align: left;
+  background: var(--paper-soft);
+  border: 2.2px solid var(--ink);
+  border-radius: 16px;
+  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-shadow: 0 3px 0 rgba(59, 43, 35, 0.2);
+}
+
+.skill-card.evolution {
+  background: linear-gradient(135deg, #fff5cf 0%, #ffe29a 100%);
+  border-color: #a85c10;
+}
+
+.skill-card:hover {
+  transform: translateY(-1px);
+  background: #fffdf4;
+}
+
+.skill-ico-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  flex-shrink: 0;
+}
+
+.skill-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.skill-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.skill-name {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.skill-lv-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.skill-desc {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.38;
+  color: var(--ink-muted);
+}
+
+.compact-card {
+  text-align: center;
+}
+
+.modal-icon-big {
+  font-size: 40px;
+  margin-bottom: 4px;
+}
+
+.modal-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.dual-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.result-card {
+  text-align: center;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 14px 0 10px;
+}
+
+.result-stat {
+  background: var(--paper-soft);
+  border: 1.8px solid rgba(59, 43, 35, 0.25);
+  border-radius: 13px;
+  padding: 9px 8px;
+}
+
+.result-stat-label {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.result-stat-val {
+  font-size: 18px;
+  font-weight: 900;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-relics {
+  background: #fff7dd;
+  border: 1.8px dashed #b98229;
+  border-radius: 13px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+/* 抽屉式天赋与图鉴 */
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sheet-header h2 {
+  margin: 0 0 2px;
+  font-size: 18px;
+}
+
+.sheet-wallet {
+  background: var(--paper-soft);
+  border: 1.8px solid rgba(59, 43, 35, 0.24);
+  border-radius: 12px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.upgrades-list,
+.codex-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upgrade-item,
+.codex-item {
+  background: var(--paper-soft);
+  border: 2px solid rgba(59, 43, 35, 0.24);
+  border-radius: 14px;
+  padding: 10px 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.upgrade-ico,
+.codex-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1.8px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.upgrade-info,
+.codex-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.upgrade-name,
+.codex-name {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.upgrade-bonus,
+.codex-desc {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.upgrade-buy-btn {
+  background: #ffe082;
+  border: 2px solid var(--ink);
+  border-radius: 11px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.upgrade-buy-btn:disabled {
+  background: #dfd8c8;
+  color: #877a6e;
+  border-color: rgba(59, 43, 35, 0.35);
+  cursor: default;
+}
+
+.codex-item.unknown {
+  opacity: 0.62;
+}
+
+.modal-card {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(112, 92, 78, 0.45) transparent;
+}
+
+.modal-card::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-card::-webkit-scrollbar-thumb {
+  background: rgba(112, 92, 78, 0.42);
+  border-radius: 999px;
+}
+
+.global-toast {
+  position: absolute;
+  top: calc(58px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 88%;
+  background: rgba(59, 43, 35, 0.92);
+  color: #fff8e4;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 228, 132, 0.5);
+  z-index: 50;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(32, 22, 14, 0.3);
+}
+
+/* ================= 双端适配：手机竖屏版 vs 电脑横屏版 ================= */
+
+.pc-only {
+  display: none;
+}
+
+.top-right-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mode-switch-btn {
+  background: #fff6dc;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 rgba(59, 43, 35, 0.22);
+  white-space: nowrap;
+}
+
+.mode-switch-btn:hover {
+  background: #ffe9a8;
+}
+
+.edition-pill {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(76, 140, 94, 0.14);
+  border: 1.5px solid rgba(56, 110, 72, 0.35);
+  color: var(--sage-dark);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.camp-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 0;
+  margin-top: 4px;
+}
+
+.camp-col-left,
+.camp-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hud-left-cluster {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hud-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-bottom-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 75%;
+}
+
+.aim-btn {
+  pointer-events: auto;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: rgba(251, 246, 233, 0.94);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px 0 rgba(59, 43, 35, 0.24);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.aim-btn.active {
+  background: #ffe285;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  box-shadow: 0 1.5px 0 rgba(59, 43, 35, 0.25);
+  margin: 0 1px;
+}
+
+.pc-guide-card {
+  background: rgba(251, 246, 233, 0.9);
+  border: 2px solid rgba(59, 43, 35, 0.35);
+  border-radius: 16px;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.pc-guide-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+
+.pc-guide-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.pc-keyhints {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: rgba(251, 246, 233, 0.84);
+  border: 1.5px solid rgba(59, 43, 35, 0.35);
+  border-radius: 12px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.dash-kbd {
+  font-size: 10px;
+  font-weight: 800;
+  opacity: 0.8;
+  margin-top: 1px;
+}
+
+.skill-hotkey {
+  display: none;
+}
+
+/* 电脑横屏宽视野模式 (PC Edition) */
+body[data-mode="pc"] .pc-only {
+  display: inline-flex;
+}
+
+body[data-mode="pc"] .pc-guide-card.pc-only {
+  display: block;
+}
+
+body[data-mode="pc"] .pc-keyhints.pc-only {
+  display: flex;
+}
+
+body[data-mode="mobile"] .pc-only {
+  display: none !important;
+}
+
+body[data-mode="pc"] .game-stage {
+  max-width: 1260px;
+  max-height: 760px;
+  width: min(96vw, 1220px);
+  height: min(92vh, 720px);
+  border-radius: 24px;
+  border: 4px solid #5a4435;
+}
+
+@media (max-width: 860px) {
+  body[data-mode="pc"] .game-stage {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    border: none;
+  }
+}
+
+body[data-mode="pc"] .overlay-screen {
+  padding: 18px 26px 22px;
+}
+
+body[data-mode="pc"] .camp-body {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  align-items: center;
+  gap: 28px;
+  width: 100%;
+  max-width: 940px;
+  margin: auto;
+}
+
+@media (max-width: 740px) {
+  body[data-mode="pc"] .camp-body {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    overflow-y: auto;
+  }
+}
+
+body[data-mode="pc"] .camp-col-left {
+  align-items: center;
+  gap: 14px;
+}
+
+body[data-mode="pc"] .game-title {
+  font-size: 40px;
+}
+
+body[data-mode="pc"] .pc-guide-card {
+  width: 100%;
+  max-width: 390px;
+}
+
+body[data-mode="pc"] .hud-layer {
+  padding: 12px 18px 18px;
+}
+
+body[data-mode="pc"] .hud-status-row {
+  align-items: flex-start;
+  gap: 16px;
+}
+
+body[data-mode="pc"] .hud-left-cluster {
+  max-width: 320px;
+}
+
+body[data-mode="pc"] .hud-timer-box {
+  padding: 5px 16px;
+  min-width: 112px;
+}
+
+body[data-mode="pc"] .hud-timer {
+  font-size: 16px;
+}
+
+body[data-mode="pc"] .boss-bar-wrap {
+  max-width: 480px;
+  width: 100%;
+  align-self: center;
+}
+
+body[data-mode="pc"] .hud-toast {
+  top: 96px;
+}
+
+body[data-mode="pc"] .dash-btn {
+  width: 74px;
+  height: 74px;
+}
+
+body[data-mode="pc"] .modal-card {
+  max-width: 490px;
+}
+
+body[data-mode="pc"] .modal-card.levelup-card {
+  max-width: 780px;
+  padding: 22px 22px 18px;
+}
+
+body[data-mode="pc"] .skill-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 680px) {
+  body[data-mode="pc"] .skill-choices {
+    grid-template-columns: 1fr;
+  }
+}
+
+body[data-mode="pc"] .skill-card {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 16px 14px 14px;
+  gap: 10px;
+}
+
+body[data-mode="pc"] .skill-ico-box {
+  width: 56px;
+  height: 56px;
+  font-size: 28px;
+}
+
+body[data-mode="pc"] .skill-title-row {
+  flex-direction: column;
+  gap: 5px;
+}
+
+body[data-mode="pc"] .skill-hotkey {
+  display: inline-flex;
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  border-radius: 7px;
+  background: var(--paper);
+  border: 1.6px solid var(--ink);
+}
+
+body[data-mode="pc"] .game-canvas.mouse-aim {
+  cursor: none;
+}
+
+/* 手机竖屏版强制保持精致竖屏画幅 */
+body[data-mode="mobile"] .game-stage {
+  max-width: 440px;
+  max-height: 920px;
+}
+
+
+</style>
+</head>
+<body data-default-mode="mobile">
+  <main id="app-shell" class="app-shell">
+    <section id="game-stage" class="game-stage" aria-label="微光巡林游戏画面">
+      <canvas id="game-canvas" class="game-canvas"></canvas>
+
+      <!-- ================= 战斗 HUD ================= -->
+      <div id="hud-layer" class="hud-layer hidden">
+        <div class="hud-top">
+          <div class="exp-bar-wrap">
+            <div id="hud-exp-fill" class="exp-bar-fill"></div>
+            <span id="hud-level" class="exp-level-tag">Lv.1</span>
+          </div>
+
+          <div class="hud-status-row">
+            <div class="hud-left-cluster">
+              <div class="hud-hp-group">
+                <div class="hp-bar-track">
+                  <div id="hud-hp-fill" class="hp-bar-fill"></div>
+                  <span id="hud-hp-text" class="hp-bar-text">100 / 100</span>
+                </div>
+                <span id="hud-shield" class="shield-pill hidden">🛡️ 1</span>
+              </div>
+
+              <div class="hud-bag-row">
+                <span class="bag-chip">🪙 <strong id="hud-coins">0</strong></span>
+                <span class="bag-chip">🎁 <strong id="hud-relics">0</strong></span>
+                <span class="bag-chip">✨ 击败 <strong id="hud-kills">0</strong></span>
+              </div>
+            </div>
+
+            <div class="hud-timer-box">
+              <span id="hud-timer" class="hud-timer">00:00</span>
+              <span id="hud-phase" class="hud-phase">花阵 48s</span>
+            </div>
+
+            <div class="hud-right-actions">
+              <button id="btn-toggle-aim" class="aim-btn pc-only" type="button" title="切换瞄准模式 (Tab)">🎯 自动瞄准</button>
+              <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停游戏">⏸</button>
+            </div>
+          </div>
+
+          <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+            <div class="boss-bar-header">
+              <span id="boss-name">👑 青苔古树灵</span>
+              <span id="boss-hp-text">1550 / 1550</span>
+            </div>
+            <div class="boss-bar-track">
+              <div id="boss-hp-fill" class="boss-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="hud-toast" class="hud-toast hidden"></div>
+
+        <div class="hud-bottom">
+          <div class="hud-bottom-left">
+            <div id="hud-skills" class="hud-skills"></div>
+            <div class="pc-keyhints pc-only">
+              <span><kbd>WASD</kbd> 移动</span>
+              <span><kbd>Space</kbd>/<kbd>右键</kbd> 冲刺</span>
+              <span><kbd>Tab</kbd> 切换鼠瞄</span>
+              <span><kbd>Esc</kbd> 暂停</span>
+            </div>
+          </div>
+          <button id="btn-dash" class="dash-btn" type="button" aria-label="微光冲刺">
+            <span class="dash-icon">💨</span>
+            <span class="dash-label">冲刺</span>
+            <span class="dash-kbd pc-only">Space</span>
+            <span id="dash-cd-text" class="dash-cd hidden">2.0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 营地主界面 ================= -->
+      <div id="camp-screen" class="overlay-screen camp-screen">
+        <header class="camp-top-bar">
+          <div class="resource-pills">
+            <span class="res-pill" title="星光币">🪙 <strong id="camp-coins">60</strong></span>
+            <span class="res-pill" title="晨露晶核">💎 <strong id="camp-shards">0</strong></span>
+          </div>
+          <div class="top-right-tools">
+            <button id="btn-switch-mode" class="mode-switch-btn" type="button" title="切换电脑横屏版 / 手机竖屏版">
+              💻 电脑版
+            </button>
+            <div class="audio-toggles">
+              <button id="btn-toggle-bgm" class="icon-btn sm" type="button" title="背景音乐">🎵</button>
+              <button id="btn-toggle-sfx" class="icon-btn sm" type="button" title="音效开关">🔊</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="camp-body">
+          <div class="camp-col-left">
+            <div class="camp-hero">
+              <div class="fox-emblem" aria-hidden="true">🦊🏮</div>
+              <span id="edition-pill" class="edition-pill">📱 手机竖屏版 · 单手摇杆</span>
+              <h1 class="game-title">微光巡林</h1>
+              <p class="game-subtitle">治愈探索 · 肉鸽射击 · 迷雾搜打撤</p>
+              <p id="camp-stats-line" class="camp-stats-line">最高得分 0 · 成功撤离 0 次</p>
+            </div>
+
+            <div class="pc-guide-card pc-only">
+              <div class="pc-guide-title">⌨️ 电脑版键鼠操控指南</div>
+              <div class="pc-guide-grid">
+                <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键：林间移动</div>
+                <div><kbd>Space</kbd> / <kbd>右键</kbd>：微光无敌冲刺</div>
+                <div><kbd>Tab</kbd>：切换自动 / 鼠标瞄准</div>
+                <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> / <kbd>R</kbd>：快捷选祝福与刷新</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="camp-col-right">
+            <div class="biome-panel">
+              <div class="section-head">
+                <span>选择巡林区域</span>
+                <span id="control-hint-tag" class="hint-tag">单手拖拽 / 触控摇杆</span>
+              </div>
+              <div id="biome-list" class="biome-list"></div>
+            </div>
+
+            <div class="camp-actions">
+              <button id="btn-start-run" class="btn-primary big" type="button">
+                🏮 出发巡林
+              </button>
+
+              <div class="camp-dock">
+                <button id="btn-open-upgrades" class="dock-btn" type="button">
+                  <span class="dock-ico">🔥</span>
+                  <span>营地天赋</span>
+                </button>
+                <button id="btn-open-codex" class="dock-btn" type="button">
+                  <span class="dock-ico">📖</span>
+                  <span>遗物图鉴</span>
+                </button>
+                <button id="btn-camp-supply" class="dock-btn accent" type="button">
+                  <span class="dock-ico">🎁</span>
+                  <span>微光补给</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 三选一祝福弹窗 ================= -->
+      <div id="levelup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="林间祝福三选一">
+        <div class="modal-card levelup-card">
+          <div class="modal-header">
+            <span class="badge-warm">✨ 巡林升级</span>
+            <h2>选择一项林间祝福</h2>
+            <p class="modal-sub">满级 Lv.5 主动技能将觉醒【超武蜕变】</p>
+          </div>
+          <div id="skill-choices" class="skill-choices"></div>
+          <button id="btn-reroll-skills" class="btn-secondary full" type="button">
+            🎲 刷新祝福（233激励点位）<span class="pc-only"> [R]</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 暂停弹窗 ================= -->
+      <div id="pause-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="游戏已暂停">
+        <div class="modal-card compact-card">
+          <h2>巡林小憩</h2>
+          <p class="modal-sub">提灯小狐狸正在树荫下稍作休息</p>
+          <div class="modal-btn-stack">
+            <button id="btn-resume" class="btn-primary" type="button">继续探索</button>
+            <button id="btn-quit-to-camp" class="btn-ghost" type="button">提前结束并结算（保留35%）</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 倒地复活弹窗 ================= -->
+      <div id="downed-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="提灯微弱">
+        <div class="modal-card compact-card">
+          <div class="modal-icon-big">🏮</div>
+          <h2>提灯火光即将熄灭</h2>
+          <p id="downed-desc" class="modal-sub">行囊里装满了林间收获，现在撤退将遗落 65% 物资！</p>
+          <div class="modal-btn-stack">
+            <button id="btn-revive" class="btn-primary" type="button">✨ 重燃提灯满血复活（233激励）</button>
+            <button id="btn-give-up" class="btn-ghost" type="button">遗憾撤退（仅带回 35%）</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 撤离 / 结算弹窗 ================= -->
+      <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="巡林结算">
+        <div class="modal-card result-card">
+          <div id="result-badge" class="badge-warm">🌸 安全撤离</div>
+          <h2 id="result-title">满载而归！</h2>
+          <p id="result-subtitle" class="modal-sub">所有收获均已妥善收入树洞营地</p>
+
+          <div id="result-grid" class="result-grid"></div>
+          <div id="result-relics" class="result-relics hidden"></div>
+
+          <div class="modal-btn-stack">
+            <button id="btn-double-loot" class="btn-accent" type="button">✨ 双倍星光币结算（233激励）</button>
+            <div class="dual-row">
+              <button id="btn-result-camp" class="btn-secondary" type="button">🏕️ 返回营地</button>
+              <button id="btn-result-again" class="btn-primary" type="button">🏮 再探一次</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 营地天赋抽屉 ================= -->
+      <div id="upgrades-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="营地天赋升级">
+        <div class="modal-card sheet-card">
+          <div class="sheet-header">
+            <div>
+              <h2>🔥 营地永久天赋</h2>
+              <p class="modal-sub">消耗星光币永久强化小狐狸能力</p>
+            </div>
+            <button class="icon-btn sm close-sheet" data-close="upgrades-modal" type="button" aria-label="关闭">✕</button>
+          </div>
+          <div class="sheet-wallet">当前持有：🪙 <strong id="sheet-coins">0</strong></div>
+          <div id="upgrades-list" class="upgrades-list"></div>
+        </div>
+      </div>
+
+      <!-- ================= 遗物图鉴抽屉 ================= -->
+      <div id="codex-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="林间遗物图鉴">
+        <div class="modal-card sheet-card">
+          <div class="sheet-header">
+            <div>
+              <h2>📖 林间遗物图鉴</h2>
+              <p id="codex-progress" class="modal-sub">已收集 0 / 7 件珍宝</p>
+            </div>
+            <button class="icon-btn sm close-sheet" data-close="codex-modal" type="button" aria-label="关闭">✕</button>
+          </div>
+          <div id="codex-list" class="codex-list"></div>
+        </div>
+      </div>
+
+      <!-- ================= 全局轻提示 ================= -->
+      <div id="global-toast" class="global-toast hidden"></div>
+    </section>
+  </main>
+
+  <script>
+(function () {
+  'use strict';
+
+/* ===== src/platform/sdk233.js ===== */
+/**
+ * 233乐园 H5 / 小游戏平台适配层 (SDK Adapter)
+ *
+ * 设计目标：
+ * 1. 在233乐园/小游戏容器环境内，优先调用宿主 SDK 能力（激励视频、插屏、存档、震动、生命周期）。
+ * 2. 在普通浏览器或本地开发预览时，自动回退到可交互的本地模拟实现，保证完整体验可测试。
+ * 3. 上架 233 乐园时，只需在此文件对应注释位置对接官方 SDK 方法即可，无需改动核心游戏逻辑。
+ */
+
+const STORAGE_PREFIX = 'weiguang_xunlin_v1_';
+
+class Platform233Adapter {
+  constructor() {
+    this.env = this._detectEnv();
+    this.lifecycleCallbacks = {
+      onHide: new Set(),
+      onShow: new Set(),
+    };
+    this._bindLifecycle();
+  }
+
+  _detectEnv() {
+    if (typeof window === 'undefined') return 'web';
+    if (window.meta233 || window.leyuan233 || window.Android233) return '233';
+    if (window.tt) return 'douyin';
+    if (window.wx) return 'wechat';
+    return 'web';
+  }
+
+  _bindLifecycle() {
+    if (typeof document === 'undefined') return;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this._emit('onHide');
+      } else {
+        this._emit('onShow');
+      }
+    });
+    window.addEventListener('blur', () => this._emit('onHide'));
+    window.addEventListener('focus', () => this._emit('onShow'));
+
+    // TODO(233上线接入): 若使用233小游戏容器API，可在此补充宿主 onHide / onShow 监听
+    // e.g. window.meta233?.onHide?.(() => this._emit('onHide'));
+  }
+
+  _emit(event) {
+    for (const cb of this.lifecycleCallbacks[event]) {
+      try {
+        cb();
+      } catch (err) {
+        console.warn('[SDK233] lifecycle callback error:', err);
+      }
+    }
+  }
+
+  onHide(cb) {
+    this.lifecycleCallbacks.onHide.add(cb);
+    return () => this.lifecycleCallbacks.onHide.delete(cb);
+  }
+
+  onShow(cb) {
+    this.lifecycleCallbacks.onShow.add(cb);
+    return () => this.lifecycleCallbacks.onShow.delete(cb);
+  }
+
+  /**
+   * 持久化存储读取
+   */
+  loadData(key, fallback = null) {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_PREFIX + key);
+      if (!raw) return fallback;
+      return JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+
+  /**
+   * 持久化存储写入
+   */
+  saveData(key, value) {
+    try {
+      window.localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * 短震动反馈（受击/暴击/开箱）
+   */
+  vibrateShort(style = 'light') {
+    try {
+      if (window.meta233?.vibrateShort) {
+        window.meta233.vibrateShort({ type: style });
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.vibrate) {
+        navigator.vibrate(style === 'heavy' ? 28 : style === 'medium' ? 16 : 9);
+      }
+    } catch {
+      // 忽略不支持震动的环境
+    }
+  }
+
+  /**
+   * 激励视频广告位统一入口
+   * 常见点位 placement:
+   * - 'revive'        : 战斗倒地复活（保留全部背包物资并恢复血量）
+   * - 'reroll_skill'  : 三选一刷新词条
+   * - 'double_loot'   : 撤离/凯旋结算双倍星光币
+   * - 'camp_supply'   : 营地每日微光补给箱
+   *
+   * @param {string} placement 广告位标识
+   * @param {{ onProgress?: (remainSec: number) => void }} [options]
+   * @returns {Promise<{ rewarded: boolean, simulated: boolean }>}
+   */
+  showRewardedAd(placement, options = {}) {
+    // 若在真实 233 容器中，走平台激励视频接口
+    if (this.env === '233' && window.meta233?.showRewardedVideoAd) {
+      return new Promise((resolve) => {
+        window.meta233.showRewardedVideoAd({
+          adUnitId: placement,
+          success: (res) => resolve({ rewarded: Boolean(res?.isEnded ?? true), simulated: false }),
+          fail: () => resolve({ rewarded: false, simulated: false }),
+        });
+      });
+    }
+
+    // 预览/试玩环境：平滑模拟 1.2s 激励发放，方便开发者与玩家直接体验全部 IAA 流程
+    return new Promise((resolve) => {
+      if (options.onProgress) options.onProgress(1);
+      window.setTimeout(() => {
+        resolve({ rewarded: true, simulated: true });
+      }, 650);
+    });
+  }
+
+  /**
+   * 插屏广告位（关卡结束/返回营地节流展示）
+   */
+  showInterstitialAd(placement = 'run_end') {
+    if (this.env === '233' && window.meta233?.showInterstitialAd) {
+      try {
+        window.meta233.showInterstitialAd({ adUnitId: placement });
+      } catch {
+        // 静默容错
+      }
+    }
+  }
+
+  /**
+   * 埋点上报接口（预留给233数据看板）
+   */
+  trackEvent(eventName, params = {}) {
+    if (this.env === '233' && window.meta233?.reportAnalytics) {
+      try {
+        window.meta233.reportAnalytics(eventName, params);
+      } catch {
+        // 静默容错
+      }
+    }
+  }
+}
+const sdk233 = new Platform233Adapter();
+
+
+/* ===== src/data/gameData.js ===== */
+/**
+ * 《微光巡林》游戏配置数据表
+ * 涵盖：3大治愈林区、6大主动技能与超武进化、4大被动祝福、敌人与Boss、林间遗物图鉴、营地永久天赋
+ */
+const WORLD_SIZE = 1800;
+const BIOMES = [
+  {
+    id: 'meadow',
+    name: '晨露草甸',
+    subtitle: '阳光与蒲公英初醒的温柔林地',
+    unlockCost: 0,
+    bossTime: 135, // 2分15秒刷出领主，单局2.5~3分钟黄金节奏
+    extractStartTime: 48, // 48秒后开放首个撤离花阵，随时可“见好就收”
+    lootMultiplier: 1.0,
+    enemyHpScale: 1.0,
+    enemySpdScale: 1.0,
+    spawnRate: 1.0,
+    palette: {
+      groundA: '#DCECC6',
+      groundB: '#CFE4B4',
+      patch: '#C1DBA2',
+      path: '#EAE0C3',
+      treeDark: '#5A8D5E',
+      treeMid: '#76AB6B',
+      treeLight: '#A5CE7D',
+      trunk: '#8B654B',
+      ambientTint: 'rgba(255, 245, 200, 0.08)',
+      particleColor: '#FFF8D6',
+      accent: '#E89B3C',
+    },
+    enemies: ['slime', 'puff', 'beetle'],
+    boss: {
+      id: 'moss_golem',
+      name: '青苔古树灵',
+      title: '迷雾草甸守卫',
+      hp: 1550,
+      speed: 74,
+      radius: 46,
+      color: '#5F8F5C',
+      accent: '#EBC858',
+      rewardCoins: 180,
+      rewardShards: 3,
+      relicId: 'sun_amber',
+    },
+  },
+  {
+    id: 'maple',
+    name: '枫糖秋谷',
+    subtitle: '落叶如蜜糖般飘舞的琥珀山谷',
+    unlockCost: 220,
+    bossTime: 150,
+    extractStartTime: 52,
+    lootMultiplier: 1.5,
+    enemyHpScale: 1.48,
+    enemySpdScale: 1.12,
+    spawnRate: 1.16,
+    palette: {
+      groundA: '#F3DFC1',
+      groundB: '#E9CFA9',
+      patch: '#DFBE92',
+      path: '#F5E9D3',
+      treeDark: '#B85435',
+      treeMid: '#D97441',
+      treeLight: '#F0A854',
+      trunk: '#6F4938',
+      ambientTint: 'rgba(255, 196, 122, 0.09)',
+      particleColor: '#E57A44',
+      accent: '#D9653B',
+    },
+    enemies: ['slime', 'puff', 'beetle', 'acorn_imp'],
+    boss: {
+      id: 'amber_stag',
+      name: '琥珀棘冠兽',
+      title: '秋谷深处旧神',
+      hp: 2450,
+      speed: 88,
+      radius: 48,
+      color: '#C75E38',
+      accent: '#FFD06B',
+      rewardCoins: 300,
+      rewardShards: 5,
+      relicId: 'maple_bell',
+    },
+  },
+  {
+    id: 'moonlake',
+    name: '萤光月湖',
+    subtitle: '青翠月色下萤火轻舞的秘境畔',
+    unlockCost: 520,
+    bossTime: 165,
+    extractStartTime: 56,
+    lootMultiplier: 2.15,
+    enemyHpScale: 2.05,
+    enemySpdScale: 1.22,
+    spawnRate: 1.32,
+    palette: {
+      groundA: '#244A47',
+      groundB: '#1E3F3D',
+      patch: '#2D5954',
+      path: '#3A6B62',
+      treeDark: '#163536',
+      treeMid: '#245250',
+      treeLight: '#499184',
+      trunk: '#4E3D35',
+      ambientTint: 'rgba(130, 238, 212, 0.08)',
+      particleColor: '#A9FCE7',
+      accent: '#59D9B8',
+    },
+    enemies: ['puff', 'beetle', 'acorn_imp', 'mist_owl'],
+    boss: {
+      id: 'lunar_wisp_king',
+      name: '月影星骸枭',
+      title: '秘境迷雾之主',
+      hp: 3600,
+      speed: 96,
+      radius: 50,
+      color: '#2B6E6B',
+      accent: '#8CFCE3',
+      rewardCoins: 460,
+      rewardShards: 8,
+      relicId: 'lunar_lantern',
+    },
+  },
+];
+const SKILLS = {
+  // === 6 大主动流派武器（满级 Lv.5 自动蜕变为超武形态） ===
+  lumina_bolt: {
+    id: 'lumina_bolt',
+    type: 'active',
+    name: '萤火连弹',
+    evolvedName: '星瀑流光',
+    tag: '单体穿透',
+    color: '#F5B841',
+    icon: '✨',
+    maxLevel: 5,
+    desc: [
+      '自动发射温暖萤火弹追踪近敌',
+      '每次连发 +1 枚弹丸，伤害提升',
+      '射速加快 18%，弹道可穿透 1 个目标',
+      '连发数量增加，并附带星芒爆裂溅射',
+      '【超武蜕变】星瀑流光：高速金色星流连射并贯穿群敌！',
+    ],
+  },
+  petal_orbit: {
+    id: 'petal_orbit',
+    type: 'active',
+    name: '花瓣环刃',
+    evolvedName: '绯樱飓风',
+    tag: '护身击退',
+    color: '#F0758A',
+    icon: '🌸',
+    maxLevel: 5,
+    desc: [
+      '召唤 2 枚花瓣刃环绕周身，击退靠近的暗雾怪',
+      '环刃数量增至 3 枚，旋转加快',
+      '伤害大幅提升，环绕半径扩大',
+      '环刃增至 4 枚，命中附带柔风击退',
+      '【超武蜕变】绯樱飓风：6 枚炙热绯樱疾速狂旋，近身者皆散！',
+    ],
+  },
+  thunder_acorn: {
+    id: 'thunder_acorn',
+    type: 'active',
+    name: '落雷松果',
+    evolvedName: '苍穹雷鸣',
+    tag: '范围天雷',
+    color: '#52C498',
+    icon: '⚡',
+    maxLevel: 5,
+    desc: [
+      '召唤翠金天雷劈向随机敌群，造成范围爆裂',
+      '每次额外劈落 +1 道天雷',
+      '落雷范围扩大 28%，冷却缩短',
+      '每次劈落 3 道天雷，伤害显著增强',
+      '【超武蜕变】苍穹雷鸣：连续 5 道星雷轰鸣，附带麻痹减速！',
+    ],
+  },
+  dandelion_gale: {
+    id: 'dandelion_gale',
+    type: 'active',
+    name: '蒲公英风刃',
+    evolvedName: '青岚龙卷',
+    tag: '穿透减速',
+    color: '#73C86B',
+    icon: '🍃',
+    maxLevel: 5,
+    desc: [
+      '朝敌群挥出穿透新月风刃，轻柔吹退并减速敌人',
+      '双发风刃夹角齐射，覆盖更宽',
+      '风刃体积与穿透伤害大幅提升',
+      '三连风刃扇形横扫，冷却缩短',
+      '【超武蜕变】青岚龙卷：巨型回旋风刃往返收割全屏！',
+    ],
+  },
+  frost_lotus: {
+    id: 'frost_lotus',
+    type: 'active',
+    name: '霜露法阵',
+    evolvedName: '极光冰莲',
+    tag: '范围冰冻',
+    color: '#5AC4D8',
+    icon: '❄️',
+    maxLevel: 5,
+    desc: [
+      '周身定期绽放霜露光环，冻结减速周围敌人',
+      '法阵扩散范围扩大 25%，伤害提高',
+      '触发间隔缩短，冰缓持续时间延长',
+      '冻结瞬间触发二次霜晶碎裂伤害',
+      '【超武蜕变】极光冰莲：大范围双环极光霜爆，控场清屏兼备！',
+    ],
+  },
+  sun_wisp: {
+    id: 'sun_wisp',
+    type: 'active',
+    name: '暖阳星灵',
+    evolvedName: '双子星灵',
+    tag: '浮游射线',
+    color: '#FF9E4F',
+    icon: '☀️',
+    maxLevel: 5,
+    desc: [
+      '唤醒一只环绕跟随的暖阳星灵，周期发射炙热光束',
+      '射线伤害提升 35%，锁定频率加快',
+      '光束宽度增加并贯穿直线上的敌人',
+      '触发高频连射，额外附带灼烧余烬',
+      '【超武蜕变】双子星灵：召唤第二只星灵同步交叉扫射！',
+    ],
+  },
+
+  // === 4 大被动祝福 ===
+  swift_paws: {
+    id: 'swift_paws',
+    type: 'passive',
+    name: '疾风绒靴',
+    tag: '敏捷移速',
+    color: '#7BB661',
+    icon: '🐾',
+    maxLevel: 4,
+    desc: [
+      '移动速度 +14%，微光冲刺冷却缩短 12%',
+      '移动速度再 +12%，冲刺距离更远',
+      '移动速度再 +12%，冲刺结束产生震波',
+      '身轻如燕：总移速 +48%，冲刺冷却极短',
+    ],
+  },
+  magnet_wreath: {
+    id: 'magnet_wreath',
+    type: 'passive',
+    name: '磁石花环',
+    tag: '拾取范围',
+    color: '#E7A93B',
+    icon: '🌼',
+    maxLevel: 4,
+    desc: [
+      '星露与金币吸附范围 +40%',
+      '吸附范围再 +35%，经验获取 +12%',
+      '吸附范围再 +35%，经验获取 +22%',
+      '全图引力：超大吸附范围且经验获取 +35%',
+    ],
+  },
+  honey_heart: {
+    id: 'honey_heart',
+    type: 'passive',
+    name: '蜜露心果',
+    tag: '回复生存',
+    color: '#E86E7A',
+    icon: '🍓',
+    maxLevel: 4,
+    desc: [
+      '最大生命 +25，立即回复 35 点生命',
+      '最大生命 +25，每 6 秒缓慢回复 4 点生命',
+      '最大生命 +30，每 5 秒回复 6 点生命',
+      '生机满溢：高额生命上限与持续再生',
+    ],
+  },
+  lucky_clover: {
+    id: 'lucky_clover',
+    type: 'passive',
+    name: '幸运四叶草',
+    tag: '暴击寻宝',
+    color: '#4CA97D',
+    icon: '🍀',
+    maxLevel: 4,
+    desc: [
+      '暴击率 +12%，星光币掉落 +15%',
+      '暴击率 +10%，暴击伤害升至 1.85 倍',
+      '暴击率 +10%，星光币掉落 +30%',
+      '林间锦鲤：超高暴击率与丰厚寻宝收益',
+    ],
+  },
+};
+const ENEMY_TYPES = {
+  slime: {
+    id: 'slime',
+    name: '绒雾史莱姆',
+    hp: 34,
+    speed: 62,
+    damage: 10,
+    radius: 16,
+    exp: 10,
+    coins: 2,
+    color: '#6C8A78',
+    belly: '#A8C7B2',
+    desc: '在草丛里慢悠悠蹦跳的软萌小雾团。',
+  },
+  puff: {
+    id: 'puff',
+    name: '迷糊孢子球',
+    hp: 24,
+    speed: 98,
+    damage: 9,
+    radius: 13,
+    exp: 12,
+    coins: 3,
+    color: '#B9786C',
+    belly: '#F0BFB0',
+    desc: '轻飘飘的迅捷小孢子，最喜欢成群结队。',
+  },
+  beetle: {
+    id: 'beetle',
+    name: '荆棘壳甲虫',
+    hp: 78,
+    speed: 52,
+    damage: 15,
+    radius: 20,
+    exp: 22,
+    coins: 5,
+    color: '#5B6270',
+    belly: '#9EA8B8',
+    desc: '背着厚厚松果壳的稳重家伙，血量较厚。',
+  },
+  acorn_imp: {
+    id: 'acorn_imp',
+    name: '调皮橡果灵',
+    hp: 56,
+    speed: 82,
+    damage: 13,
+    radius: 16,
+    exp: 24,
+    coins: 6,
+    ranged: true,
+    shootInterval: 3.1,
+    color: '#A96B3D',
+    belly: '#E3B079',
+    desc: '会停在远处投掷小橡果弹的捣蛋鬼。',
+  },
+  mist_owl: {
+    id: 'mist_owl',
+    name: '夜雾小枭',
+    hp: 96,
+    speed: 94,
+    damage: 17,
+    radius: 19,
+    exp: 34,
+    coins: 8,
+    ranged: true,
+    shootInterval: 2.5,
+    color: '#3E6A75',
+    belly: '#94CFD4',
+    desc: '穿梭于月湖迷雾中的敏捷精灵，会发射雾羽弹。',
+  },
+};
+const RELICS = [
+  {
+    id: 'dew_bottle',
+    name: '晨露琉璃瓶',
+    icon: '🫧',
+    rarity: '普通',
+    value: 35,
+    desc: '盛着清晨第一滴林间露水，晃动时会发出风铃般的微响。',
+  },
+  {
+    id: 'honey_comb',
+    name: '林间金蜜块',
+    icon: '🍯',
+    rarity: '稀有',
+    value: 60,
+    desc: '小熊偷偷藏在树洞里的暖香花蜜，闻起来就能恢复元气。',
+  },
+  {
+    id: 'leaf_ocarina',
+    name: '青叶陶笛',
+    icon: '🎵',
+    rarity: '稀有',
+    value: 75,
+    desc: '轻吹一口便能召来林间微风的旧时乐器。',
+  },
+  {
+    id: 'star_compass',
+    name: '星尘怀表',
+    icon: '🧭',
+    rarity: '珍稀',
+    value: 110,
+    desc: '指针永远指向温暖营地的黄铜罗盘，迷雾里绝不迷路。',
+  },
+  {
+    id: 'sun_amber',
+    name: '古树暖阳琥珀',
+    icon: '🔶',
+    rarity: '传说',
+    value: 160,
+    desc: '击败青苔古树灵获得的珍宝，封印着一缕千年晨光。',
+  },
+  {
+    id: 'maple_bell',
+    name: '琥珀枫铃',
+    icon: '🔔',
+    rarity: '传说',
+    value: 220,
+    desc: '秋谷旧神的信物，微风拂过时会落下温暖星火。',
+  },
+  {
+    id: 'lunar_lantern',
+    name: '月湖琉璃灯',
+    icon: '🏮',
+    rarity: '神话',
+    value: 320,
+    desc: '月影星骸枭守护的永恒灯火，能驱散一切迷雾。',
+  },
+];
+const CAMP_UPGRADES = [
+  {
+    id: 'power',
+    name: '提灯灵力',
+    icon: '🔥',
+    maxLevel: 8,
+    baseCost: 45,
+    costStep: 38,
+    bonusText: (lv) => `全技能伤害 +${lv * 12}%`,
+  },
+  {
+    id: 'vitality',
+    name: '暖巢体魄',
+    icon: '💚',
+    maxLevel: 8,
+    baseCost: 40,
+    costStep: 34,
+    bonusText: (lv) => `初始生命上限 +${lv * 18}`,
+  },
+  {
+    id: 'agility',
+    name: '林间轻步',
+    icon: '👟',
+    maxLevel: 6,
+    baseCost: 50,
+    costStep: 42,
+    bonusText: (lv) => `基础移动速度 +${lv * 5}%`,
+  },
+  {
+    id: 'greed',
+    name: '拾荒行囊',
+    icon: '🎒',
+    maxLevel: 6,
+    baseCost: 55,
+    costStep: 48,
+    bonusText: (lv) => `星光币与撤离收益 +${lv * 12}%`,
+  },
+  {
+    id: 'shield',
+    name: '微光护符',
+    icon: '🛡️',
+    maxLevel: 5,
+    baseCost: 70,
+    costStep: 65,
+    bonusText: (lv) => `每局开局自带 ${lv} 层免伤护盾`,
+  },
+];
+const DEFAULT_SAVE = {
+  coins: 60,
+  shards: 0,
+  bestScore: 0,
+  totalRuns: 0,
+  totalExtractions: 0,
+  totalKills: 0,
+  unlockedBiomes: ['meadow'],
+  selectedBiome: 'meadow',
+  upgrades: {
+    power: 0,
+    vitality: 0,
+    agility: 0,
+    greed: 0,
+    shield: 0,
+  },
+  discoveredRelics: [],
+  settings: {
+    bgm: true,
+    sfx: true,
+  },
+};
+
+
+/* ===== src/audio/soundEngine.js ===== */
+/**
+ * 治愈系 Web Audio 合成音效与五声音阶轻音乐引擎
+ * 零外部音频文件依赖，包体极小，完美适配 233 乐园 H5 与移动端 WebView
+ */
+
+const PENTATONIC = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
+const BGM_MELODY = [0, 2, 4, 5, 4, 2, 3, 2, 0, 4, 5, 7, 5, 4, 2, 1];
+const BGM_BASS = [130.81, 164.81, 146.83, 196.0];
+
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.bgmEnabled = true;
+    this.sfxEnabled = true;
+    this.bgmTimer = null;
+    this.bgmStep = 0;
+    this.pickupCombo = 0;
+    this.lastPickupTime = 0;
+    this.suspendedByHide = false;
+  }
+
+  init() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    this.ctx = new AudioCtx();
+  }
+
+  setSettings({ bgm, sfx }) {
+    if (typeof bgm === 'boolean') {
+      this.bgmEnabled = bgm;
+      if (!bgm) this.stopBgm();
+      else if (this.ctx) this.startBgm();
+    }
+    if (typeof sfx === 'boolean') {
+      this.sfxEnabled = sfx;
+    }
+  }
+
+  onAppHide() {
+    this.suspendedByHide = true;
+    if (this.ctx && this.ctx.state === 'running') {
+      this.ctx.suspend().catch(() => {});
+    }
+  }
+
+  onAppShow() {
+    if (this.suspendedByHide && this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    this.suspendedByHide = false;
+  }
+
+  startBgm() {
+    if (!this.bgmEnabled) return;
+    this.init();
+    if (!this.ctx || this.bgmTimer) return;
+    this.bgmTimer = window.setInterval(() => {
+      if (!this.bgmEnabled || !this.ctx || this.ctx.state !== 'running') return;
+      const now = this.ctx.currentTime;
+      const noteIdx = BGM_MELODY[this.bgmStep % BGM_MELODY.length];
+      const freq = PENTATONIC[noteIdx];
+
+      // 柔和马林巴主音
+      this._playTone(freq, now, 0.28, 'sine', 0.042, 0.008);
+      this._playTone(freq * 2, now, 0.14, 'triangle', 0.012, 0.005);
+
+      // 每 4 拍轻柔温暖低音
+      if (this.bgmStep % 4 === 0) {
+        const bass = BGM_BASS[Math.floor(this.bgmStep / 4) % BGM_BASS.length];
+        this._playTone(bass, now, 0.72, 'sine', 0.032, 0.03);
+      }
+      this.bgmStep += 1;
+    }, 460);
+  }
+
+  stopBgm() {
+    if (this.bgmTimer) {
+      window.clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+  }
+
+  _playTone(freq, startTime, duration, type = 'sine', gainPeak = 0.08, attack = 0.01, slideTo = null) {
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, startTime);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), startTime + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(gainPeak, startTime + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.02);
+  }
+
+  playShoot() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    this._playTone(620 + Math.random() * 80, t, 0.075, 'triangle', 0.045, 0.004, 340);
+  }
+
+  playHit(crit = false) {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    if (crit) {
+      this._playTone(880, t, 0.09, 'triangle', 0.065, 0.003, 1280);
+    } else {
+      this._playTone(230 + Math.random() * 45, t, 0.055, 'sine', 0.04, 0.003, 140);
+    }
+  }
+
+  playPickup(isCoin = false) {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const nowMs = performance.now();
+    if (nowMs - this.lastPickupTime < 420) {
+      this.pickupCombo = Math.min(this.pickupCombo + 1, PENTATONIC.length - 1);
+    } else {
+      this.pickupCombo = 0;
+    }
+    this.lastPickupTime = nowMs;
+    const t = this.ctx.currentTime;
+    const baseFreq = isCoin ? 783.99 : PENTATONIC[this.pickupCombo];
+    this._playTone(baseFreq, t, 0.13, 'sine', 0.058, 0.005, baseFreq * 1.12);
+  }
+
+  playDash() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    this._playTone(340, t, 0.16, 'sine', 0.075, 0.01, 760);
+    this._playTone(510, t + 0.03, 0.14, 'triangle', 0.04, 0.01, 920);
+  }
+
+  playThunder() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    this._playTone(210, t, 0.24, 'sawtooth', 0.05, 0.005, 62);
+    this._playTone(680, t, 0.11, 'triangle', 0.045, 0.003, 290);
+  }
+
+  playFrost() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    this._playTone(980, t, 0.22, 'sine', 0.05, 0.01, 1480);
+    this._playTone(1320, t + 0.04, 0.2, 'triangle', 0.035, 0.01, 880);
+  }
+
+  playHurt() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    this._playTone(190, t, 0.18, 'sawtooth', 0.07, 0.005, 88);
+  }
+
+  playChest() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this._playTone(f, t + i * 0.065, 0.24, 'triangle', 0.07, 0.006);
+    });
+  }
+
+  playLevelUp() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    [392.0, 523.25, 659.25, 783.99].forEach((f, i) => {
+      this._playTone(f, t + i * 0.07, 0.26, 'sine', 0.075, 0.008);
+    });
+  }
+
+  playBossWarn() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    [220, 196, 174.6].forEach((f, i) => {
+      this._playTone(f, t + i * 0.16, 0.28, 'triangle', 0.085, 0.015);
+    });
+  }
+
+  playExtractSuccess() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      this._playTone(f, t + i * 0.08, 0.34, 'sine', 0.08, 0.01);
+    });
+  }
+
+  playClick() {
+    if (!this.sfxEnabled || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    this._playTone(540, t, 0.06, 'sine', 0.05, 0.004, 680);
+  }
+}
+const soundEngine = new SoundEngine();
+
+
+/* ===== src/game/engine.js ===== */
+/**
+ * 《微光巡林》核心游戏逻辑引擎
+ * 融合：单手割草射击 + 肉鸽三选一超武进化 + 迷雾探索开箱 + 搜打撤撤离与Boss战
+ */
+
+
+
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+const distSq = (ax, ay, bx, by) => {
+  const dx = ax - bx;
+  const dy = ay - by;
+  return dx * dx + dy * dy;
+};
+const randRange = (min, max) => min + Math.random() * (max - min);
+class GameEngine {
+  constructor(callbacks = {}) {
+    this.callbacks = callbacks;
+    this.state = 'idle'; // idle | playing | levelup | downed | paused | ended
+    this.biome = BIOMES[0];
+    this.upgrades = { power: 0, vitality: 0, agility: 0, greed: 0, shield: 0 };
+
+    this.time = 0;
+    this.score = 0;
+    this.kills = 0;
+    this.runCoins = 0;
+    this.runShards = 0;
+    this.runRelics = [];
+    this.revivesUsed = 0;
+    this.skillRerollsUsed = 0;
+    this.bannerToast = null;
+
+    // 摄像机、视口尺寸与微震动
+    this.camera = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2 };
+    this.viewWidth = 420;
+    this.viewHeight = 740;
+    this.shakeTime = 0;
+    this.shakeMag = 0;
+    this.hitStop = 0;
+
+    // 输入状态（触屏摇杆 + 键鼠合并）
+    this.input = {
+      moveX: 0,
+      moveY: 0,
+      keys: new Set(),
+      joyActive: false,
+      joyOriginX: 0,
+      joyOriginY: 0,
+      joyCurX: 0,
+      joyCurY: 0,
+      aimMode: 'auto', // auto | mouse
+      mouseActive: false,
+      mouseScreenX: 0,
+      mouseScreenY: 0,
+    };
+
+    // 实体集合
+    this.player = null;
+    this.enemies = [];
+    this.boss = null;
+    this.bossSpawned = false;
+    this.bossDefeated = false;
+    this.projectiles = [];
+    this.enemyBullets = [];
+    this.pickups = [];
+    this.particles = [];
+    this.floatingTexts = [];
+    this.fxRings = [];
+    this.lightningBolts = [];
+    this.beams = [];
+
+    // 探索地图元素
+    this.trees = [];
+    this.decor = [];
+    this.chests = [];
+    this.shrines = [];
+    this.portal = null;
+    this.ambientMotes = [];
+
+    // 刷怪与技能计时器
+    this.spawnTimer = 0;
+    this.chestRespawnTimer = 0;
+    this.regenTimer = 0;
+    this.skillTimers = {
+      lumina_bolt: 0,
+      thunder_acorn: 0,
+      dandelion_gale: 0,
+      frost_lotus: 0,
+      sun_wisp: 0,
+    };
+    this.petalAngle = 0;
+    this.petalHitMap = new Map();
+    this.wispAngle = 0;
+
+    // 三选一当前选项
+    this.levelUpChoices = [];
+    this.pendingLevelUps = 0;
+  }
+
+  startRun(biomeId, upgrades) {
+    this.biome = BIOMES.find((b) => b.id === biomeId) || BIOMES[0];
+    this.upgrades = { ...upgrades };
+
+    this.state = 'playing';
+    this.time = 0;
+    this.score = 0;
+    this.kills = 0;
+    this.runCoins = 0;
+    this.runShards = 0;
+    this.runRelics = [];
+    this.revivesUsed = 0;
+    this.skillRerollsUsed = 0;
+    this.pendingLevelUps = 0;
+    this.levelUpChoices = [];
+    this.boss = null;
+    this.bossSpawned = false;
+    this.bossDefeated = false;
+    this.portal = null;
+    this.bannerToast = null;
+
+    this.enemies = [];
+    this.projectiles = [];
+    this.enemyBullets = [];
+    this.pickups = [];
+    this.particles = [];
+    this.floatingTexts = [];
+    this.fxRings = [];
+    this.lightningBolts = [];
+    this.beams = [];
+    this.petalHitMap.clear();
+
+    const maxHp = 100 + (this.upgrades.vitality || 0) * 18;
+    const baseSpeed = 178 * (1 + (this.upgrades.agility || 0) * 0.05);
+
+    this.player = {
+      x: WORLD_SIZE / 2,
+      y: WORLD_SIZE / 2,
+      vx: 0,
+      vy: 0,
+      facingX: 1,
+      facingY: 0,
+      radius: 17,
+      hp: maxHp,
+      maxHp,
+      shield: this.upgrades.shield || 0,
+      baseSpeed,
+      level: 1,
+      exp: 0,
+      nextExp: 36,
+      invuln: 0,
+      hurtFlash: 0,
+      walkCycle: 0,
+      dashCooldown: 0,
+      dashMaxCooldown: 2.8,
+      dashActive: 0,
+      dashDirX: 1,
+      dashDirY: 0,
+      skills: {
+        lumina_bolt: 1,
+      },
+      passives: {},
+    };
+
+    this.camera.x = this.player.x;
+    this.camera.y = this.player.y;
+    this.spawnTimer = 0.6;
+    this.chestRespawnTimer = 24;
+    this.regenTimer = 0;
+    this.skillTimers = {
+      lumina_bolt: 0.25,
+      thunder_acorn: 1.6,
+      dandelion_gale: 1.2,
+      frost_lotus: 2.2,
+      sun_wisp: 0.9,
+    };
+
+    this._generateWorld();
+    this._spawnInitialWave();
+    this.showToast(`踏入「${this.biome.name}」· 搜寻宝箱并等待归途花阵！`, 3.4);
+    sdk233.trackEvent('run_start', { biome: this.biome.id });
+    this._notifyHud();
+  }
+
+  _generateWorld() {
+    this.trees = [];
+    this.decor = [];
+    this.chests = [];
+    this.shrines = [];
+    this.ambientMotes = [];
+
+    const cx = WORLD_SIZE / 2;
+    const cy = WORLD_SIZE / 2;
+
+    // 生成柔和林木（避开出生点周围200px）
+    for (let i = 0; i < 42; i++) {
+      let x = randRange(120, WORLD_SIZE - 120);
+      let y = randRange(120, WORLD_SIZE - 120);
+      if (distSq(x, y, cx, cy) < 210 * 210) continue;
+      if (this.trees.some((t) => distSq(x, y, t.x, t.y) < 120 * 120)) continue;
+      this.trees.push({
+        x,
+        y,
+        trunkR: randRange(13, 18),
+        canopyR: randRange(34, 52),
+        swayOffset: Math.random() * Math.PI * 2,
+        variant: i % 3,
+      });
+    }
+
+    // 生成花草、蘑菇圈、青石板装饰
+    const decorTypes = ['flower', 'grass', 'stone', 'mushroom', 'clover'];
+    for (let i = 0; i < 190; i++) {
+      this.decor.push({
+        x: randRange(60, WORLD_SIZE - 60),
+        y: randRange(60, WORLD_SIZE - 60),
+        type: decorTypes[i % decorTypes.length],
+        scale: randRange(0.75, 1.3),
+        phase: Math.random() * Math.PI * 2,
+        tint: i % 4,
+      });
+    }
+
+    // 出生点附近放一个“新手引导星露宝箱”，让玩家3秒内就能体验探索开箱爽感！
+    const angle0 = -Math.PI * 0.35;
+    this.chests.push({
+      id: 'chest_starter',
+      x: cx + Math.cos(angle0) * 185,
+      y: cy + Math.sin(angle0) * 185,
+      radius: 22,
+      progress: 0,
+      openTime: 1.1,
+      opened: false,
+      tier: 'common',
+      bob: 0,
+    });
+
+    // 再在林间散布 6 个星露宝箱（含2个珍稀金箱）
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2 + randRange(-0.25, 0.25);
+      const r = randRange(380, 740);
+      const x = clamp(cx + Math.cos(ang) * r, 150, WORLD_SIZE - 150);
+      const y = clamp(cy + Math.sin(ang) * r, 150, WORLD_SIZE - 150);
+      this.chests.push({
+        id: `chest_${i}`,
+        x,
+        y,
+        radius: 22,
+        progress: 0,
+        openTime: i % 3 === 0 ? 1.55 : 1.25,
+        opened: false,
+        tier: i % 3 === 0 ? 'rare' : 'common',
+        bob: Math.random() * 6,
+      });
+    }
+
+    // 4 座萤火祭坛（点亮回血 + 全图磁铁吸经验）
+    for (let i = 0; i < 4; i++) {
+      const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      const r = randRange(420, 620);
+      this.shrines.push({
+        id: `shrine_${i}`,
+        x: clamp(cx + Math.cos(ang) * r, 160, WORLD_SIZE - 160),
+        y: clamp(cy + Math.sin(ang) * r, 160, WORLD_SIZE - 160),
+        radius: 26,
+        progress: 0,
+        chargeTime: 1.25,
+        lit: false,
+      });
+    }
+
+    // 漂浮的林间蒲公英/萤火粒子
+    for (let i = 0; i < 48; i++) {
+      this.ambientMotes.push({
+        x: Math.random() * WORLD_SIZE,
+        y: Math.random() * WORLD_SIZE,
+        vx: randRange(-14, 14),
+        vy: randRange(-18, -5),
+        size: randRange(2, 4.5),
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  _spawnInitialWave() {
+    for (let i = 0; i < 5; i++) {
+      const ang = (i / 5) * Math.PI * 2 + 0.4;
+      this._spawnEnemyAt('slime', this.player.x + Math.cos(ang) * 290, this.player.y + Math.sin(ang) * 290);
+    }
+  }
+
+  showToast(text, duration = 2.6) {
+    this.bannerToast = { text, timer: duration, maxDuration: duration };
+  }
+
+  triggerDash() {
+    if (this.state !== 'playing' || !this.player) return false;
+    const p = this.player;
+    if (p.dashCooldown > 0 || p.dashActive > 0) return false;
+
+    const swiftLv = p.passives.swift_paws || 0;
+    const cdFactor = 1 - swiftLv * 0.12;
+    p.dashMaxCooldown = Math.max(1.3, 2.7 * cdFactor);
+    p.dashCooldown = p.dashMaxCooldown;
+    p.dashActive = 0.2 + swiftLv * 0.025;
+    p.invuln = Math.max(p.invuln, p.dashActive + 0.18);
+
+    const len = Math.hypot(this.input.moveX, this.input.moveY);
+    if (len > 0.15) {
+      p.dashDirX = this.input.moveX / len;
+      p.dashDirY = this.input.moveY / len;
+    } else {
+      p.dashDirX = p.facingX;
+      p.dashDirY = p.facingY;
+    }
+
+    soundEngine.playDash();
+    sdk233.vibrateShort('light');
+    this._spawnBurst(p.x, p.y, '#FFF4C2', 12, 110);
+    this.fxRings.push({
+      x: p.x,
+      y: p.y,
+      r: 12,
+      maxR: 62,
+      color: '#F7D275',
+      alpha: 0.75,
+      life: 0.28,
+      maxLife: 0.28,
+    });
+    return true;
+  }
+
+  setPaused(paused) {
+    if (paused && this.state === 'playing') {
+      this.state = 'paused';
+      this._notifyHud();
+    } else if (!paused && this.state === 'paused') {
+      this.state = 'playing';
+      this._notifyHud();
+    }
+  }
+
+  selectSkill(skillId) {
+    if (this.state !== 'levelup' || !this.player) return;
+    const def = SKILLS[skillId];
+    if (!def) return;
+
+    const p = this.player;
+    if (def.type === 'active') {
+      const nextLv = (p.skills[skillId] || 0) + 1;
+      p.skills[skillId] = Math.min(def.maxLevel, nextLv);
+      if (nextLv === def.maxLevel) {
+        this.showToast(`✨ 超武蜕变！「${def.evolvedName}」已觉醒！`, 3.0);
+        this.fxRings.push({
+          x: p.x,
+          y: p.y,
+          r: 16,
+          maxR: 150,
+          color: def.color,
+          alpha: 0.9,
+          life: 0.5,
+          maxLife: 0.5,
+        });
+      }
+    } else {
+      const nextLv = (p.passives[skillId] || 0) + 1;
+      p.passives[skillId] = Math.min(def.maxLevel, nextLv);
+      if (skillId === 'honey_heart') {
+        const bonus = nextLv >= 3 ? 30 : 25;
+        p.maxHp += bonus;
+        p.hp = Math.min(p.maxHp, p.hp + 35);
+      }
+    }
+
+    soundEngine.playClick();
+    this.pendingLevelUps = Math.max(0, this.pendingLevelUps - 1);
+    if (this.pendingLevelUps > 0) {
+      this._openLevelUp();
+    } else {
+      this.state = 'playing';
+      if (this.callbacks.onLevelUpClose) this.callbacks.onLevelUpClose();
+    }
+    this._notifyHud();
+  }
+
+  rerollLevelUpChoices() {
+    if (this.state !== 'levelup') return;
+    this.skillRerollsUsed += 1;
+    this.levelUpChoices = this._rollSkillChoices();
+    if (this.callbacks.onLevelUp) {
+      this.callbacks.onLevelUp(this.levelUpChoices, this.player);
+    }
+  }
+
+  revivePlayer() {
+    if (this.state !== 'downed' || !this.player) return;
+    this.revivesUsed += 1;
+    const p = this.player;
+    p.hp = p.maxHp;
+    p.shield = Math.max(p.shield, 1);
+    p.invuln = 2.4;
+    this.enemyBullets = [];
+
+    // 强力清场微光冲击波，防止复活秒躺
+    for (const e of this.enemies) {
+      const dx = e.x - p.x;
+      const dy = e.y - p.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d < 260) {
+        e.knockX += (dx / d) * 320;
+        e.knockY += (dy / d) * 320;
+        e.hp -= 45;
+      }
+    }
+    this.fxRings.push({
+      x: p.x,
+      y: p.y,
+      r: 20,
+      maxR: 280,
+      color: '#FFE07A',
+      alpha: 0.95,
+      life: 0.55,
+      maxLife: 0.55,
+    });
+    this._spawnBurst(p.x, p.y, '#FFE07A', 26, 210);
+    soundEngine.playExtractSuccess();
+    this.showToast('✨ 提灯重燃！满血复活并守护了全部行囊！', 2.8);
+    this.state = 'playing';
+    this._notifyHud();
+  }
+
+  giveUpRun() {
+    if (!this.player) return;
+    this._finishRun('defeat');
+  }
+
+  update(dt) {
+    const safeDt = Math.min(dt, 0.05);
+
+    if (this.bannerToast) {
+      this.bannerToast.timer -= safeDt;
+      if (this.bannerToast.timer <= 0) this.bannerToast = null;
+    }
+
+    if (this.state !== 'playing' || !this.player) return;
+
+    if (this.hitStop > 0) {
+      this.hitStop -= safeDt;
+      return;
+    }
+
+    this.time += safeDt;
+    if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - safeDt);
+
+    this._updateAmbient(safeDt);
+    this._updatePlayer(safeDt);
+    this._updateWorldEvents(safeDt);
+    this._updatePOIs(safeDt);
+    this._updateSkills(safeDt);
+    this._updateProjectiles(safeDt);
+    this._updateEnemies(safeDt);
+    this._updateBoss(safeDt);
+    this._updateEnemyBullets(safeDt);
+    this._updatePickups(safeDt);
+    this._updateFX(safeDt);
+
+    // 摄像机柔和跟随
+    const smooth = 1 - Math.exp(-8.5 * safeDt);
+    this.camera.x += (this.player.x - this.camera.x) * smooth;
+    this.camera.y += (this.player.y - this.camera.y) * smooth;
+
+    this._notifyHud();
+  }
+
+  _updateAmbient(dt) {
+    for (const m of this.ambientMotes) {
+      m.phase += dt * 1.4;
+      m.x += (m.vx + Math.sin(m.phase) * 8) * dt;
+      m.y += m.vy * dt;
+      if (m.y < 0) m.y = WORLD_SIZE;
+      if (m.x < 0) m.x = WORLD_SIZE;
+      if (m.x > WORLD_SIZE) m.x = 0;
+    }
+  }
+
+  _getMoveVector() {
+    let kx = 0;
+    let ky = 0;
+    if (this.input.keys.has('KeyW') || this.input.keys.has('ArrowUp')) ky -= 1;
+    if (this.input.keys.has('KeyS') || this.input.keys.has('ArrowDown')) ky += 1;
+    if (this.input.keys.has('KeyA') || this.input.keys.has('ArrowLeft')) kx -= 1;
+    if (this.input.keys.has('KeyD') || this.input.keys.has('ArrowRight')) kx += 1;
+
+    if (kx !== 0 || ky !== 0) {
+      const len = Math.hypot(kx, ky);
+      return { x: kx / len, y: ky / len };
+    }
+    return { x: this.input.moveX, y: this.input.moveY };
+  }
+
+  _updatePlayer(dt) {
+    const p = this.player;
+    if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+    if (p.hurtFlash > 0) p.hurtFlash = Math.max(0, p.hurtFlash - dt);
+    if (p.dashCooldown > 0) p.dashCooldown = Math.max(0, p.dashCooldown - dt);
+
+    // 蜜露心果持续回血
+    const heartLv = p.passives.honey_heart || 0;
+    if (heartLv >= 2 && p.hp < p.maxHp) {
+      this.regenTimer += dt;
+      const interval = heartLv >= 3 ? 4.8 : 6.0;
+      if (this.regenTimer >= interval) {
+        this.regenTimer = 0;
+        const heal = heartLv >= 4 ? 9 : heartLv === 3 ? 6 : 4;
+        p.hp = Math.min(p.maxHp, p.hp + heal);
+        this._spawnText(p.x, p.y - 24, `+${heal}`, '#5BB86B', false);
+      }
+    }
+
+    const swiftLv = p.passives.swift_paws || 0;
+    const speed = p.baseSpeed * (1 + swiftLv * 0.12);
+
+    if (p.dashActive > 0) {
+      p.dashActive -= dt;
+      const dashSpeed = speed * 2.85;
+      p.vx = p.dashDirX * dashSpeed;
+      p.vy = p.dashDirY * dashSpeed;
+      if (Math.random() < 0.75) {
+        this.particles.push({
+          x: p.x + randRange(-8, 8),
+          y: p.y + randRange(-8, 8),
+          vx: -p.dashDirX * 30,
+          vy: -p.dashDirY * 30,
+          r: randRange(3, 6),
+          color: '#FFE58F',
+          life: 0.28,
+          maxLife: 0.28,
+        });
+      }
+      if (p.dashActive <= 0 && swiftLv >= 3) {
+        // 疾风绒靴 Lv.3 冲刺震波
+        this.fxRings.push({
+          x: p.x,
+          y: p.y,
+          r: 14,
+          maxR: 92,
+          color: '#9BE07E',
+          alpha: 0.85,
+          life: 0.3,
+          maxLife: 0.3,
+        });
+        this._damageArea(p.x, p.y, 92, 34 * this._getDamageMult(), 150, '#9BE07E');
+      }
+    } else {
+      const mv = this._getMoveVector();
+      p.vx = mv.x * speed;
+      p.vy = mv.y * speed;
+      if (Math.hypot(mv.x, mv.y) > 0.1) {
+        p.facingX = mv.x;
+        p.facingY = mv.y;
+        p.walkCycle += dt * 11;
+      }
+    }
+
+    p.x = clamp(p.x + p.vx * dt, 48, WORLD_SIZE - 48);
+    p.y = clamp(p.y + p.vy * dt, 48, WORLD_SIZE - 48);
+
+    // 柔和绕树碰撞（顺滑推开，绝不卡死）
+    for (const t of this.trees) {
+      const minD = p.radius + t.trunkR;
+      const dx = p.x - t.x;
+      const dy = p.y - t.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < minD * minD && d2 > 0.001) {
+        const d = Math.sqrt(d2);
+        const push = minD - d;
+        p.x += (dx / d) * push;
+        p.y += (dy / d) * push;
+      }
+    }
+  }
+
+  _updateWorldEvents(dt) {
+    // 1. 定时开启撤离花阵（搜打撤核心决策点：见好就收 or 贪一波打Boss！）
+    if (!this.portal && this.time >= this.biome.extractStartTime) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 360;
+      this.portal = {
+        x: clamp(this.player.x + Math.cos(ang) * dist, 180, WORLD_SIZE - 180),
+        y: clamp(this.player.y + Math.sin(ang) * dist, 180, WORLD_SIZE - 180),
+        radius: 56,
+        progress: 0,
+        extractTime: 2.3,
+        pulse: 0,
+      };
+      soundEngine.playChest();
+      this.showToast('🌸 归途花阵已绽放！踏入阵中即可满载安全撤离，或留战领主！', 4.0);
+    }
+
+    // 2. Boss 降临
+    if (!this.bossSpawned && this.time >= this.biome.bossTime) {
+      this._spawnBoss();
+    }
+
+    // 3. 持续刷怪（平滑递增曲线）
+    const maxEnemies = Math.min(58, Math.floor(14 + this.time * 0.24 * this.biome.spawnRate));
+    this.spawnTimer -= dt;
+    if (this.spawnTimer <= 0 && this.enemies.length < maxEnemies) {
+      const baseInterval = Math.max(0.36, (1.42 - this.time * 0.0052) / this.biome.spawnRate);
+      this.spawnTimer = baseInterval;
+      const batch = this.time > 75 ? 3 : this.time > 30 ? 2 : 1;
+      for (let i = 0; i < batch; i++) {
+        this._spawnEdgeEnemy();
+      }
+    }
+
+    // 4. 宝箱周期性林间补刷，鼓励玩家边打边探索
+    this.chestRespawnTimer -= dt;
+    if (this.chestRespawnTimer <= 0) {
+      this.chestRespawnTimer = 26;
+      const activeChests = this.chests.filter((c) => !c.opened).length;
+      if (activeChests < 4) {
+        const ang = Math.random() * Math.PI * 2;
+        const r = randRange(320, 560);
+        this.chests.push({
+          id: `chest_dyn_${Math.floor(this.time)}`,
+          x: clamp(this.player.x + Math.cos(ang) * r, 140, WORLD_SIZE - 140),
+          y: clamp(this.player.y + Math.sin(ang) * r, 140, WORLD_SIZE - 140),
+          radius: 22,
+          progress: 0,
+          openTime: 1.35,
+          opened: false,
+          tier: Math.random() < 0.4 ? 'rare' : 'common',
+          bob: 0,
+        });
+      }
+    }
+  }
+
+  _updatePOIs(dt) {
+    const p = this.player;
+
+    // 星露宝箱交互
+    for (const c of this.chests) {
+      if (c.opened) continue;
+      c.bob += dt * 3;
+      const near = distSq(p.x, p.y, c.x, c.y) < 64 * 64;
+      if (near) {
+        c.progress += dt / c.openTime;
+        if (c.progress >= 1) {
+          this._openChest(c);
+        }
+      } else if (c.progress > 0) {
+        c.progress = Math.max(0, c.progress - dt * 0.8);
+      }
+    }
+
+    // 萤火祭坛交互
+    for (const s of this.shrines) {
+      if (s.lit) continue;
+      const near = distSq(p.x, p.y, s.x, s.y) < 68 * 68;
+      if (near) {
+        s.progress += dt / s.chargeTime;
+        if (s.progress >= 1) {
+          this._activateShrine(s);
+        }
+      } else if (s.progress > 0) {
+        s.progress = Math.max(0, s.progress - dt * 0.7);
+      }
+    }
+
+    // 撤离花阵交互
+    if (this.portal) {
+      this.portal.pulse += dt * 3;
+      const inside = distSq(p.x, p.y, this.portal.x, this.portal.y) < (this.portal.radius + 10) ** 2;
+      if (inside) {
+        this.portal.progress += dt / this.portal.extractTime;
+        if (Math.random() < 0.45) {
+          this.particles.push({
+            x: this.portal.x + randRange(-40, 40),
+            y: this.portal.y + randRange(-25, 25),
+            vx: randRange(-12, 12),
+            vy: randRange(-95, -45),
+            r: randRange(2.5, 4.5),
+            color: '#FFE787',
+            life: 0.45,
+            maxLife: 0.45,
+          });
+        }
+        if (this.portal.progress >= 1) {
+          this._finishRun('extracted');
+        }
+      } else if (this.portal.progress > 0) {
+        this.portal.progress = Math.max(0, this.portal.progress - dt * 0.9);
+      }
+    }
+  }
+
+  _openChest(chest) {
+    chest.opened = true;
+    soundEngine.playChest();
+    sdk233.vibrateShort('medium');
+    this._spawnBurst(chest.x, chest.y, chest.tier === 'rare' ? '#FFD159' : '#FFF1B8', 22, 165);
+    this.fxRings.push({
+      x: chest.x,
+      y: chest.y,
+      r: 14,
+      maxR: 96,
+      color: '#FFD159',
+      alpha: 0.9,
+      life: 0.4,
+      maxLife: 0.4,
+    });
+
+    const coinCount = chest.tier === 'rare' ? 8 : 5;
+    for (let i = 0; i < coinCount; i++) {
+      const ang = (i / coinCount) * Math.PI * 2 + Math.random() * 0.4;
+      const spd = randRange(50, 95);
+      this.pickups.push({
+        type: 'coin',
+        x: chest.x + Math.cos(ang) * 14,
+        y: chest.y + Math.sin(ang) * 14,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        value: chest.tier === 'rare' ? 6 : 4,
+        magnetized: false,
+      });
+    }
+
+    // 必定掉一颗回血蜜果
+    this.pickups.push({
+      type: 'berry',
+      x: chest.x,
+      y: chest.y + 12,
+      vx: randRange(-30, 30),
+      vy: randRange(-30, 30),
+      value: 24,
+      magnetized: false,
+    });
+
+    // 掉落遗物进入搜打撤行囊！
+    if (chest.tier === 'rare' || Math.random() < 0.65) {
+      const pool = RELICS.slice(0, 4);
+      const relic = pool[Math.floor(Math.random() * pool.length)];
+      this.runRelics.push(relic.id);
+      this.runCoins += Math.round(relic.value * 0.35 * this.biome.lootMultiplier);
+      this.score += relic.value * 3;
+      this.showToast(`🎁 发现林间遗物「${relic.icon} ${relic.name}」已收入行囊！`, 2.8);
+      this._spawnText(chest.x, chest.y - 26, `+${relic.name}`, '#F5B841', true);
+    } else {
+      this._spawnText(chest.x, chest.y - 24, '星露宝箱开启！', '#FFE07A', true);
+    }
+  }
+
+  _activateShrine(shrine) {
+    shrine.lit = true;
+    soundEngine.playLevelUp();
+    sdk233.vibrateShort('medium');
+    const p = this.player;
+    p.hp = Math.min(p.maxHp, p.hp + 28);
+    this.score += 120;
+    this.fxRings.push({
+      x: shrine.x,
+      y: shrine.y,
+      r: 20,
+      maxR: 220,
+      color: '#7EE8C7',
+      alpha: 0.9,
+      life: 0.55,
+      maxLife: 0.55,
+    });
+    // 全图星露与金币强力吸附！
+    for (const item of this.pickups) {
+      if (item.type === 'exp' || item.type === 'coin') {
+        item.magnetized = true;
+      }
+    }
+    this.showToast('🏮 萤火祭坛点亮！生命恢复 + 全图星露齐聚！', 2.8);
+  }
+
+  _getDamageMult() {
+    const campBonus = 1 + (this.upgrades.power || 0) * 0.12;
+    return campBonus;
+  }
+
+  _rollCrit(baseDmg) {
+    const cloverLv = this.player.passives.lucky_clover || 0;
+    const critChance = 0.08 + cloverLv * 0.11;
+    const critMult = cloverLv >= 2 ? 1.85 : 1.55;
+    if (Math.random() < critChance) {
+      return { dmg: Math.round(baseDmg * critMult), crit: true };
+    }
+    return { dmg: Math.round(baseDmg), crit: false };
+  }
+
+  _findNearestEnemies(x, y, maxRange, count = 1) {
+    const maxR2 = maxRange * maxRange;
+    const list = [];
+    for (const e of this.enemies) {
+      const d2 = distSq(x, y, e.x, e.y);
+      if (d2 <= maxR2) list.push({ entity: e, d2 });
+    }
+    if (this.boss && this.boss.hp > 0) {
+      const d2 = distSq(x, y, this.boss.x, this.boss.y);
+      if (d2 <= maxR2) list.push({ entity: this.boss, d2 });
+    }
+    list.sort((a, b) => a.d2 - b.d2);
+    return list.slice(0, count).map((item) => item.entity);
+  }
+
+  setViewport(width, height) {
+    this.viewWidth = Math.max(280, width);
+    this.viewHeight = Math.max(360, height);
+  }
+
+  toggleAimMode() {
+    this.input.aimMode = this.input.aimMode === 'auto' ? 'mouse' : 'auto';
+    if (this.state === 'playing') {
+      this.showToast(
+        this.input.aimMode === 'mouse'
+          ? '🖱️ 鼠标精准瞄准已开启（Tab 切回自动）'
+          : '🎯 智能自动瞄准已开启（Tab 切换鼠标瞄准）',
+        2.4
+      );
+    }
+    this._notifyHud();
+    return this.input.aimMode;
+  }
+
+  _getAimAngle(p, maxRange) {
+    if (this.input.aimMode === 'mouse' && this.input.mouseActive) {
+      const worldX = this.camera.x - this.viewWidth / 2 + this.input.mouseScreenX;
+      const worldY = this.camera.y - this.viewHeight / 2 + this.input.mouseScreenY;
+      return Math.atan2(worldY - p.y, worldX - p.x);
+    }
+    const targets = this._findNearestEnemies(p.x, p.y, maxRange, 1);
+    const target = targets[0];
+    return target
+      ? Math.atan2(target.y - p.y, target.x - p.x)
+      : Math.atan2(p.facingY, p.facingX);
+  }
+
+  _updateSkills(dt) {
+    const p = this.player;
+    const dmgMult = this._getDamageMult();
+
+    // 1. 萤火连弹 / 星瀑流光
+    const boltLv = p.skills.lumina_bolt || 0;
+    if (boltLv > 0) {
+      this.skillTimers.lumina_bolt -= dt;
+      if (this.skillTimers.lumina_bolt <= 0) {
+        const evolved = boltLv >= 5;
+        const cd = evolved ? 0.24 : Math.max(0.32, 0.56 - (boltLv - 1) * 0.06);
+        this.skillTimers.lumina_bolt = cd;
+        const baseAngle = this._getAimAngle(p, 480);
+        const shots = evolved ? 3 : boltLv >= 4 ? 3 : boltLv >= 2 ? 2 : 1;
+        const spread = evolved ? 0.14 : 0.18;
+        const dmg = (evolved ? 34 : 20 + boltLv * 5) * dmgMult;
+
+        for (let i = 0; i < shots; i++) {
+          const offset = (i - (shots - 1) / 2) * spread;
+          const ang = baseAngle + offset;
+          this.projectiles.push({
+            kind: 'bolt',
+            evolved,
+            x: p.x + Math.cos(ang) * 18,
+            y: p.y + Math.sin(ang) * 18,
+            vx: Math.cos(ang) * (evolved ? 540 : 440),
+            vy: Math.sin(ang) * (evolved ? 540 : 440),
+            radius: evolved ? 8 : 6,
+            dmg,
+            pierce: evolved ? 3 : boltLv >= 3 ? 1 : 0,
+            splash: evolved ? 46 : boltLv >= 4 ? 34 : 0,
+            life: 1.25,
+            hitIds: new Set(),
+            color: evolved ? '#FFD84D' : '#F8C44F',
+          });
+        }
+        soundEngine.playShoot();
+      }
+    }
+
+    // 2. 花瓣环刃 / 绯樱飓风
+    const petalLv = p.skills.petal_orbit || 0;
+    if (petalLv > 0) {
+      const evolved = petalLv >= 5;
+      const count = evolved ? 6 : petalLv >= 4 ? 4 : petalLv >= 2 ? 3 : 2;
+      const orbitR = evolved ? 98 : petalLv >= 3 ? 84 : 70;
+      const speed = evolved ? 5.2 : 2.9 + petalLv * 0.42;
+      this.petalAngle += dt * speed;
+      const dmg = (evolved ? 38 : 18 + petalLv * 6) * dmgMult;
+
+      for (const [key, t] of this.petalHitMap.entries()) {
+        if (t - dt <= 0) this.petalHitMap.delete(key);
+        else this.petalHitMap.set(key, t - dt);
+      }
+
+      const targets = this.boss ? [...this.enemies, this.boss] : this.enemies;
+      for (let i = 0; i < count; i++) {
+        const ang = this.petalAngle + (i / count) * Math.PI * 2;
+        const bx = p.x + Math.cos(ang) * orbitR;
+        const by = p.y + Math.sin(ang) * orbitR;
+        const bladeR = evolved ? 15 : 12;
+
+        for (const e of targets) {
+          if (e.hp <= 0) continue;
+          const hitKey = `${e.uid}_${i}`;
+          if (this.petalHitMap.has(hitKey)) continue;
+          const minR = bladeR + e.radius;
+          if (distSq(bx, by, e.x, e.y) <= minR * minR) {
+            this.petalHitMap.set(hitKey, evolved ? 0.2 : 0.32);
+            const kb = evolved ? 185 : petalLv >= 4 ? 145 : 95;
+            this._hitEnemy(e, dmg, bx, by, kb, evolved ? '#FF6E8E' : '#F58DA2');
+          }
+        }
+      }
+    }
+
+    // 3. 落雷松果 / 苍穹雷鸣
+    const thunderLv = p.skills.thunder_acorn || 0;
+    if (thunderLv > 0) {
+      this.skillTimers.thunder_acorn -= dt;
+      if (this.skillTimers.thunder_acorn <= 0) {
+        const evolved = thunderLv >= 5;
+        this.skillTimers.thunder_acorn = evolved ? 1.65 : Math.max(1.9, 3.0 - thunderLv * 0.26);
+        const strikes = evolved ? 5 : thunderLv >= 4 ? 3 : thunderLv >= 2 ? 2 : 1;
+        const targets = this._findNearestEnemies(p.x, p.y, 380, strikes + 3);
+        if (targets.length > 0) {
+          const aoer = evolved ? 82 : thunderLv >= 3 ? 68 : 54;
+          const dmg = (evolved ? 64 : 34 + thunderLv * 10) * dmgMult;
+          for (let i = 0; i < strikes; i++) {
+            const t = targets[i % targets.length];
+            const tx = t.x + randRange(-14, 14);
+            const ty = t.y + randRange(-14, 14);
+            this.lightningBolts.push({
+              x: tx,
+              y: ty,
+              life: 0.28,
+              maxLife: 0.28,
+              color: evolved ? '#6DF2BF' : '#FFE46B',
+            });
+            this.fxRings.push({
+              x: tx,
+              y: ty,
+              r: 10,
+              maxR: aoer,
+              color: evolved ? '#6DF2BF' : '#FFE46B',
+              alpha: 0.85,
+              life: 0.34,
+              maxLife: 0.34,
+            });
+            this._damageArea(tx, ty, aoer, dmg, 80, '#FFE46B', evolved ? 1.2 : 0);
+          }
+          soundEngine.playThunder();
+          this._triggerShake(0.12, 4);
+        }
+      }
+    }
+
+    // 4. 蒲公英风刃 / 青岚龙卷
+    const galeLv = p.skills.dandelion_gale || 0;
+    if (galeLv > 0) {
+      this.skillTimers.dandelion_gale -= dt;
+      if (this.skillTimers.dandelion_gale <= 0) {
+        const evolved = galeLv >= 5;
+        this.skillTimers.dandelion_gale = evolved ? 1.55 : Math.max(1.5, 2.35 - galeLv * 0.2);
+        const baseAng = this._getAimAngle(p, 480);
+        const count = evolved ? 3 : galeLv >= 4 ? 3 : galeLv >= 2 ? 2 : 1;
+        const dmg = (evolved ? 48 : 24 + galeLv * 8) * dmgMult;
+
+        for (let i = 0; i < count; i++) {
+          const ang = baseAng + (i - (count - 1) / 2) * 0.28;
+          this.projectiles.push({
+            kind: 'gale',
+            evolved,
+            x: p.x + Math.cos(ang) * 20,
+            y: p.y + Math.sin(ang) * 20,
+            vx: Math.cos(ang) * (evolved ? 380 : 320),
+            vy: Math.sin(ang) * (evolved ? 380 : 320),
+            angle: ang,
+            radius: evolved ? 26 : galeLv >= 3 ? 21 : 16,
+            dmg,
+            pierce: 99,
+            slow: 1.4,
+            life: evolved ? 1.65 : 1.05,
+            maxLife: evolved ? 1.65 : 1.05,
+            hitIds: new Set(),
+            color: evolved ? '#58D68D' : '#8CE08A',
+          });
+        }
+        soundEngine.playDash();
+      }
+    }
+
+    // 5. 霜露法阵 / 极光冰莲
+    const frostLv = p.skills.frost_lotus || 0;
+    if (frostLv > 0) {
+      this.skillTimers.frost_lotus -= dt;
+      if (this.skillTimers.frost_lotus <= 0) {
+        const evolved = frostLv >= 5;
+        this.skillTimers.frost_lotus = evolved ? 2.4 : Math.max(2.7, 4.1 - frostLv * 0.32);
+        const radius = evolved ? 195 : frostLv >= 2 ? 148 : 118;
+        const dmg = (evolved ? 56 : 24 + frostLv * 8) * dmgMult;
+        const slowTime = evolved ? 3.2 : frostLv >= 3 ? 2.4 : 1.6;
+
+        this.fxRings.push({
+          x: p.x,
+          y: p.y,
+          r: 18,
+          maxR: radius,
+          color: evolved ? '#7DF2FF' : '#6ED1E0',
+          alpha: 0.9,
+          life: 0.45,
+          maxLife: 0.45,
+        });
+        if (evolved) {
+          this.fxRings.push({
+            x: p.x,
+            y: p.y,
+            r: 8,
+            maxR: radius * 0.68,
+            color: '#D5FCFF',
+            alpha: 0.85,
+            life: 0.36,
+            maxLife: 0.36,
+          });
+        }
+        this._damageArea(p.x, p.y, radius, dmg, 65, '#8AE8F5', slowTime);
+        soundEngine.playFrost();
+      }
+    }
+
+    // 6. 暖阳星灵 / 双子星灵
+    const wispLv = p.skills.sun_wisp || 0;
+    if (wispLv > 0) {
+      this.wispAngle += dt * 1.9;
+      this.skillTimers.sun_wisp -= dt;
+      if (this.skillTimers.sun_wisp <= 0) {
+        const evolved = wispLv >= 5;
+        this.skillTimers.sun_wisp = evolved ? 0.72 : Math.max(0.82, 1.45 - wispLv * 0.14);
+        const wispCount = evolved ? 2 : 1;
+        const targets = this._findNearestEnemies(p.x, p.y, 350, wispCount);
+        const dmg = (evolved ? 42 : 24 + wispLv * 8) * dmgMult;
+
+        for (let i = 0; i < wispCount; i++) {
+          const target = targets[i] || targets[0];
+          if (!target) continue;
+          const ang = this.wispAngle + i * Math.PI;
+          const wx = p.x + Math.cos(ang) * 44;
+          const wy = p.y + Math.sin(ang) * 44;
+          this.beams.push({
+            x1: wx,
+            y1: wy,
+            x2: target.x,
+            y2: target.y,
+            width: evolved ? 7 : wispLv >= 3 ? 5.5 : 4,
+            color: evolved ? '#FFB84D' : '#FFA654',
+            life: 0.22,
+            maxLife: 0.22,
+          });
+          this._hitEnemy(target, dmg, wx, wy, 45, '#FFB84D');
+        }
+        if (targets.length > 0) soundEngine.playHit(false);
+      }
+    }
+  }
+
+  _updateProjectiles(dt) {
+    const targets = this.boss ? [...this.enemies, this.boss] : this.enemies;
+    for (let i = this.projectiles.length - 1; i >= 0; i--) {
+      const pr = this.projectiles[i];
+      pr.life -= dt;
+      if (pr.life <= 0) {
+        this.projectiles.splice(i, 1);
+        continue;
+      }
+
+      // 超武青岚龙卷具备回旋效果
+      if (pr.kind === 'gale' && pr.evolved && pr.life < pr.maxLife * 0.52) {
+        const dx = this.player.x - pr.x;
+        const dy = this.player.y - pr.y;
+        const d = Math.hypot(dx, dy) || 1;
+        pr.vx += (dx / d) * 620 * dt;
+        pr.vy += (dy / d) * 620 * dt;
+        pr.angle = Math.atan2(pr.vy, pr.vx);
+      }
+
+      pr.x += pr.vx * dt;
+      pr.y += pr.vy * dt;
+
+      if (pr.kind === 'bolt' && Math.random() < 0.45) {
+        this.particles.push({
+          x: pr.x,
+          y: pr.y,
+          vx: randRange(-15, 15),
+          vy: randRange(-15, 15),
+          r: randRange(1.8, 3.2),
+          color: pr.color,
+          life: 0.18,
+          maxLife: 0.18,
+        });
+      }
+
+      let removed = false;
+      for (const e of targets) {
+        if (e.hp <= 0 || pr.hitIds.has(e.uid)) continue;
+        const minR = pr.radius + e.radius;
+        if (distSq(pr.x, pr.y, e.x, e.y) <= minR * minR) {
+          pr.hitIds.add(e.uid);
+          if (pr.slow) e.slowTimer = Math.max(e.slowTimer || 0, pr.slow);
+          this._hitEnemy(e, pr.dmg, pr.x, pr.y, pr.kind === 'gale' ? 110 : 75, pr.color);
+
+          if (pr.splash > 0) {
+            this.fxRings.push({
+              x: pr.x,
+              y: pr.y,
+              r: 6,
+              maxR: pr.splash,
+              color: pr.color,
+              alpha: 0.7,
+              life: 0.22,
+              maxLife: 0.22,
+            });
+            this._damageArea(pr.x, pr.y, pr.splash, pr.dmg * 0.5, 45, pr.color, 0, e.uid);
+          }
+
+          if (pr.pierce > 0) {
+            pr.pierce -= 1;
+          } else {
+            this.projectiles.splice(i, 1);
+            removed = true;
+            break;
+          }
+        }
+      }
+      if (removed) continue;
+    }
+  }
+
+  _damageArea(cx, cy, radius, dmg, knockback, color, slowSec = 0, excludeUid = null) {
+    const r2 = radius * radius;
+    const targets = this.boss ? [...this.enemies, this.boss] : this.enemies;
+    for (const e of targets) {
+      if (e.hp <= 0 || e.uid === excludeUid) continue;
+      if (distSq(cx, cy, e.x, e.y) <= r2 + e.radius * e.radius) {
+        if (slowSec > 0) e.slowTimer = Math.max(e.slowTimer || 0, slowSec);
+        this._hitEnemy(e, dmg, cx, cy, knockback, color);
+      }
+    }
+  }
+
+  _hitEnemy(e, rawDmg, srcX, srcY, knockback, color) {
+    const { dmg, crit } = this._rollCrit(rawDmg);
+    e.hp -= dmg;
+    e.hitFlash = 0.12;
+    e.squash = 0.28;
+
+    const dx = e.x - srcX;
+    const dy = e.y - srcY;
+    const d = Math.hypot(dx, dy) || 1;
+    const kbScale = e.isBoss ? 0.14 : 1.0;
+    e.knockX += (dx / d) * knockback * kbScale;
+    e.knockY += (dy / d) * knockback * kbScale;
+
+    this._spawnText(
+      e.x + randRange(-10, 10),
+      e.y - e.radius - 4,
+      crit ? `${dmg}!` : `${dmg}`,
+      crit ? '#FFD046' : '#FFFFFF',
+      crit
+    );
+    this._spawnBurst(e.x, e.y, color, crit ? 7 : 4, crit ? 115 : 75);
+    soundEngine.playHit(crit);
+
+    if (e.hp <= 0) {
+      this._onEnemyKilled(e);
+    }
+  }
+
+  _onEnemyKilled(e) {
+    if (e.dead) return;
+    e.dead = true;
+    this.kills += 1;
+
+    if (e.isBoss) {
+      this.bossDefeated = true;
+      this.score += 1200;
+      const relic = RELICS.find((r) => r.id === this.biome.boss.relicId);
+      if (relic) this.runRelics.push(relic.id);
+      this.runCoins += Math.round(this.biome.boss.rewardCoins * this.biome.lootMultiplier);
+      this.runShards += this.biome.boss.rewardShards;
+      this._spawnBurst(e.x, e.y, '#FFE47A', 42, 240);
+      this._triggerShake(0.35, 10);
+      soundEngine.playExtractSuccess();
+      this.showToast(`🏆 击败「${e.name}」！满载凯旋！`, 3.2);
+      // 稍停0.7秒让玩家看到爆裂动画再进入凯旋结算
+      window.setTimeout(() => {
+        if (this.state === 'playing') {
+          this._finishRun('victory');
+        }
+      }, 750);
+      return;
+    }
+
+    this.score += Math.round(e.exp * 2.5);
+    this._spawnBurst(e.x, e.y, e.belly || '#DDECC9', 9, 105);
+
+    // 掉落星露经验珠
+    this.pickups.push({
+      type: 'exp',
+      x: e.x,
+      y: e.y,
+      vx: randRange(-35, 35),
+      vy: randRange(-35, 35),
+      value: e.exp,
+      magnetized: false,
+    });
+
+    // 掉落星光币
+    const cloverLv = this.player.passives.lucky_clover || 0;
+    const coinDropChance = 0.34 + cloverLv * 0.08;
+    if (Math.random() < coinDropChance) {
+      this.pickups.push({
+        type: 'coin',
+        x: e.x + randRange(-8, 8),
+        y: e.y + randRange(-8, 8),
+        vx: randRange(-40, 40),
+        vy: randRange(-40, 40),
+        value: Math.max(1, Math.round(e.coins * this.biome.lootMultiplier)),
+        magnetized: false,
+      });
+    }
+
+    // 小概率掉落治愈浆果
+    if (Math.random() < 0.045) {
+      this.pickups.push({
+        type: 'berry',
+        x: e.x,
+        y: e.y,
+        vx: 0,
+        vy: 0,
+        value: 18,
+        magnetized: false,
+      });
+    }
+  }
+
+  _spawnEdgeEnemy() {
+    const p = this.player;
+    const pool = this.biome.enemies;
+    // 随时间逐步解锁更强敌人
+    const unlockCount = Math.min(pool.length, 1 + Math.floor(this.time / 22));
+    const typeId = pool[Math.floor(Math.random() * unlockCount)];
+    const ang = Math.random() * Math.PI * 2;
+    const minDist = Math.max(340, Math.hypot(this.viewWidth * 0.5, this.viewHeight * 0.5) + 38);
+    const dist = randRange(minDist, minDist + 95);
+    const x = clamp(p.x + Math.cos(ang) * dist, 60, WORLD_SIZE - 60);
+    const y = clamp(p.y + Math.sin(ang) * dist, 60, WORLD_SIZE - 60);
+    this._spawnEnemyAt(typeId, x, y);
+  }
+
+  _spawnEnemyAt(typeId, x, y) {
+    const def = ENEMY_TYPES[typeId] || ENEMY_TYPES.slime;
+    const timeScale = 1 + this.time * 0.0085;
+    const hp = Math.round(def.hp * this.biome.enemyHpScale * timeScale);
+    this.enemies.push({
+      uid: `e_${Math.random().toString(36).slice(2, 9)}`,
+      typeId: def.id,
+      x,
+      y,
+      radius: def.radius,
+      hp,
+      maxHp: hp,
+      speed: def.speed * this.biome.enemySpdScale,
+      damage: def.damage,
+      exp: def.exp,
+      coins: def.coins,
+      color: def.color,
+      belly: def.belly,
+      ranged: Boolean(def.ranged),
+      shootTimer: def.shootInterval ? randRange(1.2, def.shootInterval) : 0,
+      shootInterval: def.shootInterval || 3,
+      knockX: 0,
+      knockY: 0,
+      hitFlash: 0,
+      squash: 0,
+      slowTimer: 0,
+      hopPhase: Math.random() * Math.PI * 2,
+      dead: false,
+    });
+  }
+
+  _spawnBoss() {
+    this.bossSpawned = true;
+    const def = this.biome.boss;
+    const ang = Math.random() * Math.PI * 2;
+    const x = clamp(this.player.x + Math.cos(ang) * 330, 140, WORLD_SIZE - 140);
+    const y = clamp(this.player.y + Math.sin(ang) * 330, 140, WORLD_SIZE - 140);
+    this.boss = {
+      uid: `boss_${def.id}`,
+      isBoss: true,
+      id: def.id,
+      name: def.name,
+      title: def.title,
+      x,
+      y,
+      radius: def.radius,
+      hp: def.hp,
+      maxHp: def.hp,
+      speed: def.speed,
+      damage: 20,
+      color: def.color,
+      accent: def.accent,
+      knockX: 0,
+      knockY: 0,
+      hitFlash: 0,
+      squash: 0,
+      slowTimer: 0,
+      hopPhase: 0,
+      dead: false,
+      aiState: 'chase', // chase | telegraph_charge | charge | burst
+      aiTimer: 3.4,
+      chargeDirX: 1,
+      chargeDirY: 0,
+    };
+    soundEngine.playBossWarn();
+    this._triggerShake(0.28, 7);
+    this.showToast(`⚠️ 森林领主「${def.name}」苏醒！击败它即可 1.5 倍满载凯旋！`, 4.2);
+  }
+
+  _updateEnemies(dt) {
+    const p = this.player;
+    for (let i = this.enemies.length - 1; i >= 0; i--) {
+      const e = this.enemies[i];
+      if (e.dead || e.hp <= 0) {
+        this.enemies.splice(i, 1);
+        continue;
+      }
+
+      e.hopPhase += dt * 7;
+      if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+      if (e.squash > 0) e.squash = Math.max(0, e.squash - dt * 1.6);
+      if (e.slowTimer > 0) e.slowTimer = Math.max(0, e.slowTimer - dt);
+
+      const dx = p.x - e.x;
+      const dy = p.y - e.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const slowFactor = e.slowTimer > 0 ? 0.48 : 1.0;
+
+      // 远程怪在 210px 处停步射击
+      if (e.ranged && d < 225) {
+        e.shootTimer -= dt;
+        if (e.shootTimer <= 0) {
+          e.shootTimer = e.shootInterval;
+          this.enemyBullets.push({
+            x: e.x,
+            y: e.y,
+            vx: (dx / d) * 185,
+            vy: (dy / d) * 185,
+            radius: 7,
+            damage: e.damage,
+            color: e.belly,
+            life: 2.6,
+          });
+        }
+      } else {
+        e.x += (dx / d) * e.speed * slowFactor * dt;
+        e.y += (dy / d) * e.speed * slowFactor * dt;
+      }
+
+      e.x += e.knockX * dt;
+      e.y += e.knockY * dt;
+      e.knockX *= Math.exp(-9 * dt);
+      e.knockY *= Math.exp(-9 * dt);
+
+      // 简易群聚分离，让怪群看起来蓬松有层次
+      for (let j = i - 1; j >= Math.max(0, i - 10); j--) {
+        const o = this.enemies[j];
+        const sdx = e.x - o.x;
+        const sdy = e.y - o.y;
+        const minD = e.radius + o.radius - 2;
+        const sd2 = sdx * sdx + sdy * sdy;
+        if (sd2 < minD * minD && sd2 > 0.01) {
+          const sd = Math.sqrt(sd2);
+          const push = (minD - sd) * 0.4;
+          e.x += (sdx / sd) * push;
+          e.y += (sdy / sd) * push;
+          o.x -= (sdx / sd) * push;
+          o.y -= (sdy / sd) * push;
+        }
+      }
+
+      e.x = clamp(e.x, 40, WORLD_SIZE - 40);
+      e.y = clamp(e.y, 40, WORLD_SIZE - 40);
+
+      // 碰触玩家造成伤害
+      const hitD = p.radius + e.radius - 3;
+      if (distSq(p.x, p.y, e.x, e.y) <= hitD * hitD) {
+        this._hurtPlayer(e.damage, e.x, e.y);
+      }
+    }
+  }
+
+  _updateBoss(dt) {
+    const b = this.boss;
+    if (!b || b.dead || b.hp <= 0) return;
+
+    const p = this.player;
+    b.hopPhase += dt * 4.5;
+    if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt);
+    if (b.squash > 0) b.squash = Math.max(0, b.squash - dt * 1.4);
+    if (b.slowTimer > 0) b.slowTimer = Math.max(0, b.slowTimer - dt);
+
+    const dx = p.x - b.x;
+    const dy = p.y - b.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const slowFactor = b.slowTimer > 0 ? 0.68 : 1.0;
+
+    b.aiTimer -= dt;
+    if (b.aiState === 'chase') {
+      b.x += (dx / d) * b.speed * slowFactor * dt;
+      b.y += (dy / d) * b.speed * slowFactor * dt;
+      if (b.aiTimer <= 0) {
+        if (Math.random() < 0.55) {
+          b.aiState = 'telegraph_charge';
+          b.aiTimer = 0.85;
+          b.chargeDirX = dx / d;
+          b.chargeDirY = dy / d;
+        } else {
+          // 绽放可躲避的环形迷雾弹幕
+          const orbs = 10;
+          for (let i = 0; i < orbs; i++) {
+            const ang = (i / orbs) * Math.PI * 2 + this.time;
+            this.enemyBullets.push({
+              x: b.x,
+              y: b.y,
+              vx: Math.cos(ang) * 165,
+              vy: Math.sin(ang) * 165,
+              radius: 8,
+              damage: 15,
+              color: b.accent,
+              life: 3.1,
+            });
+          }
+          this.fxRings.push({
+            x: b.x,
+            y: b.y,
+            r: 20,
+            maxR: 130,
+            color: b.accent,
+            alpha: 0.75,
+            life: 0.4,
+            maxLife: 0.4,
+          });
+          b.aiTimer = 3.2;
+        }
+      }
+    } else if (b.aiState === 'telegraph_charge') {
+      if (b.aiTimer <= 0) {
+        b.aiState = 'charge';
+        b.aiTimer = 0.55;
+        soundEngine.playDash();
+      }
+    } else if (b.aiState === 'charge') {
+      b.x += b.chargeDirX * b.speed * 3.8 * dt;
+      b.y += b.chargeDirY * b.speed * 3.8 * dt;
+      if (b.aiTimer <= 0) {
+        b.aiState = 'chase';
+        b.aiTimer = 3.0;
+      }
+    }
+
+    b.x = clamp(b.x + b.knockX * dt, 70, WORLD_SIZE - 70);
+    b.y = clamp(b.y + b.knockY * dt, 70, WORLD_SIZE - 70);
+    b.knockX *= Math.exp(-10 * dt);
+    b.knockY *= Math.exp(-10 * dt);
+
+    const hitD = p.radius + b.radius - 6;
+    if (distSq(p.x, p.y, b.x, b.y) <= hitD * hitD) {
+      this._hurtPlayer(b.damage, b.x, b.y);
+    }
+  }
+
+  _updateEnemyBullets(dt) {
+    const p = this.player;
+    for (let i = this.enemyBullets.length - 1; i >= 0; i--) {
+      const eb = this.enemyBullets[i];
+      eb.life -= dt;
+      eb.x += eb.vx * dt;
+      eb.y += eb.vy * dt;
+      if (eb.life <= 0) {
+        this.enemyBullets.splice(i, 1);
+        continue;
+      }
+      const hitR = p.radius + eb.radius - 2;
+      if (distSq(p.x, p.y, eb.x, eb.y) <= hitR * hitR) {
+        this.enemyBullets.splice(i, 1);
+        this._hurtPlayer(eb.damage, eb.x, eb.y);
+      }
+    }
+  }
+
+  _hurtPlayer(damage, srcX, srcY) {
+    const p = this.player;
+    if (p.invuln > 0) return;
+
+    // 优先消耗微光护符护盾
+    if (p.shield > 0) {
+      p.shield -= 1;
+      p.invuln = 0.9;
+      this.fxRings.push({
+        x: p.x,
+        y: p.y,
+        r: 14,
+        maxR: 85,
+        color: '#88E5F2',
+        alpha: 0.9,
+        life: 0.35,
+        maxLife: 0.35,
+      });
+      this._spawnText(p.x, p.y - 26, '护盾抵挡!', '#7EE2F0', true);
+      soundEngine.playFrost();
+      return;
+    }
+
+    p.hp = Math.max(0, p.hp - damage);
+    p.invuln = 0.72;
+    p.hurtFlash = 0.25;
+    this._triggerShake(0.18, 6);
+    soundEngine.playHurt();
+    sdk233.vibrateShort('heavy');
+    this._spawnText(p.x, p.y - 24, `-${damage}`, '#FF6B6B', true);
+    this._spawnBurst(p.x, p.y, '#FF8C7A', 10, 110);
+
+    // 轻微后退避免粘连
+    const dx = p.x - srcX;
+    const dy = p.y - srcY;
+    const d = Math.hypot(dx, dy) || 1;
+    p.x = clamp(p.x + (dx / d) * 14, 48, WORLD_SIZE - 48);
+    p.y = clamp(p.y + (dy / d) * 14, 48, WORLD_SIZE - 48);
+
+    if (p.hp <= 0) {
+      if (this.revivesUsed < 1) {
+        this.state = 'downed';
+        if (this.callbacks.onDowned) this.callbacks.onDowned(this._buildSummary('downed'));
+      } else {
+        this._finishRun('defeat');
+      }
+    }
+  }
+
+  _updatePickups(dt) {
+    const p = this.player;
+    const magLv = p.passives.magnet_wreath || 0;
+    const pickupR = 94 * (1 + magLv * 0.36);
+    const pickupR2 = pickupR * pickupR;
+
+    for (let i = this.pickups.length - 1; i >= 0; i--) {
+      const it = this.pickups[i];
+      it.x += it.vx * dt;
+      it.y += it.vy * dt;
+      it.vx *= Math.exp(-7 * dt);
+      it.vy *= Math.exp(-7 * dt);
+
+      const d2 = distSq(p.x, p.y, it.x, it.y);
+      if (d2 < pickupR2) {
+        it.magnetized = true;
+      }
+
+      if (it.magnetized) {
+        const d = Math.sqrt(d2) || 1;
+        const pullSpeed = 420;
+        it.x += ((p.x - it.x) / d) * pullSpeed * dt;
+        it.y += ((p.y - it.y) / d) * pullSpeed * dt;
+      }
+
+      if (d2 < 24 * 24) {
+        this.pickups.splice(i, 1);
+        if (it.type === 'exp') {
+          const expBonus = 1 + (magLv >= 4 ? 0.35 : magLv >= 3 ? 0.22 : magLv >= 2 ? 0.12 : 0);
+          this._gainExp(Math.round(it.value * expBonus));
+          soundEngine.playPickup(false);
+        } else if (it.type === 'coin') {
+          const cloverLv = p.passives.lucky_clover || 0;
+          const greedMult = 1 + (this.upgrades.greed || 0) * 0.12 + cloverLv * 0.14;
+          const amount = Math.max(1, Math.round(it.value * greedMult));
+          this.runCoins += amount;
+          this.score += amount * 4;
+          this._spawnText(p.x, p.y - 24, `+${amount}🪙`, '#F5BE49', false);
+          soundEngine.playPickup(true);
+        } else if (it.type === 'berry') {
+          p.hp = Math.min(p.maxHp, p.hp + it.value);
+          this._spawnText(p.x, p.y - 24, `+${it.value}❤`, '#63C476', true);
+          soundEngine.playPickup(true);
+        }
+      }
+    }
+  }
+
+  _gainExp(amount) {
+    const p = this.player;
+    p.exp += amount;
+    while (p.exp >= p.nextExp) {
+      p.exp -= p.nextExp;
+      p.level += 1;
+      p.nextExp = Math.round(36 + (p.level - 1) * 24 + Math.pow(p.level - 1, 1.35) * 8);
+      this.pendingLevelUps += 1;
+    }
+    if (this.pendingLevelUps > 0 && this.state === 'playing') {
+      this._openLevelUp();
+    }
+  }
+
+  _openLevelUp() {
+    const choices = this._rollSkillChoices();
+    if (choices.length === 0) {
+      // 全满级奖励星光币和回血
+      this.pendingLevelUps = 0;
+      this.player.hp = Math.min(this.player.maxHp, this.player.hp + 30);
+      this.runCoins += 25;
+      this._spawnText(this.player.x, this.player.y - 30, '满级赐福 +25🪙', '#FFD046', true);
+      return;
+    }
+    this.state = 'levelup';
+    this.levelUpChoices = choices;
+    soundEngine.playLevelUp();
+    if (this.callbacks.onLevelUp) {
+      this.callbacks.onLevelUp(choices, this.player);
+    }
+  }
+
+  _rollSkillChoices() {
+    const p = this.player;
+    const candidates = [];
+    for (const def of Object.values(SKILLS)) {
+      const curLv = def.type === 'active' ? p.skills[def.id] || 0 : p.passives[def.id] || 0;
+      if (curLv < def.maxLevel) {
+        candidates.push({
+          ...def,
+          currentLevel: curLv,
+          nextLevel: curLv + 1,
+          isEvolution: def.type === 'active' && curLv + 1 === def.maxLevel,
+          nextDesc: def.desc[curLv],
+          // 优先给已有武器升满进化，同时保证流派多样性
+          weight: curLv > 0 ? 1.55 : 1.0,
+        });
+      }
+    }
+
+    const picked = [];
+    while (picked.length < 3 && candidates.length > 0) {
+      const totalW = candidates.reduce((s, c) => s + c.weight, 0);
+      let roll = Math.random() * totalW;
+      let idx = 0;
+      for (let i = 0; i < candidates.length; i++) {
+        roll -= candidates[i].weight;
+        if (roll <= 0) {
+          idx = i;
+          break;
+        }
+      }
+      picked.push(candidates.splice(idx, 1)[0]);
+    }
+    return picked;
+  }
+
+  _updateFX(dt) {
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const pt = this.particles[i];
+      pt.life -= dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vx *= Math.exp(-5 * dt);
+      pt.vy *= Math.exp(-5 * dt);
+      if (pt.life <= 0) this.particles.splice(i, 1);
+    }
+
+    for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = this.floatingTexts[i];
+      ft.life -= dt;
+      ft.y -= 36 * dt;
+      if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+    }
+
+    for (let i = this.fxRings.length - 1; i >= 0; i--) {
+      const rg = this.fxRings[i];
+      rg.life -= dt;
+      if (rg.life <= 0) this.fxRings.splice(i, 1);
+    }
+
+    for (let i = this.lightningBolts.length - 1; i >= 0; i--) {
+      this.lightningBolts[i].life -= dt;
+      if (this.lightningBolts[i].life <= 0) this.lightningBolts.splice(i, 1);
+    }
+
+    for (let i = this.beams.length - 1; i >= 0; i--) {
+      this.beams[i].life -= dt;
+      if (this.beams[i].life <= 0) this.beams.splice(i, 1);
+    }
+  }
+
+  _spawnBurst(x, y, color, count, speed) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = randRange(speed * 0.35, speed);
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: randRange(2.2, 5.2),
+        color,
+        life: randRange(0.24, 0.5),
+        maxLife: 0.5,
+      });
+    }
+  }
+
+  _spawnText(x, y, text, color, big = false) {
+    if (this.floatingTexts.length > 42) this.floatingTexts.shift();
+    this.floatingTexts.push({
+      x,
+      y,
+      text,
+      color,
+      big,
+      life: big ? 0.85 : 0.62,
+      maxLife: big ? 0.85 : 0.62,
+    });
+  }
+
+  _triggerShake(duration, mag) {
+    this.shakeTime = Math.max(this.shakeTime, duration);
+    this.shakeMag = Math.max(this.shakeMag, mag);
+  }
+
+  _buildSummary(outcome) {
+    const relicBonus = this.runRelics.reduce((sum, id) => {
+      const r = RELICS.find((x) => x.id === id);
+      return sum + (r ? r.value : 0);
+    }, 0);
+    const keepRatio = outcome === 'victory' ? 1.5 : outcome === 'extracted' ? 1.0 : 0.35;
+    const rawTotalCoins = Math.round((this.runCoins + relicBonus) * keepRatio);
+    const earnedCoins = Math.max(12, rawTotalCoins);
+    const keptRelics = outcome === 'defeat' ? [] : [...new Set(this.runRelics)];
+
+    return {
+      outcome, // victory | extracted | defeat | downed
+      biomeId: this.biome.id,
+      biomeName: this.biome.name,
+      duration: Math.floor(this.time),
+      kills: this.kills,
+      level: this.player.level,
+      score: Math.round(this.score + earnedCoins * 5),
+      runCoins: this.runCoins,
+      relicBonus,
+      keepRatio,
+      earnedCoins,
+      earnedShards: outcome === 'defeat' ? 0 : this.runShards + (outcome === 'extracted' ? 1 : 0),
+      keptRelics,
+    };
+  }
+
+  _finishRun(outcome) {
+    this.state = 'ended';
+    if (outcome === 'extracted' || outcome === 'victory') {
+      soundEngine.playExtractSuccess();
+    }
+    const summary = this._buildSummary(outcome);
+    sdk233.trackEvent('run_end', {
+      biome: this.biome.id,
+      outcome,
+      duration: summary.duration,
+      kills: summary.kills,
+    });
+    if (this.callbacks.onRunEnd) {
+      this.callbacks.onRunEnd(summary);
+    }
+  }
+
+  _notifyHud() {
+    if (!this.callbacks.onHudUpdate || !this.player) return;
+    this.callbacks.onHudUpdate({
+      hp: Math.ceil(this.player.hp),
+      maxHp: this.player.maxHp,
+      shield: this.player.shield,
+      level: this.player.level,
+      exp: this.player.exp,
+      nextExp: this.player.nextExp,
+      time: this.time,
+      bossTime: this.biome.bossTime,
+      extractStartTime: this.biome.extractStartTime,
+      portalOpen: Boolean(this.portal),
+      portalProgress: this.portal ? this.portal.progress : 0,
+      kills: this.kills,
+      coins: this.runCoins,
+      relicCount: this.runRelics.length,
+      dashCooldown: this.player.dashCooldown,
+      dashMaxCooldown: this.player.dashMaxCooldown,
+      aimMode: this.input.aimMode,
+      skills: this.player.skills,
+      boss: this.boss && !this.boss.dead
+        ? { name: this.boss.name, hp: Math.max(0, Math.ceil(this.boss.hp)), maxHp: this.boss.maxHp }
+        : null,
+      toast: this.bannerToast,
+    });
+  }
+}
+
+
+/* ===== src/game/renderer.js ===== */
+/**
+ * 《微光巡林》治愈绘本风 2D Canvas 渲染器
+ * 暖阳草甸 / 枫糖秋谷 / 萤光月湖 三套氛围光影 + 提灯小狐狸 + 探索罗盘指引
+ */
+
+const INK = '#3B2B23';
+const clampNum = (v, min, max) => Math.max(min, Math.min(max, v));
+class GameRenderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.width = 390;
+    this.height = 700;
+    this.dpr = 1;
+  }
+
+  resize(width, height) {
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.width = Math.max(280, Math.floor(width));
+    this.height = Math.max(360, Math.floor(height));
+    this.canvas.width = Math.floor(this.width * this.dpr);
+    this.canvas.height = Math.floor(this.height * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  }
+
+  render(engine, nowSec) {
+    const ctx = this.ctx;
+    const pal = engine.biome.palette;
+    const w = this.width;
+    const h = this.height;
+
+    // 摄像机与受击微震
+    let shakeX = 0;
+    let shakeY = 0;
+    if (engine.shakeTime > 0) {
+      shakeX = (Math.random() - 0.5) * engine.shakeMag * 2;
+      shakeY = (Math.random() - 0.5) * engine.shakeMag * 2;
+    }
+
+    const camX = engine.camera.x - w / 2 + shakeX;
+    const camY = engine.camera.y - h / 2 + shakeY;
+
+    // 1. 地面基底
+    ctx.fillStyle = pal.groundA;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.translate(-camX, -camY);
+
+    this._drawGround(ctx, pal, camX, camY, w, h, nowSec);
+    this._drawDecor(ctx, engine.decor, pal, camX, camY, w, h, nowSec);
+    this._drawWorldBorder(ctx, pal);
+
+    // 2. 地面法阵、撤离花阵与 Boss 冲锋预警
+    if (engine.portal) {
+      this._drawPortal(ctx, engine.portal, nowSec);
+    }
+    this._drawFxRings(ctx, engine.fxRings);
+    if (engine.boss && !engine.boss.dead && engine.boss.aiState === 'telegraph_charge') {
+      this._drawBossChargeTelegraph(ctx, engine.boss);
+    }
+
+    // 3. 探索交互点（宝箱与萤火祭坛）
+    for (const s of engine.shrines) {
+      if (this._inView(s.x, s.y, 90, camX, camY, w, h)) {
+        this._drawShrine(ctx, s, nowSec);
+      }
+    }
+    for (const c of engine.chests) {
+      if (this._inView(c.x, c.y, 80, camX, camY, w, h)) {
+        this._drawChest(ctx, c, nowSec);
+      }
+    }
+
+    // 4. 掉落物（星露经验珠、星光币、蜜果）
+    this._drawPickups(ctx, engine.pickups, camX, camY, w, h, nowSec);
+
+    // 5. 敌人与 Boss
+    for (const e of engine.enemies) {
+      if (this._inView(e.x, e.y, 60, camX, camY, w, h)) {
+        this._drawEnemy(ctx, e);
+      }
+    }
+    if (engine.boss && !engine.boss.dead) {
+      this._drawBoss(ctx, engine.boss, nowSec);
+    }
+
+    // 6. 主角（提灯小狐狸）与环绕技能（花瓣环刃、暖阳星灵）
+    if (engine.player) {
+      this._drawPlayer(ctx, engine.player, nowSec);
+      this._drawOrbitingSkills(ctx, engine, nowSec);
+    }
+
+    // 7. 投射物、射线、落雷与粒子
+    this._drawProjectiles(ctx, engine.projectiles);
+    this._drawEnemyBullets(ctx, engine.enemyBullets);
+    this._drawBeams(ctx, engine.beams);
+    this._drawLightning(ctx, engine.lightningBolts);
+    this._drawParticles(ctx, engine.particles);
+
+    // 8. 林木（绘制在角色上方呈现轻遮挡层次感）
+    for (const t of engine.trees) {
+      if (this._inView(t.x, t.y, 95, camX, camY, w, h)) {
+        this._drawTree(ctx, t, pal, nowSec);
+      }
+    }
+
+    // 9. 漂浮蒲公英/枫叶/萤火氛围粒子
+    this._drawAmbientMotes(ctx, engine.ambientMotes, pal, camX, camY, w, h, nowSec);
+
+    // 10. 伤害与拾取飘字
+    this._drawFloatingTexts(ctx, engine.floatingTexts);
+
+    ctx.restore();
+
+    // 11. 氛围光影与轻柔暗角
+    this._drawAtmosphere(ctx, engine, pal, w, h);
+
+    // 12. 屏幕边缘探索罗盘指引（宝箱 / 归途花阵 / Boss）
+    if (engine.player && engine.state !== 'idle') {
+      this._drawCompassPointers(ctx, engine, w, h, nowSec);
+    }
+
+    // 13. 触控虚拟摇杆可视化
+    if (engine.input.joyActive && engine.state === 'playing') {
+      this._drawJoystick(ctx, engine.input);
+    }
+
+    // 14. 电脑版鼠标精准瞄准准星
+    if (engine.input.aimMode === 'mouse' && engine.input.mouseActive && engine.state === 'playing') {
+      this._drawMouseReticle(ctx, engine.input, nowSec);
+    }
+  }
+
+  _inView(x, y, pad, camX, camY, w, h) {
+    return x >= camX - pad && x <= camX + w + pad && y >= camY - pad && y <= camY + h + pad;
+  }
+
+  _drawGround(ctx, pal, camX, camY, w, h) {
+    // 温暖柔和的有机草地斑块，避免冰冷网格线
+    const tile = 140;
+    const startX = Math.floor(camX / tile) * tile;
+    const startY = Math.floor(camY / tile) * tile;
+
+    for (let gx = startX; gx < camX + w + tile; gx += tile) {
+      for (let gy = startY; gy < camY + h + tile; gy += tile) {
+        const hash = Math.abs(Math.sin(gx * 0.013 + gy * 0.021) * 43758.5453) % 1;
+        if (hash > 0.48) {
+          ctx.fillStyle = hash > 0.78 ? pal.patch : pal.groundB;
+          ctx.beginPath();
+          ctx.ellipse(
+            gx + tile * 0.5,
+            gy + tile * 0.5,
+            tile * (0.34 + (hash - 0.48) * 0.35),
+            tile * (0.24 + (hash - 0.48) * 0.28),
+            hash * Math.PI,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        }
+      }
+    }
+
+    // 中心暖阳石板小径圆环
+    const cx = WORLD_SIZE / 2;
+    const cy = WORLD_SIZE / 2;
+    ctx.fillStyle = pal.path;
+    ctx.globalAlpha = 0.62;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 86, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let i = 0; i < 12; i++) {
+      const ang = (i / 12) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.ellipse(
+        cx + Math.cos(ang) * 124,
+        cy + Math.sin(ang) * 124,
+        16,
+        11,
+        ang,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  _drawDecor(ctx, decor, pal, camX, camY, w, h, nowSec) {
+    const flowerColors = ['#FFF4CC', '#F8A9B4', '#FFD166', '#B3E5FC'];
+    for (const d of decor) {
+      if (!this._inView(d.x, d.y, 30, camX, camY, w, h)) continue;
+      const sway = Math.sin(nowSec * 2.2 + d.phase) * 2.2;
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      ctx.scale(d.scale, d.scale);
+
+      if (d.type === 'grass') {
+        ctx.strokeStyle = pal.treeMid;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-4, 0);
+        ctx.quadraticCurveTo(-6 + sway * 0.5, -7, -8 + sway, -11);
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(sway * 0.5, -9, sway, -14);
+        ctx.moveTo(4, 0);
+        ctx.quadraticCurveTo(6 + sway * 0.5, -6, 8 + sway, -10);
+        ctx.stroke();
+      } else if (d.type === 'flower') {
+        ctx.fillStyle = pal.treeMid;
+        ctx.fillRect(-1, -4, 2, 6);
+        const col = flowerColors[d.tint % flowerColors.length];
+        ctx.fillStyle = col;
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2 + sway * 0.04;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * 4.2 + sway * 0.3, -6 + Math.sin(a) * 4.2, 2.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#F5B841';
+        ctx.beginPath();
+        ctx.arc(sway * 0.3, -6, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (d.type === 'stone') {
+        ctx.fillStyle = 'rgba(72, 68, 60, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(1, 2, 10, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = pal.path;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 9.5, 6, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (d.type === 'mushroom') {
+        ctx.fillStyle = '#F6EAD5';
+        ctx.fillRect(-2.5, -5, 5, 7);
+        ctx.fillStyle = d.tint % 2 === 0 ? '#E37A6C' : '#E8B458';
+        ctx.beginPath();
+        ctx.arc(0, -5, 6.5, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#FFF9EC';
+        ctx.beginPath();
+        ctx.arc(-2.2, -7.5, 1.3, 0, Math.PI * 2);
+        ctx.arc(2.4, -7, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = pal.treeLight;
+        for (let i = 0; i < 3; i++) {
+          const a = (i / 3) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * 3.5, Math.sin(a) * 3.5, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  _drawWorldBorder(ctx, pal) {
+    ctx.strokeStyle = pal.treeDark;
+    ctx.lineWidth = 14;
+    ctx.globalAlpha = 0.45;
+    ctx.strokeRect(24, 24, WORLD_SIZE - 48, WORLD_SIZE - 48);
+    ctx.globalAlpha = 1;
+  }
+
+  _drawTree(ctx, t, pal, nowSec) {
+    const sway = Math.sin(nowSec * 1.5 + t.swayOffset) * 2.5;
+    ctx.save();
+    ctx.translate(t.x, t.y);
+
+    // 树荫投影
+    ctx.fillStyle = 'rgba(42, 48, 38, 0.16)';
+    ctx.beginPath();
+    ctx.ellipse(5, 9, t.canopyR * 0.85, t.canopyR * 0.46, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 树干
+    ctx.fillStyle = pal.trunk;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-t.trunkR * 0.52, -18, t.trunkR * 1.04, 26, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // 蓬松多层手绘树冠
+    const r = t.canopyR;
+    ctx.fillStyle = pal.treeDark;
+    ctx.beginPath();
+    ctx.arc(sway * 0.5, -26, r * 0.86, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = pal.treeMid;
+    ctx.beginPath();
+    ctx.arc(-r * 0.25 + sway * 0.7, -34, r * 0.65, 0, Math.PI * 2);
+    ctx.arc(r * 0.28 + sway * 0.7, -31, r * 0.6, 0, Math.PI * 2);
+    ctx.arc(sway * 0.8, -44, r * 0.62, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = pal.treeLight;
+    ctx.beginPath();
+    ctx.arc(-r * 0.16 + sway, -46, r * 0.36, 0, Math.PI * 2);
+    ctx.arc(r * 0.2 + sway, -40, r * 0.26, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  _drawChest(ctx, c, nowSec) {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+
+    // 底座微光与充电环
+    if (!c.opened) {
+      const pulse = 0.88 + Math.sin(nowSec * 3.5 + c.bob) * 0.12;
+      ctx.fillStyle = c.tier === 'rare' ? 'rgba(255, 210, 74, 0.22)' : 'rgba(255, 236, 165, 0.18)';
+      ctx.beginPath();
+      ctx.arc(0, 2, 34 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (c.progress > 0) {
+        ctx.strokeStyle = '#FFF5D6';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 32, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * c.progress);
+        ctx.stroke();
+      }
+    }
+
+    // 影子
+    ctx.fillStyle = 'rgba(40, 30, 22, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 18, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const bobY = c.opened ? 0 : Math.sin(nowSec * 3 + c.bob) * 2.2;
+    ctx.translate(0, bobY);
+
+    // 宝箱盒身
+    const bodyCol = c.opened ? '#9A8470' : c.tier === 'rare' ? '#E8A938' : '#C6854B';
+    const lidCol = c.opened ? '#7D6856' : c.tier === 'rare' ? '#FFD266' : '#DDA061';
+    ctx.fillStyle = bodyCol;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(-16, -6, 32, 18, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // 宝箱盖子
+    ctx.fillStyle = lidCol;
+    ctx.beginPath();
+    ctx.roundRect(-17, c.opened ? -19 : -15, 34, 11, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // 金色锁扣
+    ctx.fillStyle = '#FFF0B2';
+    ctx.beginPath();
+    ctx.roundRect(-4, -7, 8, 7, 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (!c.opened) {
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#3B2B23';
+      ctx.fillText(c.tier === 'rare' ? '珍稀宝箱' : '星露宝箱', 0, -22);
+    }
+
+    ctx.restore();
+  }
+
+  _drawShrine(ctx, s, nowSec) {
+    ctx.save();
+    ctx.translate(s.x, s.y);
+
+    if (s.lit) {
+      const grad = ctx.createRadialGradient(0, -14, 4, 0, -14, 72);
+      grad.addColorStop(0, 'rgba(134, 245, 210, 0.45)');
+      grad.addColorStop(1, 'rgba(134, 245, 210, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, -14, 72, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (s.progress > 0) {
+      ctx.strokeStyle = '#7FEBC6';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 36, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * s.progress);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = 'rgba(40, 30, 22, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(0, 14, 20, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 石灯柱
+    ctx.fillStyle = '#B7B8AE';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-14, 2, 28, 12, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.roundRect(-8, -14, 16, 18, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // 灯笼火芯
+    ctx.fillStyle = s.lit ? '#9FFCE0' : '#707872';
+    ctx.beginPath();
+    ctx.arc(0, -18, 8 + (s.lit ? Math.sin(nowSec * 5) * 1.2 : 0), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 尖顶石帽
+    ctx.fillStyle = '#8F9689';
+    ctx.beginPath();
+    ctx.moveTo(-16, -24);
+    ctx.lineTo(0, -36);
+    ctx.lineTo(16, -24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (!s.lit) {
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#3B2B23';
+      ctx.fillText('萤火祭坛', 0, -42);
+    }
+
+    ctx.restore();
+  }
+
+  _drawPortal(ctx, portal, nowSec) {
+    ctx.save();
+    ctx.translate(portal.x, portal.y);
+
+    const pulse = 1 + Math.sin(nowSec * 3.2) * 0.06;
+    const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, portal.radius * 1.45);
+    grad.addColorStop(0, 'rgba(255, 244, 178, 0.72)');
+    grad.addColorStop(0.55, 'rgba(130, 232, 186, 0.36)');
+    grad.addColorStop(1, 'rgba(130, 232, 186, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, portal.radius * 1.45 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 旋转花瓣法阵
+    ctx.save();
+    ctx.rotate(nowSec * 0.75);
+    ctx.strokeStyle = '#FFF5C4';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, portal.radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2;
+      ctx.save();
+      ctx.rotate(ang);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 224, 122, 0.72)' : 'rgba(255, 176, 188, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(portal.radius * 0.76, 0, 11, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 撤离读条进度环
+    if (portal.progress > 0) {
+      ctx.strokeStyle = '#FFB838';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 0, portal.radius + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * portal.progress);
+      ctx.stroke();
+    }
+
+    // 中心标识
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#3B2B23';
+    ctx.fillText(
+      portal.progress > 0 ? `安全撤离中 ${Math.round(portal.progress * 100)}%` : '🌸 归途花阵 · 站入撤离',
+      0,
+      -portal.radius - 14
+    );
+
+    ctx.restore();
+  }
+
+  _drawPickups(ctx, pickups, camX, camY, w, h, nowSec) {
+    for (const it of pickups) {
+      if (!this._inView(it.x, it.y, 20, camX, camY, w, h)) continue;
+      const bob = Math.sin(nowSec * 5 + it.x * 0.1) * 2;
+      ctx.save();
+      ctx.translate(it.x, it.y + bob);
+
+      if (it.type === 'exp') {
+        ctx.fillStyle = '#7CECD0';
+        ctx.strokeStyle = '#246B62';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -6.5);
+        ctx.lineTo(5.5, 0);
+        ctx.lineTo(0, 6.5);
+        ctx.lineTo(-5.5, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#E8FFF9';
+        ctx.beginPath();
+        ctx.arc(-1.5, -1.5, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (it.type === 'coin') {
+        ctx.fillStyle = '#FFD04B';
+        ctx.strokeStyle = '#996418';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#FFF6C9';
+        ctx.beginPath();
+        ctx.arc(-2, -2, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (it.type === 'berry') {
+        ctx.fillStyle = '#F06575';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 1, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#6BC46D';
+        ctx.beginPath();
+        ctx.ellipse(2, -6, 4.5, 2.2, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  _drawPlayer(ctx, p, nowSec) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+
+    // 提灯柔光光环
+    const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 96);
+    glow.addColorStop(0, 'rgba(255, 232, 148, 0.34)');
+    glow.addColorStop(1, 'rgba(255, 232, 148, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 96, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 脚底阴影
+    ctx.fillStyle = 'rgba(42, 32, 24, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 15, 15, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 无敌帧柔和闪烁
+    if (p.invuln > 0 && Math.floor(nowSec * 18) % 2 === 0 && p.dashActive <= 0) {
+      ctx.globalAlpha = 0.62;
+    }
+
+    const dirSign = p.facingX < -0.1 ? -1 : 1;
+    const hop = Math.abs(Math.sin(p.walkCycle)) * 4.5;
+    ctx.translate(0, -hop);
+
+    // 蓬松狐狸尾巴（反向摇摆）
+    const tailSway = Math.sin(nowSec * 6.5 + p.walkCycle * 0.5) * 0.24;
+    ctx.save();
+    ctx.scale(dirSign, 1);
+    ctx.translate(-12, 4);
+    ctx.rotate(-0.45 + tailSway);
+    ctx.fillStyle = '#E8833A';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(-6, 0, 13, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // 奶油色尾尖
+    ctx.fillStyle = '#FFF5E1';
+    ctx.beginPath();
+    ctx.ellipse(-14, 0, 5.5, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.scale(dirSign, 1);
+
+    // 森林绿巡林斗篷
+    ctx.fillStyle = p.hurtFlash > 0 ? '#FFB8B0' : '#4E8C62';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-12, 13);
+    ctx.quadraticCurveTo(-13, 0, -6, -4);
+    ctx.lineTo(8, -4);
+    ctx.quadraticCurveTo(13, 2, 12, 13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 温暖鹅黄围巾
+    ctx.fillStyle = '#F6CE66';
+    ctx.beginPath();
+    ctx.roundRect(-9, -4, 18, 6, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // 小狐狸头
+    ctx.fillStyle = p.hurtFlash > 0 ? '#FFE0DA' : '#F09042';
+    ctx.beginPath();
+    ctx.ellipse(0, -11, 13.5, 11.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 奶油色脸颊绒毛
+    ctx.fillStyle = '#FFF5E4';
+    ctx.beginPath();
+    ctx.ellipse(1.5, -7.5, 10, 6.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 尖尖双耳
+    ctx.fillStyle = '#F09042';
+    ctx.beginPath();
+    ctx.moveTo(-10, -17);
+    ctx.lineTo(-13, -29);
+    ctx.lineTo(-3, -21);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(3, -21);
+    ctx.lineTo(12, -29);
+    ctx.lineTo(10, -17);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 耳内绒毛
+    ctx.fillStyle = '#FFD7BE';
+    ctx.beginPath();
+    ctx.moveTo(-9, -19);
+    ctx.lineTo(-11, -25);
+    ctx.lineTo(-5, -21);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(5, -21);
+    ctx.lineTo(10, -25);
+    ctx.lineTo(9, -19);
+    ctx.closePath();
+    ctx.fill();
+
+    // 灵动小眼睛与鼻尖
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(-3.2, -11.2, 2.2, 0, Math.PI * 2);
+    ctx.arc(5.5, -11.2, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(-2.5, -12, 0.85, 0, Math.PI * 2);
+    ctx.arc(6.2, -12, 0.85, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 腮红与鼻尖
+    ctx.fillStyle = 'rgba(244, 134, 134, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-6.5, -8, 2.6, 1.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(8.2, -8, 2.6, 1.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(1.8, -8.5, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 手中微光提灯
+    const lx = 17;
+    const ly = -2 + Math.sin(nowSec * 4.5) * 2.5;
+    ctx.strokeStyle = '#73533B';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(9, 1);
+    ctx.lineTo(lx, ly - 6);
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFE37A';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(lx - 4.5, ly - 5, 9, 11, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFFCE8';
+    ctx.beginPath();
+    ctx.arc(lx, ly, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // 护盾光环
+    if (p.shield > 0) {
+      ctx.strokeStyle = 'rgba(126, 232, 240, 0.85)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, -3, 25 + Math.sin(nowSec * 5) * 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  _drawOrbitingSkills(ctx, engine, nowSec) {
+    const p = engine.player;
+    const petalLv = p.skills.petal_orbit || 0;
+    if (petalLv > 0) {
+      const evolved = petalLv >= 5;
+      const count = evolved ? 6 : petalLv >= 4 ? 4 : petalLv >= 2 ? 3 : 2;
+      const orbitR = evolved ? 98 : petalLv >= 3 ? 84 : 70;
+      for (let i = 0; i < count; i++) {
+        const ang = engine.petalAngle + (i / count) * Math.PI * 2;
+        const bx = p.x + Math.cos(ang) * orbitR;
+        const by = p.y + Math.sin(ang) * orbitR;
+
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(ang * 2.2);
+        const s = evolved ? 1.25 : 1.0;
+        ctx.scale(s, s);
+        for (let k = 0; k < 5; k++) {
+          ctx.rotate((Math.PI * 2) / 5);
+          ctx.fillStyle = evolved ? '#FF6B8A' : '#F89BB0';
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(6.5, 0, 5.8, 3.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#FFF3B0';
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    const wispLv = p.skills.sun_wisp || 0;
+    if (wispLv > 0) {
+      const wispCount = wispLv >= 5 ? 2 : 1;
+      for (let i = 0; i < wispCount; i++) {
+        const ang = engine.wispAngle + i * Math.PI;
+        const wx = p.x + Math.cos(ang) * 44;
+        const wy = p.y + Math.sin(ang) * 44 + Math.sin(nowSec * 6 + i) * 3;
+        ctx.save();
+        ctx.translate(wx, wy);
+        ctx.fillStyle = 'rgba(255, 198, 86, 0.32)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFB648';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#FFFCE6';
+        ctx.beginPath();
+        ctx.arc(-2, -2, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  _drawEnemy(ctx, e) {
+    ctx.save();
+    ctx.translate(e.x, e.y);
+
+    // 脚底影
+    ctx.fillStyle = 'rgba(35, 30, 26, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(0, e.radius * 0.78, e.radius * 0.85, e.radius * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const hop = Math.abs(Math.sin(e.hopPhase)) * 3.5;
+    const sx = 1 + e.squash * 0.32;
+    const sy = 1 - e.squash * 0.24;
+    ctx.translate(0, -hop);
+    ctx.scale(sx, sy);
+
+    const fillCol = e.hitFlash > 0 ? '#FFFFFF' : e.slowTimer > 0 ? '#7CCFE0' : e.color;
+    ctx.fillStyle = fillCol;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+
+    if (e.typeId === 'slime') {
+      ctx.beginPath();
+      ctx.arc(0, 2, e.radius, Math.PI, 0);
+      ctx.quadraticCurveTo(e.radius, e.radius * 0.72, 0, e.radius * 0.72);
+      ctx.quadraticCurveTo(-e.radius, e.radius * 0.72, -e.radius, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // 头顶嫩芽
+      ctx.strokeStyle = '#6BAE5D';
+      ctx.beginPath();
+      ctx.moveTo(0, -e.radius + 2);
+      ctx.lineTo(2, -e.radius - 6);
+      ctx.stroke();
+    } else if (e.typeId === 'puff') {
+      ctx.beginPath();
+      ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = e.hitFlash > 0 ? '#FFF' : e.belly;
+      ctx.beginPath();
+      ctx.arc(-4, -5, 3, 0, Math.PI * 2);
+      ctx.arc(5, -3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (e.typeId === 'beetle') {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, e.radius * 1.08, e.radius * 0.86, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = e.belly;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -2, e.radius * 0.56, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+    } else if (e.typeId === 'acorn_imp') {
+      ctx.beginPath();
+      ctx.arc(0, 2, e.radius * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // 橡果帽
+      ctx.fillStyle = '#6E462C';
+      ctx.beginPath();
+      ctx.arc(0, -3, e.radius * 1.02, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // 夜雾小枭
+      ctx.beginPath();
+      ctx.ellipse(0, 0, e.radius * 0.95, e.radius * 0.88, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // 小翅膀
+      ctx.fillStyle = e.belly;
+      ctx.beginPath();
+      ctx.ellipse(-e.radius * 0.9, 0, 7, 4.5, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(e.radius * 0.9, 0, 7, 4.5, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 呆萌小眼睛
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(-4.5, 0, 2.1, 0, Math.PI * 2);
+    ctx.arc(4.5, 0, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 受伤时显示迷你血条
+    if (e.hp < e.maxHp) {
+      const bw = e.radius * 1.7;
+      ctx.fillStyle = 'rgba(40, 30, 25, 0.45)';
+      ctx.fillRect(-bw / 2, -e.radius - 11, bw, 4);
+      ctx.fillStyle = '#F2796B';
+      ctx.fillRect(-bw / 2, -e.radius - 11, bw * Math.max(0, e.hp / e.maxHp), 4);
+    }
+
+    ctx.restore();
+  }
+
+  _drawBossChargeTelegraph(ctx, b) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(242, 107, 92, 0.72)';
+    ctx.lineWidth = 22;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([14, 12]);
+    ctx.beginPath();
+    ctx.moveTo(b.x, b.y);
+    ctx.lineTo(b.x + b.chargeDirX * 260, b.y + b.chargeDirY * 260);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _drawBoss(ctx, b, nowSec) {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+
+    // 领主光环
+    ctx.strokeStyle = b.accent;
+    ctx.lineWidth = 3;
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.arc(0, 6, b.radius + 9 + Math.sin(nowSec * 4) * 3, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = 'rgba(30, 25, 20, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(0, b.radius * 0.8, b.radius * 0.95, b.radius * 0.44, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const hop = Math.abs(Math.sin(b.hopPhase)) * 5;
+    ctx.translate(0, -hop);
+    ctx.scale(1 + b.squash * 0.2, 1 - b.squash * 0.16);
+
+    // 领主本体
+    ctx.fillStyle = b.hitFlash > 0 ? '#FFFFFF' : b.slowTimer > 0 ? '#7CCFE0' : b.color;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, b.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 冠冕/鹿角装饰
+    ctx.fillStyle = b.accent;
+    ctx.beginPath();
+    ctx.moveTo(-24, -b.radius + 10);
+    ctx.lineTo(-14, -b.radius - 18);
+    ctx.lineTo(-2, -b.radius + 2);
+    ctx.lineTo(14, -b.radius - 18);
+    ctx.lineTo(24, -b.radius + 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 威严又带绘本感的发光双眼
+    ctx.fillStyle = '#FFF5C2';
+    ctx.beginPath();
+    ctx.ellipse(-14, -4, 7.5, 5.5, 0.15, 0, Math.PI * 2);
+    ctx.ellipse(14, -4, 7.5, 5.5, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(-13, -4, 3, 0, Math.PI * 2);
+    ctx.arc(13, -4, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  _drawProjectiles(ctx, projectiles) {
+    for (const pr of projectiles) {
+      ctx.save();
+      ctx.translate(pr.x, pr.y);
+      if (pr.kind === 'bolt') {
+        ctx.fillStyle = 'rgba(255, 224, 102, 0.35)';
+        ctx.beginPath();
+        ctx.arc(0, 0, pr.radius * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = pr.color;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, pr.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#FFFDF0';
+        ctx.beginPath();
+        ctx.arc(-1.5, -1.5, pr.radius * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (pr.kind === 'gale') {
+        ctx.rotate(pr.angle);
+        ctx.strokeStyle = pr.color;
+        ctx.lineWidth = pr.evolved ? 7 : 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(-4, 0, pr.radius, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
+        ctx.strokeStyle = '#EEFFF0';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(-2, 0, pr.radius * 0.85, -Math.PI * 0.34, Math.PI * 0.34);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  _drawEnemyBullets(ctx, bullets) {
+    for (const b of bullets) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.fillStyle = '#F26B5C';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, b.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FFE3CC';
+      ctx.beginPath();
+      ctx.arc(-2, -2, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  _drawBeams(ctx, beams) {
+    for (const bm of beams) {
+      const alpha = bm.life / bm.maxLife;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = bm.color;
+      ctx.lineWidth = bm.width * 1.9;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bm.x1, bm.y1);
+      ctx.lineTo(bm.x2, bm.y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFFBE6';
+      ctx.lineWidth = bm.width * 0.7;
+      ctx.beginPath();
+      ctx.moveTo(bm.x1, bm.y1);
+      ctx.lineTo(bm.x2, bm.y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  _drawLightning(ctx, bolts) {
+    for (const lt of bolts) {
+      const alpha = lt.life / lt.maxLife;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = lt.color;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(lt.x + 8, lt.y - 165);
+      ctx.lineTo(lt.x - 12, lt.y - 110);
+      ctx.lineTo(lt.x + 11, lt.y - 62);
+      ctx.lineTo(lt.x - 6, lt.y - 24);
+      ctx.lineTo(lt.x, lt.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  _drawFxRings(ctx, rings) {
+    for (const rg of rings) {
+      const t = 1 - rg.life / rg.maxLife;
+      const r = rg.r + (rg.maxR - rg.r) * t;
+      ctx.save();
+      ctx.globalAlpha = rg.alpha * (1 - t);
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 4.5 * (1 - t * 0.5);
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  _drawParticles(ctx, particles) {
+    for (const pt of particles) {
+      const alpha = clampNum(pt.life / pt.maxLife, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r * alpha, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  _drawAmbientMotes(ctx, motes, pal, camX, camY, w, h, nowSec) {
+    ctx.fillStyle = pal.particleColor;
+    for (const m of motes) {
+      if (!this._inView(m.x, m.y, 20, camX, camY, w, h)) continue;
+      ctx.globalAlpha = 0.45 + Math.sin(nowSec * 2.5 + m.phase) * 0.3;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  _drawFloatingTexts(ctx, texts) {
+    ctx.textAlign = 'center';
+    for (const ft of texts) {
+      const alpha = clampNum(ft.life / ft.maxLife, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = ft.big ? '800 16px sans-serif' : '700 13px sans-serif';
+      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = 'rgba(46, 33, 24, 0.85)';
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+  }
+
+  _drawAtmosphere(ctx, engine, pal, w, h) {
+    // 顶部暖阳微光与边缘轻柔暗角
+    ctx.fillStyle = pal.ambientTint;
+    ctx.fillRect(0, 0, w, h);
+
+    const vignette = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.75);
+    vignette.addColorStop(0, 'rgba(0,0,0,0)');
+    vignette.addColorStop(1, engine.biome.id === 'moonlake' ? 'rgba(9, 25, 26, 0.38)' : 'rgba(54, 42, 26, 0.16)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  _drawCompassPointers(ctx, engine, w, h, nowSec) {
+    const p = engine.player;
+    const markers = [];
+
+    // 1. 归途撤离花阵优先提示
+    if (engine.portal) {
+      markers.push({
+        x: engine.portal.x,
+        y: engine.portal.y,
+        label: '撤离',
+        icon: '🌸',
+        bg: '#FFE27A',
+      });
+    }
+
+    // 2. Boss 指引
+    if (engine.boss && !engine.boss.dead) {
+      markers.push({
+        x: engine.boss.x,
+        y: engine.boss.y,
+        label: '领主',
+        icon: '👑',
+        bg: '#F27D68',
+      });
+    }
+
+    // 3. 最近的未开启宝箱
+    let bestChest = null;
+    let bestD2 = Infinity;
+    for (const c of engine.chests) {
+      if (c.opened) continue;
+      const d2 = (c.x - p.x) ** 2 + (c.y - p.y) ** 2;
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        bestChest = c;
+      }
+    }
+    if (bestChest) {
+      markers.push({
+        x: bestChest.x,
+        y: bestChest.y,
+        label: '宝箱',
+        icon: '🎁',
+        bg: '#FFF0C2',
+      });
+    }
+
+    const cx = w / 2;
+    const cy = h / 2;
+    const padX = 36;
+    const padTop = 94;
+    const padBottom = 112;
+
+    for (const m of markers) {
+      const sx = m.x - engine.camera.x + cx;
+      const sy = m.y - engine.camera.y + cy;
+      if (sx > 28 && sx < w - 28 && sy > 70 && sy < h - 80) continue;
+
+      const ang = Math.atan2(sy - cy, sx - cx);
+      const rx = Math.max(40, w / 2 - padX);
+      const ry = Math.max(60, (h - padTop - padBottom) / 2);
+      const centerY = padTop + ry;
+      const px = clampNum(cx + Math.cos(ang) * rx, padX, w - padX);
+      const py = clampNum(centerY + Math.sin(ang) * ry, padTop, h - padBottom);
+      const distM = Math.max(1, Math.round(Math.hypot(m.x - p.x, m.y - p.y) / 28));
+
+      ctx.save();
+      ctx.translate(px, py);
+      const scale = 1 + Math.sin(nowSec * 5) * 0.05;
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = m.bg;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-24, -18, 48, 36, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(m.icon, 0, -1);
+      ctx.font = '700 10px sans-serif';
+      ctx.fillStyle = INK;
+      ctx.fillText(`${m.label} ${distM}m`, 0, 12);
+      ctx.restore();
+    }
+  }
+
+  _drawJoystick(ctx, input) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 248, 224, 0.72)';
+    ctx.fillStyle = 'rgba(59, 43, 35, 0.22)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(input.joyOriginX, input.joyOriginY, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255, 232, 148, 0.92)';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(input.joyCurX, input.joyCurY, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _drawMouseReticle(ctx, input, nowSec) {
+    const x = input.mouseScreenX;
+    const y = input.mouseScreenY;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(nowSec * 0.9);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#FFE07A';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.stroke();
+
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 8, Math.sin(a) * 8);
+      ctx.lineTo(Math.cos(a) * 16, Math.sin(a) * 16);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#FFE07A';
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+
+/* ===== src/main.js ===== */
+/**
+ * 《微光巡林》主入口与界面交互控制器
+ * 负责：存档管理、营地/林区/天赋/图鉴界面、战斗HUD刷新、单手摇杆与键鼠输入、233 SDK 接入联动
+ */
+
+
+
+
+
+function loadSave() {
+  const saved = sdk233.loadData('save', null);
+  if (!saved) return structuredClone(DEFAULT_SAVE);
+  return {
+    ...DEFAULT_SAVE,
+    ...saved,
+    upgrades: { ...DEFAULT_SAVE.upgrades, ...(saved.upgrades || {}) },
+    settings: { ...DEFAULT_SAVE.settings, ...(saved.settings || {}) },
+    unlockedBiomes: Array.isArray(saved.unlockedBiomes) && saved.unlockedBiomes.length > 0
+      ? saved.unlockedBiomes
+      : ['meadow'],
+    discoveredRelics: Array.isArray(saved.discoveredRelics) ? saved.discoveredRelics : [],
+  };
+}
+
+let save = loadSave();
+const persistSave = () => sdk233.saveData('save', save);
+
+// DOM 引用
+const stageEl = document.getElementById('game-stage');
+const canvas = document.getElementById('game-canvas');
+const hudLayer = document.getElementById('hud-layer');
+const campScreen = document.getElementById('camp-screen');
+const levelupModal = document.getElementById('levelup-modal');
+const pauseModal = document.getElementById('pause-modal');
+const downedModal = document.getElementById('downed-modal');
+const resultModal = document.getElementById('result-modal');
+const upgradesModal = document.getElementById('upgrades-modal');
+const codexModal = document.getElementById('codex-modal');
+const globalToastEl = document.getElementById('global-toast');
+
+const hudExpFill = document.getElementById('hud-exp-fill');
+const hudLevel = document.getElementById('hud-level');
+const hudHpFill = document.getElementById('hud-hp-fill');
+const hudHpText = document.getElementById('hud-hp-text');
+const hudShield = document.getElementById('hud-shield');
+const hudTimer = document.getElementById('hud-timer');
+const hudPhase = document.getElementById('hud-phase');
+const hudCoins = document.getElementById('hud-coins');
+const hudRelics = document.getElementById('hud-relics');
+const hudKills = document.getElementById('hud-kills');
+const bossBarWrap = document.getElementById('boss-bar-wrap');
+const bossNameEl = document.getElementById('boss-name');
+const bossHpTextEl = document.getElementById('boss-hp-text');
+const bossHpFillEl = document.getElementById('boss-hp-fill');
+const hudToast = document.getElementById('hud-toast');
+const hudSkills = document.getElementById('hud-skills');
+const dashBtn = document.getElementById('btn-dash');
+const dashCdText = document.getElementById('dash-cd-text');
+const switchModeBtn = document.getElementById('btn-switch-mode');
+const editionPillEl = document.getElementById('edition-pill');
+const controlHintTagEl = document.getElementById('control-hint-tag');
+const toggleAimBtn = document.getElementById('btn-toggle-aim');
+
+let layoutMode = 'mobile';
+
+function resolveInitialMode() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('mode');
+    if (q === 'pc' || q === 'mobile') return q;
+  } catch {
+    // 忽略特殊协议 URL 解析异常
+  }
+  const attr = document.body.dataset.defaultMode;
+  if (attr === 'pc' || attr === 'mobile') return attr;
+  const isTouchPhone = window.matchMedia?.('(pointer: coarse)').matches && window.innerWidth < 820;
+  return window.innerWidth >= 820 && !isTouchPhone ? 'pc' : 'mobile';
+}
+
+let toastTimeout = null;
+function showGlobalToast(msg) {
+  globalToastEl.textContent = msg;
+  globalToastEl.classList.remove('hidden');
+  if (toastTimeout) window.clearTimeout(toastTimeout);
+  toastTimeout = window.setTimeout(() => {
+    globalToastEl.classList.add('hidden');
+  }, 2400);
+}
+
+let lastResultSummary = null;
+let doubledResultUsed = false;
+
+const renderer = new GameRenderer(canvas);
+
+const engine = new GameEngine({
+  onHudUpdate: renderHud,
+  onLevelUp: openLevelUpModal,
+  onLevelUpClose: () => levelupModal.classList.add('hidden'),
+  onDowned: openDownedModal,
+  onRunEnd: handleRunEnd,
+});
+
+// 初始化营地背景预览世界
+function initCampPreview() {
+  const biome = BIOMES.find((b) => b.id === save.selectedBiome) || BIOMES[0];
+  engine.biome = biome;
+  engine.state = 'idle';
+  engine._generateWorld();
+  engine.player = {
+    x: 900,
+    y: 900,
+    facingX: 1,
+    facingY: 0,
+    shield: save.upgrades.shield || 0,
+    invuln: 0,
+    hurtFlash: 0,
+    dashActive: 0,
+    walkCycle: 0,
+    skills: { lumina_bolt: 1, petal_orbit: 1 },
+    passives: {},
+  };
+  engine.camera.x = 900;
+  engine.camera.y = 900;
+}
+
+function formatTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const mm = String(Math.floor(s / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
+}
+
+function renderHud(data) {
+  const expPct = Math.min(100, (data.exp / Math.max(1, data.nextExp)) * 100);
+  hudExpFill.style.width = `${expPct}%`;
+  hudLevel.textContent = `Lv.${data.level}`;
+
+  const hpPct = Math.max(0, Math.min(100, (data.hp / Math.max(1, data.maxHp)) * 100));
+  hudHpFill.style.width = `${hpPct}%`;
+  hudHpText.textContent = `${data.hp} / ${data.maxHp}`;
+
+  if (data.shield > 0) {
+    hudShield.textContent = `🛡️ ${data.shield}`;
+    hudShield.classList.remove('hidden');
+  } else {
+    hudShield.classList.add('hidden');
+  }
+
+  hudTimer.textContent = formatTime(data.time);
+  if (data.boss) {
+    hudPhase.textContent = '👑 领主战';
+  } else if (data.portalOpen) {
+    hudPhase.textContent = '🌸 可撤离';
+  } else {
+    const left = Math.max(0, Math.ceil(data.extractStartTime - data.time));
+    hudPhase.textContent = `花阵 ${left}s`;
+  }
+
+  hudCoins.textContent = data.coins;
+  hudRelics.textContent = data.relicCount;
+  hudKills.textContent = data.kills;
+
+  if (data.boss) {
+    bossBarWrap.classList.remove('hidden');
+    bossNameEl.textContent = `👑 ${data.boss.name}`;
+    bossHpTextEl.textContent = `${data.boss.hp} / ${data.boss.maxHp}`;
+    bossHpFillEl.style.width = `${(data.boss.hp / Math.max(1, data.boss.maxHp)) * 100}%`;
+  } else {
+    bossBarWrap.classList.add('hidden');
+  }
+
+  if (data.toast) {
+    hudToast.textContent = data.toast.text;
+    hudToast.classList.remove('hidden');
+  } else {
+    hudToast.classList.add('hidden');
+  }
+
+  // 技能角标栏
+  const skillKeys = Object.keys(data.skills);
+  const sig = skillKeys.map((k) => `${k}:${data.skills[k]}`).join('|');
+  if (hudSkills.dataset.sig !== sig) {
+    hudSkills.dataset.sig = sig;
+    hudSkills.innerHTML = skillKeys
+      .map((id) => {
+        const def = SKILLS[id];
+        const lv = data.skills[id];
+        const ev = lv >= def.maxLevel;
+        return `<span class="skill-pip ${ev ? 'evolved' : ''}" title="${ev ? def.evolvedName : def.name}">${def.icon}${ev ? '★' : lv}</span>`;
+      })
+      .join('');
+  }
+
+  // 瞄准模式按钮状态（电脑版）
+  if (toggleAimBtn) {
+    const isMouseAim = data.aimMode === 'mouse';
+    toggleAimBtn.classList.toggle('active', isMouseAim);
+    toggleAimBtn.textContent = isMouseAim ? '🖱️ 鼠标瞄准' : '🎯 自动瞄准';
+    canvas.classList.toggle('mouse-aim', layoutMode === 'pc' && isMouseAim && engine.state === 'playing');
+  }
+
+  // 冲刺冷却表现
+  if (data.dashCooldown > 0.05) {
+    dashBtn.classList.add('cooling');
+    dashBtn.disabled = true;
+    dashCdText.classList.remove('hidden');
+    dashCdText.textContent = data.dashCooldown.toFixed(1);
+  } else {
+    dashBtn.classList.remove('cooling');
+    dashBtn.disabled = false;
+    dashCdText.classList.add('hidden');
+  }
+}
+
+function openLevelUpModal(choices) {
+  const container = document.getElementById('skill-choices');
+  container.innerHTML = '';
+  choices.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `skill-card ${item.isEvolution ? 'evolution' : ''}`;
+    const title = item.isEvolution ? `★ ${item.evolvedName}` : item.name;
+    const lvLabel = item.isEvolution
+      ? '超武蜕变'
+      : item.currentLevel === 0
+      ? '新习得'
+      : `Lv.${item.currentLevel} → ${item.nextLevel}`;
+
+    btn.innerHTML = `
+      <span class="skill-hotkey">${idx + 1}</span>
+      <div class="skill-ico-box" style="background:${item.color}28">${item.icon}</div>
+      <div class="skill-body">
+        <div class="skill-title-row">
+          <span class="skill-name">${title}</span>
+          <span class="skill-lv-tag">${lvLabel}</span>
+        </div>
+        <div class="skill-desc">${item.nextDesc}</div>
+      </div>
+    `;
+    btn.addEventListener('click', () => {
+      engine.selectSkill(item.id);
+    });
+    container.appendChild(btn);
+  });
+  canvas.classList.remove('mouse-aim');
+  levelupModal.classList.remove('hidden');
+}
+
+function openDownedModal(summary) {
+  const desc = document.getElementById('downed-desc');
+  desc.textContent = `当前行囊含 ${summary.runCoins} 星光币与 ${engine.runRelics.length} 件林间遗物，重燃提灯即可全数保留！`;
+  downedModal.classList.remove('hidden');
+}
+
+function handleRunEnd(summary) {
+  lastResultSummary = summary;
+  doubledResultUsed = false;
+
+  // 写入永久存档
+  save.coins += summary.earnedCoins;
+  save.shards += summary.earnedShards;
+  save.totalRuns += 1;
+  save.totalKills += summary.kills;
+  if (summary.score > save.bestScore) save.bestScore = summary.score;
+  if (summary.outcome === 'extracted' || summary.outcome === 'victory') {
+    save.totalExtractions += 1;
+  }
+
+  const newlyDiscovered = [];
+  for (const relicId of summary.keptRelics) {
+    if (!save.discoveredRelics.includes(relicId)) {
+      save.discoveredRelics.push(relicId);
+      newlyDiscovered.push(relicId);
+    }
+  }
+
+  // 击败 Boss 自动解锁下一片林区
+  if (summary.outcome === 'victory') {
+    const idx = BIOMES.findIndex((b) => b.id === summary.biomeId);
+    const nextBiome = BIOMES[idx + 1];
+    if (nextBiome && !save.unlockedBiomes.includes(nextBiome.id)) {
+      save.unlockedBiomes.push(nextBiome.id);
+      showGlobalToast(`🎉 新林区「${nextBiome.name}」已免费解锁！`);
+    }
+  }
+
+  persistSave();
+  renderResultModal(summary, newlyDiscovered);
+  sdk233.showInterstitialAd('run_end');
+}
+
+function renderResultModal(summary, newlyDiscovered) {
+  const badge = document.getElementById('result-badge');
+  const title = document.getElementById('result-title');
+  const subtitle = document.getElementById('result-subtitle');
+  const grid = document.getElementById('result-grid');
+  const relicsBox = document.getElementById('result-relics');
+  const doubleBtn = document.getElementById('btn-double-loot');
+
+  if (summary.outcome === 'victory') {
+    badge.textContent = '🏆 完美凯旋 · 1.5x';
+    title.textContent = `守护了${summary.biomeName}！`;
+    subtitle.textContent = '击败森林领主，全部星光币与遗物获得 1.5 倍凯旋奖励！';
+  } else if (summary.outcome === 'extracted') {
+    badge.textContent = '🌸 安全撤离 · 1.0x';
+    title.textContent = '见好就收，满载归营！';
+    subtitle.textContent = '成功踏入归途花阵，行囊里的珍宝 100% 安全带回。';
+  } else {
+    badge.textContent = '🍂 迷雾撤退 · 0.35x';
+    title.textContent = '提灯暂歇，下次更强';
+    subtitle.textContent = '已带回 35% 星光币，强化营地天赋或趁早撤离！';
+  }
+
+  grid.innerHTML = `
+    <div class="result-stat">
+      <div class="result-stat-label">本局收获星光币</div>
+      <div class="result-stat-val" id="res-coins-val">+${summary.earnedCoins} 🪙</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-label">巡林时长 / 等级</div>
+      <div class="result-stat-val">${formatTime(summary.duration)} · Lv.${summary.level}</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-label">净化暗雾怪</div>
+      <div class="result-stat-val">${summary.kills} 只</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-label">本局评分</div>
+      <div class="result-stat-val">${summary.score}</div>
+    </div>
+  `;
+
+  if (summary.keptRelics.length > 0) {
+    const names = summary.keptRelics
+      .map((id) => {
+        const r = RELICS.find((x) => x.id === id);
+        if (!r) return '';
+        const isNew = newlyDiscovered.includes(id) ? '（新图鉴!）' : '';
+        return `${r.icon}${r.name}${isNew}`;
+      })
+      .join(' · ');
+    relicsBox.textContent = `🎒 带回遗物：${names}`;
+    relicsBox.classList.remove('hidden');
+  } else {
+    relicsBox.classList.add('hidden');
+  }
+
+  doubleBtn.disabled = false;
+  doubleBtn.textContent = `✨ 双倍结算再领 +${summary.earnedCoins} 🪙（233激励）`;
+
+  downedModal.classList.add('hidden');
+  pauseModal.classList.add('hidden');
+  levelupModal.classList.add('hidden');
+  resultModal.classList.remove('hidden');
+}
+
+// ================= 营地界面渲染 =================
+
+function renderCamp() {
+  document.getElementById('camp-coins').textContent = save.coins;
+  document.getElementById('camp-shards').textContent = save.shards;
+  document.getElementById('camp-stats-line').textContent =
+    `最高得分 ${save.bestScore} · 成功撤离 ${save.totalExtractions} 次 · 遗物 ${save.discoveredRelics.length}/${RELICS.length}`;
+
+  const bgmBtn = document.getElementById('btn-toggle-bgm');
+  const sfxBtn = document.getElementById('btn-toggle-sfx');
+  bgmBtn.classList.toggle('off', !save.settings.bgm);
+  sfxBtn.classList.toggle('off', !save.settings.sfx);
+
+  const biomeList = document.getElementById('biome-list');
+  biomeList.innerHTML = '';
+  for (const b of BIOMES) {
+    const unlocked = save.unlockedBiomes.includes(b.id);
+    const selected = save.selectedBiome === b.id;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `biome-card ${selected ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`;
+    card.innerHTML = `
+      <div class="biome-swatch" style="background:linear-gradient(135deg, ${b.palette.groundA} 0%, ${b.palette.treeMid} 100%)"></div>
+      <div class="biome-meta">
+        <div class="biome-name">
+          <span>${b.name}</span>
+          <span class="biome-mult">收益 ${b.lootMultiplier}x</span>
+        </div>
+        <div class="biome-sub">${b.subtitle}</div>
+      </div>
+      <span class="biome-badge">${unlocked ? (selected ? '已选' : '选择') : `🔒 ${b.unlockCost}🪙`}</span>
+    `;
+    card.addEventListener('click', () => {
+      soundEngine.init();
+      soundEngine.playClick();
+      if (unlocked) {
+        save.selectedBiome = b.id;
+        persistSave();
+        initCampPreview();
+        renderCamp();
+      } else if (save.coins >= b.unlockCost) {
+        save.coins -= b.unlockCost;
+        save.unlockedBiomes.push(b.id);
+        save.selectedBiome = b.id;
+        persistSave();
+        soundEngine.playChest();
+        showGlobalToast(`🎉 已解锁「${b.name}」！`);
+        initCampPreview();
+        renderCamp();
+      } else {
+        showGlobalToast(`还差 ${b.unlockCost - save.coins} 星光币，或击败上一林区领主免费解锁！`);
+      }
+    });
+    biomeList.appendChild(card);
+  }
+}
+
+function renderUpgradesSheet() {
+  document.getElementById('sheet-coins').textContent = save.coins;
+  const list = document.getElementById('upgrades-list');
+  list.innerHTML = '';
+
+  for (const up of CAMP_UPGRADES) {
+    const lv = save.upgrades[up.id] || 0;
+    const isMax = lv >= up.maxLevel;
+    const cost = up.baseCost + lv * up.costStep;
+    const row = document.createElement('div');
+    row.className = 'upgrade-item';
+    row.innerHTML = `
+      <div class="upgrade-ico">${up.icon}</div>
+      <div class="upgrade-info">
+        <div class="upgrade-name">${up.name} <small>Lv.${lv}/${up.maxLevel}</small></div>
+        <div class="upgrade-bonus">${up.bonusText(isMax ? lv : lv + 1)}</div>
+      </div>
+      <button type="button" class="upgrade-buy-btn" ${isMax || save.coins < cost ? 'disabled' : ''}>
+        ${isMax ? '已满级' : `🪙 ${cost}`}
+      </button>
+    `;
+    const buyBtn = row.querySelector('button');
+    buyBtn.addEventListener('click', () => {
+      if (isMax || save.coins < cost) return;
+      save.coins -= cost;
+      save.upgrades[up.id] = lv + 1;
+      persistSave();
+      soundEngine.playLevelUp();
+      renderUpgradesSheet();
+      renderCamp();
+      showGlobalToast(`✨ 「${up.name}」已提升至 Lv.${lv + 1}！`);
+    });
+    list.appendChild(row);
+  }
+}
+
+function renderCodexSheet() {
+  document.getElementById('codex-progress').textContent =
+    `已收集 ${save.discoveredRelics.length} / ${RELICS.length} 件林间珍宝`;
+  const list = document.getElementById('codex-list');
+  list.innerHTML = '';
+  for (const r of RELICS) {
+    const found = save.discoveredRelics.includes(r.id);
+    const row = document.createElement('div');
+    row.className = `codex-item ${found ? '' : 'unknown'}`;
+    row.innerHTML = `
+      <div class="codex-ico">${found ? r.icon : '❓'}</div>
+      <div class="codex-info">
+        <div class="codex-name">${found ? `${r.name} · ${r.rarity}` : '未知林间遗物'}</div>
+        <div class="codex-desc">${found ? `${r.desc}（估值 ${r.value}🪙）` : '开启星露宝箱或击败林区领主后安全撤离即可收录。'}</div>
+      </div>
+    `;
+    list.appendChild(row);
+  }
+}
+
+// ================= 按钮事件绑定 =================
+
+function startNewRun() {
+  soundEngine.init();
+  soundEngine.setSettings(save.settings);
+  soundEngine.startBgm();
+  soundEngine.playClick();
+
+  campScreen.classList.add('hidden');
+  resultModal.classList.add('hidden');
+  pauseModal.classList.add('hidden');
+  downedModal.classList.add('hidden');
+  levelupModal.classList.add('hidden');
+  hudLayer.classList.remove('hidden');
+
+  engine.startRun(save.selectedBiome, save.upgrades);
+}
+
+function returnToCamp() {
+  soundEngine.playClick();
+  resultModal.classList.add('hidden');
+  pauseModal.classList.add('hidden');
+  downedModal.classList.add('hidden');
+  levelupModal.classList.add('hidden');
+  hudLayer.classList.add('hidden');
+  campScreen.classList.remove('hidden');
+  initCampPreview();
+  renderCamp();
+}
+
+document.getElementById('btn-start-run').addEventListener('click', startNewRun);
+document.getElementById('btn-result-again').addEventListener('click', startNewRun);
+document.getElementById('btn-result-camp').addEventListener('click', returnToCamp);
+
+document.getElementById('btn-pause').addEventListener('click', () => {
+  if (engine.state !== 'playing') return;
+  soundEngine.playClick();
+  engine.setPaused(true);
+  pauseModal.classList.remove('hidden');
+});
+
+document.getElementById('btn-resume').addEventListener('click', () => {
+  soundEngine.playClick();
+  pauseModal.classList.add('hidden');
+  engine.setPaused(false);
+});
+
+document.getElementById('btn-quit-to-camp').addEventListener('click', () => {
+  soundEngine.playClick();
+  pauseModal.classList.add('hidden');
+  engine.giveUpRun();
+});
+
+dashBtn.addEventListener('pointerdown', (e) => {
+  e.stopPropagation();
+  engine.triggerDash();
+});
+
+document.getElementById('btn-reroll-skills').addEventListener('click', async () => {
+  const btn = document.getElementById('btn-reroll-skills');
+  btn.disabled = true;
+  btn.textContent = '⏳ 正在领取林间风信...';
+  const res = await sdk233.showRewardedAd('reroll_skill');
+  btn.disabled = false;
+  btn.textContent = '🎲 刷新祝福（233激励点位）';
+  if (res.rewarded) {
+    soundEngine.playPickup(true);
+    engine.rerollLevelUpChoices();
+    showGlobalToast('✨ 已为你重新召唤 3 项林间祝福！');
+  }
+});
+
+document.getElementById('btn-revive').addEventListener('click', async () => {
+  const btn = document.getElementById('btn-revive');
+  btn.disabled = true;
+  btn.textContent = '⏳ 重燃提灯中...';
+  const res = await sdk233.showRewardedAd('revive');
+  btn.disabled = false;
+  btn.textContent = '✨ 重燃提灯满血复活（233激励）';
+  if (res.rewarded) {
+    downedModal.classList.add('hidden');
+    engine.revivePlayer();
+  }
+});
+
+document.getElementById('btn-give-up').addEventListener('click', () => {
+  downedModal.classList.add('hidden');
+  engine.giveUpRun();
+});
+
+document.getElementById('btn-double-loot').addEventListener('click', async () => {
+  if (!lastResultSummary || doubledResultUsed) return;
+  const btn = document.getElementById('btn-double-loot');
+  btn.disabled = true;
+  btn.textContent = '⏳ 正在领取双倍奖励...';
+  const res = await sdk233.showRewardedAd('double_loot');
+  if (res.rewarded) {
+    doubledResultUsed = true;
+    save.coins += lastResultSummary.earnedCoins;
+    persistSave();
+    soundEngine.playChest();
+    const valEl = document.getElementById('res-coins-val');
+    if (valEl) valEl.textContent = `+${lastResultSummary.earnedCoins * 2} 🪙 (2x!)`;
+    btn.textContent = '✅ 已领取双倍星光币！';
+    showGlobalToast(`🎉 额外到账 +${lastResultSummary.earnedCoins} 星光币！`);
+  } else {
+    btn.disabled = false;
+    btn.textContent = `✨ 双倍结算再领 +${lastResultSummary.earnedCoins} 🪙（233激励）`;
+  }
+});
+
+document.getElementById('btn-open-upgrades').addEventListener('click', () => {
+  soundEngine.init();
+  soundEngine.playClick();
+  renderUpgradesSheet();
+  upgradesModal.classList.remove('hidden');
+});
+
+document.getElementById('btn-open-codex').addEventListener('click', () => {
+  soundEngine.init();
+  soundEngine.playClick();
+  renderCodexSheet();
+  codexModal.classList.remove('hidden');
+});
+
+document.getElementById('btn-camp-supply').addEventListener('click', async () => {
+  soundEngine.init();
+  const btn = document.getElementById('btn-camp-supply');
+  btn.disabled = true;
+  const res = await sdk233.showRewardedAd('camp_supply');
+  btn.disabled = false;
+  if (res.rewarded) {
+    save.coins += 80;
+    persistSave();
+    soundEngine.playChest();
+    renderCamp();
+    showGlobalToast('🎁 营地微光补给已送达：+80 星光币！');
+  }
+});
+
+document.querySelectorAll('.close-sheet').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    soundEngine.playClick();
+    const id = btn.dataset.close;
+    document.getElementById(id)?.classList.add('hidden');
+  });
+});
+
+document.getElementById('btn-toggle-bgm').addEventListener('click', () => {
+  soundEngine.init();
+  save.settings.bgm = !save.settings.bgm;
+  soundEngine.setSettings(save.settings);
+  if (save.settings.bgm) soundEngine.startBgm();
+  persistSave();
+  renderCamp();
+});
+
+document.getElementById('btn-toggle-sfx').addEventListener('click', () => {
+  soundEngine.init();
+  save.settings.sfx = !save.settings.sfx;
+  soundEngine.setSettings(save.settings);
+  if (save.settings.sfx) soundEngine.playClick();
+  persistSave();
+  renderCamp();
+});
+
+function applyLayoutMode(mode, notify = false) {
+  layoutMode = mode === 'pc' ? 'pc' : 'mobile';
+  document.body.dataset.mode = layoutMode;
+
+  if (switchModeBtn) {
+    switchModeBtn.textContent = layoutMode === 'pc' ? '📱 切手机版' : '💻 切电脑版';
+  }
+  if (editionPillEl) {
+    editionPillEl.textContent =
+      layoutMode === 'pc'
+        ? '💻 电脑横屏版 · 宽屏键鼠'
+        : '📱 手机竖屏版 · 单手摇杆';
+  }
+  if (controlHintTagEl) {
+    controlHintTagEl.textContent =
+      layoutMode === 'pc' ? 'WASD 移动 · Tab 切鼠瞄' : '单手拖拽 / 触控摇杆';
+  }
+  if (layoutMode === 'mobile' && engine.input.aimMode === 'mouse') {
+    engine.input.aimMode = 'auto';
+  }
+  window.requestAnimationFrame(handleResize);
+  if (notify) {
+    showGlobalToast(
+      layoutMode === 'pc'
+        ? '💻 已切换为「电脑横屏版」宽视野模式'
+        : '📱 已切换为「手机竖屏版」单手模式'
+    );
+  }
+}
+
+switchModeBtn?.addEventListener('click', () => {
+  soundEngine.init();
+  soundEngine.playClick();
+  applyLayoutMode(layoutMode === 'pc' ? 'mobile' : 'pc', true);
+});
+
+toggleAimBtn?.addEventListener('click', () => {
+  soundEngine.init();
+  soundEngine.playClick();
+  engine.toggleAimMode();
+});
+
+// ================= 单手触控摇杆 + 电脑键鼠精准瞄准 =================
+
+let activePointerId = null;
+
+canvas.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  if (engine.state === 'playing' && layoutMode === 'pc') {
+    engine.triggerDash();
+  }
+});
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (engine.state !== 'playing') return;
+  soundEngine.init();
+  const rect = canvas.getBoundingClientRect();
+  const px = e.clientX - rect.left;
+  const py = e.clientY - rect.top;
+
+  if (e.pointerType === 'mouse') {
+    engine.input.mouseActive = true;
+    engine.input.mouseScreenX = px;
+    engine.input.mouseScreenY = py;
+    // 右键冲刺
+    if (e.button === 2) {
+      engine.triggerDash();
+      return;
+    }
+    // 电脑版处于鼠标精准瞄准时，左键不弹出触屏摇杆，保持桌面射击手感
+    if (layoutMode === 'pc' && engine.input.aimMode === 'mouse') {
+      return;
+    }
+  }
+
+  activePointerId = e.pointerId;
+  canvas.setPointerCapture?.(e.pointerId);
+  engine.input.joyActive = true;
+  engine.input.joyOriginX = px;
+  engine.input.joyOriginY = py;
+  engine.input.joyCurX = px;
+  engine.input.joyCurY = py;
+  engine.input.moveX = 0;
+  engine.input.moveY = 0;
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const cx = e.clientX - rect.left;
+  const cy = e.clientY - rect.top;
+
+  if (e.pointerType === 'mouse') {
+    engine.input.mouseActive = true;
+    engine.input.mouseScreenX = cx;
+    engine.input.mouseScreenY = cy;
+  }
+
+  if (!engine.input.joyActive || e.pointerId !== activePointerId) return;
+  const dx = cx - engine.input.joyOriginX;
+  const dy = cy - engine.input.joyOriginY;
+  const maxR = 46;
+  const dist = Math.hypot(dx, dy);
+  if (dist > 4) {
+    const clamped = Math.min(dist, maxR);
+    engine.input.joyCurX = engine.input.joyOriginX + (dx / dist) * clamped;
+    engine.input.joyCurY = engine.input.joyOriginY + (dy / dist) * clamped;
+    engine.input.moveX = (dx / dist) * (clamped / maxR);
+    engine.input.moveY = (dy / dist) * (clamped / maxR);
+  } else {
+    engine.input.joyCurX = engine.input.joyOriginX;
+    engine.input.joyCurY = engine.input.joyOriginY;
+    engine.input.moveX = 0;
+    engine.input.moveY = 0;
+  }
+});
+
+canvas.addEventListener('pointerleave', (e) => {
+  if (e.pointerType === 'mouse') {
+    engine.input.mouseActive = false;
+  }
+});
+
+function releaseJoystick(e) {
+  if (activePointerId !== null && e.pointerId !== activePointerId) return;
+  activePointerId = null;
+  engine.input.joyActive = false;
+  engine.input.moveX = 0;
+  engine.input.moveY = 0;
+}
+
+canvas.addEventListener('pointerup', releaseJoystick);
+canvas.addEventListener('pointercancel', releaseJoystick);
+
+window.addEventListener('keydown', (e) => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) {
+    if (engine.state === 'playing' || engine.state === 'levelup') e.preventDefault();
+  }
+  engine.input.keys.add(e.code);
+
+  // 升级三选一快捷按键（电脑版：1 / 2 / 3 选卡，R 刷新）
+  if (engine.state === 'levelup') {
+    if (e.code === 'Digit1' && engine.levelUpChoices[0]) {
+      engine.selectSkill(engine.levelUpChoices[0].id);
+      return;
+    }
+    if (e.code === 'Digit2' && engine.levelUpChoices[1]) {
+      engine.selectSkill(engine.levelUpChoices[1].id);
+      return;
+    }
+    if (e.code === 'Digit3' && engine.levelUpChoices[2]) {
+      engine.selectSkill(engine.levelUpChoices[2].id);
+      return;
+    }
+    if (e.code === 'KeyR') {
+      document.getElementById('btn-reroll-skills')?.click();
+      return;
+    }
+  }
+
+  if ((e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') && engine.state === 'playing') {
+    engine.triggerDash();
+  }
+  if (e.code === 'Tab' && engine.state === 'playing' && layoutMode === 'pc') {
+    engine.toggleAimMode();
+  }
+  if (e.code === 'Escape' || (e.code === 'KeyP' && (engine.state === 'playing' || engine.state === 'paused'))) {
+    if (engine.state === 'playing') {
+      engine.setPaused(true);
+      pauseModal.classList.remove('hidden');
+    } else if (engine.state === 'paused') {
+      pauseModal.classList.add('hidden');
+      engine.setPaused(false);
+    }
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  engine.input.keys.delete(e.code);
+});
+
+// ================= 233 前后台生命周期自动静音与暂停 =================
+
+sdk233.onHide(() => {
+  soundEngine.onAppHide();
+  if (engine.state === 'playing') {
+    engine.setPaused(true);
+    pauseModal.classList.remove('hidden');
+  }
+});
+
+sdk233.onShow(() => {
+  soundEngine.onAppShow();
+});
+
+// ================= 自适应画布与主循环 =================
+
+function handleResize() {
+  const rect = stageEl.getBoundingClientRect();
+  renderer.resize(rect.width, rect.height);
+  engine.setViewport(rect.width, rect.height);
+}
+
+window.addEventListener('resize', handleResize);
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(handleResize).observe(stageEl);
+}
+
+soundEngine.setSettings(save.settings);
+applyLayoutMode(resolveInitialMode(), false);
+handleResize();
+initCampPreview();
+renderCamp();
+
+let lastTs = performance.now();
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+
+  if (engine.state === 'idle' && engine.player) {
+    // 营地待机背景柔和微动
+    engine.petalAngle += dt * 1.4;
+    engine._updateAmbient(dt);
+  } else {
+    engine.update(dt);
+  }
+
+  renderer.render(engine, ts / 1000);
+  window.requestAnimationFrame(loop);
+}
+
+window.requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>

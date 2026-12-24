@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="微光巡林 - 治愈系探索射击 × 轻肉鸽搜打撤小游戏，竖屏单手畅玩，适配233乐园 H5 平台。" />
+  <title>微光巡林 · 治愈系探索射击小游戏</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23DCECC6'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%A6%8A%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body data-default-mode="auto">
+  <main id="app-shell" class="app-shell">
+    <section id="game-stage" class="game-stage" aria-label="微光巡林游戏画面">
+      <canvas id="game-canvas" class="game-canvas"></canvas>
+
+      <!-- ================= 战斗 HUD ================= -->
+      <div id="hud-layer" class="hud-layer hidden">
+        <div class="hud-top">
+          <div class="exp-bar-wrap">
+            <div id="hud-exp-fill" class="exp-bar-fill"></div>
+            <span id="hud-level" class="exp-level-tag">Lv.1</span>
+          </div>
+
+          <div class="hud-status-row">
+            <div class="hud-left-cluster">
+              <div class="hud-hp-group">
+                <div class="hp-bar-track">
+                  <div id="hud-hp-fill" class="hp-bar-fill"></div>
+                  <span id="hud-hp-text" class="hp-bar-text">100 / 100</span>
+                </div>
+                <span id="hud-shield" class="shield-pill hidden">🛡️ 1</span>
+              </div>
+
+              <div class="hud-bag-row">
+                <span class="bag-chip">🪙 <strong id="hud-coins">0</strong></span>
+                <span class="bag-chip">🎁 <strong id="hud-relics">0</strong></span>
+                <span class="bag-chip">✨ 击败 <strong id="hud-kills">0</strong></span>
+              </div>
+            </div>
+
+            <div class="hud-timer-box">
+              <span id="hud-timer" class="hud-timer">00:00</span>
+              <span id="hud-phase" class="hud-phase">花阵 48s</span>
+            </div>
+
+            <div class="hud-right-actions">
+              <button id="btn-toggle-aim" class="aim-btn pc-only" type="button" title="切换瞄准模式 (Tab)">🎯 自动瞄准</button>
+              <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停游戏">⏸</button>
+            </div>
+          </div>
+
+          <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+            <div class="boss-bar-header">
+              <span id="boss-name">👑 青苔古树灵</span>
+              <span id="boss-hp-text">1550 / 1550</span>
+            </div>
+            <div class="boss-bar-track">
+              <div id="boss-hp-fill" class="boss-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="hud-toast" class="hud-toast hidden"></div>
+
+        <div class="hud-bottom">
+          <div class="hud-bottom-left">
+            <div id="hud-skills" class="hud-skills"></div>
+            <div class="pc-keyhints pc-only">
+              <span><kbd>WASD</kbd> 移动</span>
+              <span><kbd>Space</kbd>/<kbd>右键</kbd> 冲刺</span>
+              <span><kbd>Tab</kbd> 切换鼠瞄</span>
+              <span><kbd>Esc</kbd> 暂停</span>
+            </div>
+          </div>
+          <button id="btn-dash" class="dash-btn" type="button" aria-label="微光冲刺">
+            <span class="dash-icon">💨</span>
+            <span class="dash-label">冲刺</span>
+            <span class="dash-kbd pc-only">Space</span>
+            <span id="dash-cd-text" class="dash-cd hidden">2.0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 营地主界面 ================= -->
+      <div id="camp-screen" class="overlay-screen camp-screen">
+        <header class="camp-top-bar">
+          <div class="resource-pills">
+            <span class="res-pill" title="星光币">🪙 <strong id="camp-coins">60</strong></span>
+            <span class="res-pill" title="晨露晶核">💎 <strong id="camp-shards">0</strong></span>
+          </div>
+          <div class="top-right-tools">
+            <button id="btn-switch-mode" class="mode-switch-btn" type="button" title="切换电脑横屏版 / 手机竖屏版">
+              💻 电脑版
+            </button>
+            <div class="audio-toggles">
+              <button id="btn-toggle-bgm" class="icon-btn sm" type="button" title="背景音乐">🎵</button>
+              <button id="btn-toggle-sfx" class="icon-btn sm" type="button" title="音效开关">🔊</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="camp-body">
+          <div class="camp-col-left">
+            <div class="camp-hero">
+              <div class="fox-emblem" aria-hidden="true">🦊🏮</div>
+              <span id="edition-pill" class="edition-pill">📱 手机竖屏版 · 单手摇杆</span>
+              <h1 class="game-title">微光巡林</h1>
+              <p class="game-subtitle">治愈探索 · 肉鸽射击 · 迷雾搜打撤</p>
+              <p id="camp-stats-line" class="camp-stats-line">最高得分 0 · 成功撤离 0 次</p>
+            </div>
+
+            <div class="pc-guide-card pc-only">
+              <div class="pc-guide-title">⌨️ 电脑版键鼠操控指南</div>
+              <div class="pc-guide-grid">
+                <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键：林间移动</div>
+                <div><kbd>Space</kbd> / <kbd>右键</kbd>：微光无敌冲刺</div>
+                <div><kbd>Tab</kbd>：切换自动 / 鼠标瞄准</div>
+                <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> / <kbd>R</kbd>：快捷选祝福与刷新</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="camp-col-right">
+            <div class="biome-panel">
+              <div class="section-head">
+                <span>选择巡林区域</span>
+                <span id="control-hint-tag" class="hint-tag">单手拖拽 / 触控摇杆</span>
+              </div>
+              <div id="biome-list" class="biome-list"></div>
+            </div>
+
+            <div class="camp-actions">
+              <button id="btn-start-run" class="btn-primary big" type="button">
+                🏮 出发巡林
+              </button>
+
+              <div class="camp-dock">
+                <button id="btn-open-upgrades" class="dock-btn" type="button">
+                  <span class="dock-ico">🔥</span>
+                  <span>营地天赋</span>
+                </button>
+                <button id="btn-open-codex" class="dock-btn" type="button">
+                  <span class="dock-ico">📖</span>
+                  <span>遗物图鉴</span>
+                </button>
+                <button id="btn-camp-supply" class="dock-btn accent" type="button">
+                  <span class="dock-ico">🎁</span>
+                  <span>微光补给</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 三选一祝福弹窗 ================= -->
+      <div id="levelup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="林间祝福三选一">
+        <div class="modal-card levelup-card">
+          <div class="modal-header">
+            <span class="badge-warm">✨ 巡林升级</span>
+            <h2>选择一项林间祝福</h2>
+            <p class="modal-sub">满级 Lv.5 主动技能将觉醒【超武蜕变】</p>
+          </div>
+          <div id="skill-choices" class="skill-choices"></div>
+          <button id="btn-reroll-skills" class="btn-secondary full" type="button">
+            🎲 刷新祝福（233激励点位）<span class="pc-only"> [R]</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 暂停弹窗 ================= -->
+      <div id="pause-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="游戏已暂停">
+        <div class="modal-card compact-card">
+          <h2>巡林小憩</h2>
+          <p class="modal-sub">提灯小狐狸正在树荫下稍作休息</p>
+          <div class="modal-btn-stack">
+            <button id="btn-resume" class="btn-primary" type="button">继续探索</button>
+            <button id="btn-quit-to-camp" class="btn-ghost" type="button">提前结束并结算（保留35%）</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 倒地复活弹窗 ================= -->
+      <div id="downed-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="提灯微弱">
+        <div class="modal-card compact-card">
+          <div class="modal-icon-big">🏮</div>
+          <h2>提灯火光即将熄灭</h2>
+          <p id="downed-desc" class="modal-sub">行囊里装满了林间收获，现在撤退将遗落 65% 物资！</p>
+          <div class="modal-btn-stack">
+            <button id="btn-revive" class="btn-primary" type="button">✨ 重燃提灯满血复活（233激励）</button>
+            <button id="btn-give-up" class="btn-ghost" type="button">遗憾撤退（仅带回 35%）</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 撤离 / 结算弹窗 ================= -->
+      <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="巡林结算">
+        <div class="modal-card result-card">
+          <div id="result-badge" class="badge-warm">🌸 安全撤离</div>
+          <h2 id="result-title">满载而归！</h2>
+          <p id="result-subtitle" class="modal-sub">所有收获均已妥善收入树洞营地</p>
+
+          <div id="result-grid" class="result-grid"></div>
+          <div id="result-relics" class="result-relics hidden"></div>
+
+          <div class="modal-btn-stack">
+            <button id="btn-double-loot" class="btn-accent" type="button">✨ 双倍星光币结算（233激励）</button>
+            <div class="dual-row">
+              <button id="btn-result-camp" class="btn-secondary" type="button">🏕️ 返回营地</button>
+              <button id="btn-result-again" class="btn-primary" type="button">🏮 再探一次</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 营地天赋抽屉 ================= -->
+      <div id="upgrades-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="营地天赋升级">
+        <div class="modal-card sheet-card">
+          <div class="sheet-header">
+            <div>
+              <h2>🔥 营地永久天赋</h2>
+              <p class="modal-sub">消耗星光币永久强化小狐狸能力</p>
+            </div>
+            <button class="icon-btn sm close-sheet" data-close="upgrades-modal" type="button" aria-label="关闭">✕</button>
+          </div>
+          <div class="sheet-wallet">当前持有：🪙 <strong id="sheet-coins">0</strong></div>
+          <div id="upgrades-list" class="upgrades-list"></div>
+        </div>
+      </div>
+
+      <!-- ================= 遗物图鉴抽屉 ================= -->
+      <div id="codex-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="林间遗物图鉴">
+        <div class="modal-card sheet-card">
+          <div class="sheet-header">
+            <div>
+              <h2>📖 林间遗物图鉴</h2>
+              <p id="codex-progress" class="modal-sub">已收集 0 / 7 件珍宝</p>
+            </div>
+            <button class="icon-btn sm close-sheet" data-close="codex-modal" type="button" aria-label="关闭">✕</button>
+          </div>
+          <div id="codex-list" class="codex-list"></div>
+        </div>
+      </div>
+
+      <!-- ================= 全局轻提示 ================= -->
+      <div id="global-toast" class="global-toast hidden"></div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
