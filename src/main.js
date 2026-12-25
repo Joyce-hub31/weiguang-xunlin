@@ -1,6 +1,6 @@
 /**
  * 《微光巡林》主入口与界面交互控制器
- * 负责：存档管理、营地/林区/天赋/图鉴界面、战斗HUD刷新、单手摇杆与键鼠输入、233 SDK 接入联动
+ * 负责：存档管理、9大章节关卡选关与首通/三星结算、3秒图解引导、战斗HUD与实时任务条、双端键鼠与触控输入、233 SDK 联动
  */
 
 import {
@@ -9,6 +9,7 @@ import {
   DEFAULT_SAVE,
   RELICS,
   SKILLS,
+  STAGES,
 } from './data/gameData.js';
 import { sdk233 } from './platform/sdk233.js';
 import { soundEngine } from './audio/soundEngine.js';
@@ -18,14 +19,26 @@ import { GameRenderer } from './game/renderer.js';
 function loadSave() {
   const saved = sdk233.loadData('save', null);
   if (!saved) return structuredClone(DEFAULT_SAVE);
+  const unlockedStages =
+    Array.isArray(saved.unlockedStages) && saved.unlockedStages.length > 0
+      ? saved.unlockedStages
+      : ['1-1'];
+  const selectedStage = STAGES.some((s) => s.id === saved.selectedStage)
+    ? saved.selectedStage
+    : unlockedStages[unlockedStages.length - 1] || '1-1';
   return {
     ...DEFAULT_SAVE,
     ...saved,
     upgrades: { ...DEFAULT_SAVE.upgrades, ...(saved.upgrades || {}) },
     settings: { ...DEFAULT_SAVE.settings, ...(saved.settings || {}) },
-    unlockedBiomes: Array.isArray(saved.unlockedBiomes) && saved.unlockedBiomes.length > 0
-      ? saved.unlockedBiomes
-      : ['meadow'],
+    unlockedBiomes:
+      Array.isArray(saved.unlockedBiomes) && saved.unlockedBiomes.length > 0
+        ? saved.unlockedBiomes
+        : ['meadow'],
+    unlockedStages,
+    selectedStage,
+    stageStars: saved.stageStars && typeof saved.stageStars === 'object' ? { ...saved.stageStars } : {},
+    tutorialSeen: Boolean(saved.tutorialSeen),
     discoveredRelics: Array.isArray(saved.discoveredRelics) ? saved.discoveredRelics : [],
   };
 }
@@ -33,11 +46,36 @@ function loadSave() {
 let save = loadSave();
 const persistSave = () => sdk233.saveData('save', save);
 
+function getSelectedStage() {
+  return STAGES.find((s) => s.id === save.selectedStage) || STAGES[0];
+}
+
+function getNextStage(stageId) {
+  const idx = STAGES.findIndex((s) => s.id === stageId);
+  return idx >= 0 && idx + 1 < STAGES.length ? STAGES[idx + 1] : null;
+}
+
+function formatStars(count) {
+  const n = Math.max(0, Math.min(3, count || 0));
+  return '★'.repeat(n) + '☆'.repeat(3 - n);
+}
+
+function canAffordAnyUpgrade() {
+  return CAMP_UPGRADES.some((up) => {
+    const lv = save.upgrades[up.id] || 0;
+    if (lv >= up.maxLevel) return false;
+    const cost = up.baseCost + lv * up.costStep;
+    return save.coins >= cost;
+  });
+}
+
 // DOM 引用
 const stageEl = document.getElementById('game-stage');
 const canvas = document.getElementById('game-canvas');
 const hudLayer = document.getElementById('hud-layer');
 const campScreen = document.getElementById('camp-screen');
+const guideModal = document.getElementById('guide-modal');
+const stagesModal = document.getElementById('stages-modal');
 const levelupModal = document.getElementById('levelup-modal');
 const pauseModal = document.getElementById('pause-modal');
 const downedModal = document.getElementById('downed-modal');
@@ -53,6 +91,7 @@ const hudHpText = document.getElementById('hud-hp-text');
 const hudShield = document.getElementById('hud-shield');
 const hudTimer = document.getElementById('hud-timer');
 const hudPhase = document.getElementById('hud-phase');
+const hudMission = document.getElementById('hud-mission');
 const hudCoins = document.getElementById('hud-coins');
 const hudRelics = document.getElementById('hud-relics');
 const hudKills = document.getElementById('hud-kills');
@@ -65,11 +104,10 @@ const hudSkills = document.getElementById('hud-skills');
 const dashBtn = document.getElementById('btn-dash');
 const dashCdText = document.getElementById('dash-cd-text');
 const switchModeBtn = document.getElementById('btn-switch-mode');
-const editionPillEl = document.getElementById('edition-pill');
-const controlHintTagEl = document.getElementById('control-hint-tag');
 const toggleAimBtn = document.getElementById('btn-toggle-aim');
 
 let layoutMode = 'mobile';
+let pendingStartAfterGuide = false;
 
 function resolveInitialMode() {
   try {
@@ -92,7 +130,7 @@ function showGlobalToast(msg) {
   if (toastTimeout) window.clearTimeout(toastTimeout);
   toastTimeout = window.setTimeout(() => {
     globalToastEl.classList.add('hidden');
-  }, 2400);
+  }, 2500);
 }
 
 let lastResultSummary = null;
@@ -108,9 +146,11 @@ const engine = new GameEngine({
   onRunEnd: handleRunEnd,
 });
 
-// 初始化营地背景预览世界
+// 初始化营地动态篝火背景世界（随所选关卡所属林区实时切换画面！）
 function initCampPreview() {
-  const biome = BIOMES.find((b) => b.id === save.selectedBiome) || BIOMES[0];
+  const stage = getSelectedStage();
+  const biome = BIOMES.find((b) => b.id === stage.biomeId) || BIOMES[0];
+  engine.stage = stage;
   engine.biome = biome;
   engine.state = 'idle';
   engine._generateWorld();
@@ -155,13 +195,11 @@ function renderHud(data) {
   }
 
   hudTimer.textContent = formatTime(data.time);
-  if (data.boss) {
-    hudPhase.textContent = '👑 领主战';
-  } else if (data.portalOpen) {
-    hudPhase.textContent = '🌸 可撤离';
-  } else {
-    const left = Math.max(0, Math.ceil(data.extractStartTime - data.time));
-    hudPhase.textContent = `花阵 ${left}s`;
+  hudPhase.textContent = data.phaseLabel || `第 ${data.stageCode} 关`;
+
+  if (hudMission && data.missionText) {
+    hudMission.textContent = data.missionText;
+    hudMission.classList.toggle('extract-ready', Boolean(data.missionReady));
   }
 
   hudCoins.textContent = data.coins;
@@ -256,7 +294,7 @@ function openLevelUpModal(choices) {
 
 function openDownedModal(summary) {
   const desc = document.getElementById('downed-desc');
-  desc.textContent = `当前行囊含 ${summary.runCoins} 星光币与 ${engine.runRelics.length} 件林间遗物，重燃提灯即可全数保留！`;
+  desc.textContent = `当前行囊含 ${summary.runCoins} 星光币与 ${engine.runRelics.length} 件林间遗物，重燃提灯即可继续冲刺本关！`;
   downedModal.classList.remove('hidden');
 }
 
@@ -264,14 +302,37 @@ function handleRunEnd(summary) {
   lastResultSummary = summary;
   doubledResultUsed = false;
 
+  const stage = STAGES.find((s) => s.id === summary.stageId) || STAGES[0];
+  let firstClearBonus = null;
+  let unlockedNextStage = null;
+
   // 写入永久存档
   save.coins += summary.earnedCoins;
   save.shards += summary.earnedShards;
   save.totalRuns += 1;
   save.totalKills += summary.kills;
   if (summary.score > save.bestScore) save.bestScore = summary.score;
-  if (summary.outcome === 'extracted' || summary.outcome === 'victory') {
+
+  if (summary.cleared) {
     save.totalExtractions += 1;
+    const prevStars = save.stageStars[stage.id] || 0;
+    if (prevStars === 0) {
+      save.coins += stage.firstClearCoins;
+      save.shards += stage.firstClearShards;
+      firstClearBonus = { coins: stage.firstClearCoins, shards: stage.firstClearShards };
+    }
+    if (summary.stars > prevStars) {
+      save.stageStars[stage.id] = summary.stars;
+    }
+
+    const next = getNextStage(stage.id);
+    if (next && !save.unlockedStages.includes(next.id)) {
+      save.unlockedStages.push(next.id);
+      if (!save.unlockedBiomes.includes(next.biomeId)) {
+        save.unlockedBiomes.push(next.biomeId);
+      }
+      unlockedNextStage = next;
+    }
   }
 
   const newlyDiscovered = [];
@@ -282,41 +343,54 @@ function handleRunEnd(summary) {
     }
   }
 
-  // 击败 Boss 自动解锁下一片林区
-  if (summary.outcome === 'victory') {
-    const idx = BIOMES.findIndex((b) => b.id === summary.biomeId);
-    const nextBiome = BIOMES[idx + 1];
-    if (nextBiome && !save.unlockedBiomes.includes(nextBiome.id)) {
-      save.unlockedBiomes.push(nextBiome.id);
-      showGlobalToast(`🎉 新林区「${nextBiome.name}」已免费解锁！`);
-    }
-  }
-
   persistSave();
-  renderResultModal(summary, newlyDiscovered);
+  renderResultModal(summary, newlyDiscovered, firstClearBonus, unlockedNextStage);
   sdk233.showInterstitialAd('run_end');
 }
 
-function renderResultModal(summary, newlyDiscovered) {
+function renderResultModal(summary, newlyDiscovered, firstClearBonus, unlockedNextStage) {
   const badge = document.getElementById('result-badge');
+  const starsEl = document.getElementById('result-stars');
   const title = document.getElementById('result-title');
   const subtitle = document.getElementById('result-subtitle');
+  const firstClearEl = document.getElementById('result-first-clear');
   const grid = document.getElementById('result-grid');
   const relicsBox = document.getElementById('result-relics');
   const doubleBtn = document.getElementById('btn-double-loot');
+  const nextBtn = document.getElementById('btn-result-next');
+  const nextLabel = document.getElementById('btn-result-next-label');
 
   if (summary.outcome === 'victory') {
-    badge.textContent = '🏆 完美凯旋 · 1.5x';
-    title.textContent = `守护了${summary.biomeName}！`;
-    subtitle.textContent = '击败森林领主，全部星光币与遗物获得 1.5 倍凯旋奖励！';
+    badge.textContent = `🏆 第 ${summary.stageCode} 关 · 领主凯旋`;
+    title.textContent = `${summary.stageName} 通关！`;
+    subtitle.textContent = '成功击败章节领主，全部收获 1.5 倍入库！';
+    starsEl.textContent = formatStars(summary.stars);
+    starsEl.classList.remove('hidden');
   } else if (summary.outcome === 'extracted') {
-    badge.textContent = '🌸 安全撤离 · 1.0x';
-    title.textContent = '见好就收，满载归营！';
-    subtitle.textContent = '成功踏入归途花阵，行囊里的珍宝 100% 安全带回。';
+    badge.textContent = `🌸 第 ${summary.stageCode} 关 · 满载通关`;
+    title.textContent = `${summary.stageName} 通关！`;
+    subtitle.textContent = '达成关卡目标并踏入归途花阵，宝物全部带回！';
+    starsEl.textContent = formatStars(summary.stars);
+    starsEl.classList.remove('hidden');
   } else {
-    badge.textContent = '🍂 迷雾撤退 · 0.35x';
-    title.textContent = '提灯暂歇，下次更强';
-    subtitle.textContent = '已带回 35% 星光币，强化营地天赋或趁早撤离！';
+    badge.textContent = `🍂 第 ${summary.stageCode} 关 · 遗憾撤退`;
+    title.textContent = '差一点就通关了';
+    subtitle.textContent = '已带回 35% 星光币，升级营地天赋再战一次！';
+    starsEl.classList.add('hidden');
+  }
+
+  if (firstClearBonus || unlockedNextStage) {
+    const parts = [];
+    if (firstClearBonus) {
+      parts.push(`🎉 首通奖励 +${firstClearBonus.coins}🪙 +${firstClearBonus.shards}💎`);
+    }
+    if (unlockedNextStage) {
+      parts.push(`🔓 已解锁第 ${unlockedNextStage.code} 关「${unlockedNextStage.name}」`);
+    }
+    firstClearEl.textContent = parts.join(' · ');
+    firstClearEl.classList.remove('hidden');
+  } else {
+    firstClearEl.classList.add('hidden');
   }
 
   grid.innerHTML = `
@@ -325,12 +399,12 @@ function renderResultModal(summary, newlyDiscovered) {
       <div class="result-stat-val" id="res-coins-val">+${summary.earnedCoins} 🪙</div>
     </div>
     <div class="result-stat">
-      <div class="result-stat-label">巡林时长 / 等级</div>
+      <div class="result-stat-label">耗时 / 等级</div>
       <div class="result-stat-val">${formatTime(summary.duration)} · Lv.${summary.level}</div>
     </div>
     <div class="result-stat">
-      <div class="result-stat-label">净化暗雾怪</div>
-      <div class="result-stat-val">${summary.kills} 只</div>
+      <div class="result-stat-label">净化怪物 / 开箱</div>
+      <div class="result-stat-val">${summary.kills} 只 · ${summary.chestsOpened} 箱</div>
     </div>
     <div class="result-stat">
       <div class="result-stat-label">本局评分</div>
@@ -343,7 +417,7 @@ function renderResultModal(summary, newlyDiscovered) {
       .map((id) => {
         const r = RELICS.find((x) => x.id === id);
         if (!r) return '';
-        const isNew = newlyDiscovered.includes(id) ? '（新图鉴!）' : '';
+        const isNew = newlyDiscovered.includes(id) ? '（新!）' : '';
         return `${r.icon}${r.name}${isNew}`;
       })
       .join(' · ');
@@ -353,8 +427,18 @@ function renderResultModal(summary, newlyDiscovered) {
     relicsBox.classList.add('hidden');
   }
 
+  // 通关后如果有下一关，突出显示「下一关」一键连战按钮！
+  const nextStage = getNextStage(summary.stageId);
+  if (summary.cleared && nextStage && save.unlockedStages.includes(nextStage.id)) {
+    nextLabel.textContent = `下一关 · ${nextStage.code} ${nextStage.name}`;
+    nextBtn.dataset.stageId = nextStage.id;
+    nextBtn.classList.remove('hidden');
+  } else {
+    nextBtn.classList.add('hidden');
+  }
+
   doubleBtn.disabled = false;
-  doubleBtn.textContent = `✨ 双倍结算再领 +${summary.earnedCoins} 🪙（233激励）`;
+  doubleBtn.textContent = `✨ 双倍结算再领 +${summary.earnedCoins} 🪙（激励视频）`;
 
   downedModal.classList.add('hidden');
   pauseModal.classList.add('hidden');
@@ -362,60 +446,145 @@ function renderResultModal(summary, newlyDiscovered) {
   resultModal.classList.remove('hidden');
 }
 
-// ================= 营地界面渲染 =================
+// ================= 游戏大厅渲染 =================
 
 function renderCamp() {
+  const stage = getSelectedStage();
+  const stageIdx = STAGES.findIndex((s) => s.id === stage.id);
+  const biome = BIOMES.find((b) => b.id === stage.biomeId) || BIOMES[0];
+  const unlocked = save.unlockedStages.includes(stage.id);
+  const stars = save.stageStars[stage.id] || 0;
+
   document.getElementById('camp-coins').textContent = save.coins;
   document.getElementById('camp-shards').textContent = save.shards;
-  document.getElementById('camp-stats-line').textContent =
-    `最高得分 ${save.bestScore} · 成功撤离 ${save.totalExtractions} 次 · 遗物 ${save.discoveredRelics.length}/${RELICS.length}`;
 
-  const bgmBtn = document.getElementById('btn-toggle-bgm');
-  const sfxBtn = document.getElementById('btn-toggle-sfx');
-  bgmBtn.classList.toggle('off', !save.settings.bgm);
-  sfxBtn.classList.toggle('off', !save.settings.sfx);
+  const bestPill = document.getElementById('camp-best-pill');
+  if (save.bestScore > 0) {
+    document.getElementById('camp-best-score').textContent = save.bestScore;
+    bestPill.classList.remove('hidden');
+  } else {
+    bestPill.classList.add('hidden');
+  }
 
-  const biomeList = document.getElementById('biome-list');
-  biomeList.innerHTML = '';
-  for (const b of BIOMES) {
-    const unlocked = save.unlockedBiomes.includes(b.id);
-    const selected = save.selectedBiome === b.id;
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = `biome-card ${selected ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`;
-    card.innerHTML = `
-      <div class="biome-swatch" style="background:linear-gradient(135deg, ${b.palette.groundA} 0%, ${b.palette.treeMid} 100%)"></div>
-      <div class="biome-meta">
-        <div class="biome-name">
-          <span>${b.name}</span>
-          <span class="biome-mult">收益 ${b.lootMultiplier}x</span>
-        </div>
-        <div class="biome-sub">${b.subtitle}</div>
+  document.getElementById('btn-toggle-bgm').classList.toggle('off', !save.settings.bgm);
+  document.getElementById('btn-toggle-sfx').classList.toggle('off', !save.settings.sfx);
+
+  // 关卡轮播卡片
+  const banner = document.getElementById('btn-biome-banner');
+  banner.classList.toggle('locked', !unlocked);
+  document.getElementById('stage-swatch').style.background =
+    `linear-gradient(135deg, ${biome.palette.groundA} 0%, ${biome.palette.treeMid} 100%)`;
+  document.getElementById('stage-name').textContent = `${stage.code} ${stage.name}`;
+  document.getElementById('stage-stars').textContent = unlocked ? formatStars(stars) : '🔒 未解锁';
+  document.getElementById('stage-tag').textContent = stage.tag;
+
+  const prevStage = stageIdx > 0 ? STAGES[stageIdx - 1] : null;
+  document.getElementById('stage-status').textContent = unlocked
+    ? stage.goalText
+    : `通关 ${prevStage ? prevStage.code : '上一关'} 解锁`;
+
+  const dotsWrap = document.getElementById('stage-dots');
+  dotsWrap.innerHTML = STAGES.map(
+    (s, i) => `<span class="stage-dot ${i === stageIdx ? 'active' : ''}"></span>`
+  ).join('');
+
+  // 主开始按钮
+  const startBtn = document.getElementById('btn-start-run');
+  const startLabel = document.getElementById('btn-start-label');
+  if (unlocked) {
+    startBtn.classList.remove('unlock-mode');
+    startLabel.textContent = `开始第 ${stage.code} 关`;
+  } else {
+    startBtn.classList.add('unlock-mode');
+    startLabel.textContent = `前往已解锁关卡`;
+  }
+
+  // 底部功能栏角标
+  document.getElementById('stages-progress-badge').textContent = `${save.unlockedStages.length}/${STAGES.length}`;
+  document.getElementById('codex-badge').textContent = `${save.discoveredRelics.length}/${RELICS.length}`;
+  document.getElementById('upgrade-dot').classList.toggle('hidden', !canAffordAnyUpgrade());
+}
+
+function stepStage(delta) {
+  soundEngine.init();
+  soundEngine.playClick();
+  const curIdx = STAGES.findIndex((s) => s.id === save.selectedStage);
+  const nextIdx = (curIdx + delta + STAGES.length) % STAGES.length;
+  const nextStage = STAGES[nextIdx];
+  save.selectedStage = nextStage.id;
+  save.selectedBiome = nextStage.biomeId;
+  persistSave();
+  initCampPreview();
+  renderCamp();
+}
+
+function renderStagesModal() {
+  const totalStars = Object.values(save.stageStars).reduce((a, b) => a + b, 0);
+  document.getElementById('stages-summary').textContent =
+    `已解锁 ${save.unlockedStages.length} / ${STAGES.length} 关 · 总星数 ${totalStars} / ${STAGES.length * 3} ★`;
+
+  const list = document.getElementById('stages-list');
+  list.innerHTML = '';
+
+  const chapters = [1, 2, 3];
+  for (const ch of chapters) {
+    const chStages = STAGES.filter((s) => s.chapter === ch);
+    const biome = BIOMES.find((b) => b.id === chStages[0].biomeId) || BIOMES[0];
+    const chStars = chStages.reduce((sum, s) => sum + (save.stageStars[s.id] || 0), 0);
+
+    const group = document.createElement('div');
+    group.className = 'chapter-group';
+    group.innerHTML = `
+      <div class="chapter-title">
+        <span>${chStages[0].chapterName}</span>
+        <span>${chStars} / ${chStages.length * 3} ★</span>
       </div>
-      <span class="biome-badge">${unlocked ? (selected ? '已选' : '选择') : `🔒 ${b.unlockCost}🪙`}</span>
     `;
-    card.addEventListener('click', () => {
-      soundEngine.init();
-      soundEngine.playClick();
-      if (unlocked) {
-        save.selectedBiome = b.id;
+
+    for (const st of chStages) {
+      const unlocked = save.unlockedStages.includes(st.id);
+      const selected = save.selectedStage === st.id;
+      const stars = save.stageStars[st.id] || 0;
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = `stage-row ${selected ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`;
+      row.innerHTML = `
+        <div class="stage-row-code" style="background:linear-gradient(135deg, ${biome.palette.groundA} 0%, ${biome.palette.treeMid} 100%)">
+          <span>${unlocked ? st.code : '🔒'}</span>
+        </div>
+        <div class="stage-row-info">
+          <div class="stage-row-top">
+            <span class="stage-row-name">${st.name}</span>
+            <span class="stage-row-tag">${st.tag}</span>
+          </div>
+          <div class="stage-row-goal">${st.goalText} · ${st.modifierDesc}</div>
+        </div>
+        <div class="stage-row-right">
+          <span class="stage-row-stars">${unlocked ? formatStars(stars) : '未解锁'}</span>
+          <span class="stage-row-reward">${stars > 0 ? '已首通' : `首通 +${st.firstClearCoins}🪙`}</span>
+        </div>
+      `;
+      row.addEventListener('click', () => {
+        soundEngine.init();
+        soundEngine.playClick();
+        if (!unlocked) {
+          const idx = STAGES.findIndex((x) => x.id === st.id);
+          const prev = idx > 0 ? STAGES[idx - 1] : null;
+          showGlobalToast(`请先通关第 ${prev ? prev.code : '1-1'} 关「${prev ? prev.name : ''}」！`);
+          return;
+        }
+        save.selectedStage = st.id;
+        save.selectedBiome = st.biomeId;
         persistSave();
+        stagesModal.classList.add('hidden');
         initCampPreview();
         renderCamp();
-      } else if (save.coins >= b.unlockCost) {
-        save.coins -= b.unlockCost;
-        save.unlockedBiomes.push(b.id);
-        save.selectedBiome = b.id;
-        persistSave();
-        soundEngine.playChest();
-        showGlobalToast(`🎉 已解锁「${b.name}」！`);
-        initCampPreview();
-        renderCamp();
-      } else {
-        showGlobalToast(`还差 ${b.unlockCost - save.coins} 星光币，或击败上一林区领主免费解锁！`);
-      }
-    });
-    biomeList.appendChild(card);
+        showGlobalToast(`🗺️ 已选定第 ${st.code} 关「${st.name}」`);
+      });
+      group.appendChild(row);
+    }
+
+    list.appendChild(group);
   }
 }
 
@@ -468,29 +637,83 @@ function renderCodexSheet() {
       <div class="codex-ico">${found ? r.icon : '❓'}</div>
       <div class="codex-info">
         <div class="codex-name">${found ? `${r.name} · ${r.rarity}` : '未知林间遗物'}</div>
-        <div class="codex-desc">${found ? `${r.desc}（估值 ${r.value}🪙）` : '开启星露宝箱或击败林区领主后安全撤离即可收录。'}</div>
+        <div class="codex-desc">${found ? `${r.desc}（估值 ${r.value}🪙）` : '开启星露宝箱或击败领主后通关即可收录。'}</div>
       </div>
     `;
     list.appendChild(row);
   }
 }
 
+function openGuideModal(startAfter = false) {
+  pendingStartAfterGuide = startAfter;
+  const moveDesc = document.getElementById('guide-move-desc');
+  if (moveDesc) {
+    moveDesc.textContent =
+      layoutMode === 'pc'
+        ? '用 WASD 或方向键移动，小狐狸会自动瞄准射击（Tab 可切鼠标瞄准）；按 空格 / 右键 可无敌冲刺躲怪！'
+        : '按住屏幕任意位置拖动移动，小狐狸会自动瞄准射击；点右下角【冲刺】可无敌穿怪！';
+  }
+  const btnText = document.getElementById('btn-guide-play-text');
+  if (btnText) {
+    const st = getSelectedStage();
+    btnText.textContent = startAfter ? `明白了，开始第 ${st.code} 关！` : '我知道了';
+  }
+  guideModal.classList.remove('hidden');
+}
+
 // ================= 按钮事件绑定 =================
 
-function startNewRun() {
+function launchSelectedRun(stageIdOverride = null) {
+  if (stageIdOverride) {
+    save.selectedStage = stageIdOverride;
+    const st = getSelectedStage();
+    save.selectedBiome = st.biomeId;
+    persistSave();
+  }
+  const stage = getSelectedStage();
+  if (!save.unlockedStages.includes(stage.id)) {
+    const latestId = save.unlockedStages[save.unlockedStages.length - 1] || '1-1';
+    save.selectedStage = latestId;
+    const latestStage = getSelectedStage();
+    save.selectedBiome = latestStage.biomeId;
+    persistSave();
+    initCampPreview();
+    renderCamp();
+    showGlobalToast(`已为你切到当前最新解锁的第 ${latestStage.code} 关！`);
+    return;
+  }
+
   soundEngine.init();
   soundEngine.setSettings(save.settings);
   soundEngine.startBgm();
   soundEngine.playClick();
 
   campScreen.classList.add('hidden');
+  guideModal.classList.add('hidden');
+  stagesModal.classList.add('hidden');
   resultModal.classList.add('hidden');
   pauseModal.classList.add('hidden');
   downedModal.classList.add('hidden');
   levelupModal.classList.add('hidden');
   hudLayer.classList.remove('hidden');
 
-  engine.startRun(save.selectedBiome, save.upgrades);
+  engine.startRun(stage.id, save.upgrades);
+}
+
+function handleStartButtonClick() {
+  const stage = getSelectedStage();
+  if (!save.unlockedStages.includes(stage.id)) {
+    launchSelectedRun();
+    return;
+  }
+  // 第一次点击开始时，自动弹出 3 秒图解引导，让新手彻底明白怎么玩！
+  if (!save.tutorialSeen) {
+    soundEngine.init();
+    soundEngine.playClick();
+    openGuideModal(true);
+    return;
+  }
+  launchSelectedRun();
 }
 
 function returnToCamp() {
@@ -499,15 +722,62 @@ function returnToCamp() {
   pauseModal.classList.add('hidden');
   downedModal.classList.add('hidden');
   levelupModal.classList.add('hidden');
+  guideModal.classList.add('hidden');
+  stagesModal.classList.add('hidden');
   hudLayer.classList.add('hidden');
   campScreen.classList.remove('hidden');
   initCampPreview();
   renderCamp();
 }
 
-document.getElementById('btn-start-run').addEventListener('click', startNewRun);
-document.getElementById('btn-result-again').addEventListener('click', startNewRun);
+document.getElementById('btn-start-run').addEventListener('click', handleStartButtonClick);
+document.getElementById('btn-result-again').addEventListener('click', () => launchSelectedRun());
+document.getElementById('btn-result-next').addEventListener('click', (e) => {
+  const nextId = e.currentTarget.dataset.stageId;
+  if (nextId) launchSelectedRun(nextId);
+});
 document.getElementById('btn-result-camp').addEventListener('click', returnToCamp);
+
+document.getElementById('btn-biome-prev').addEventListener('click', () => stepStage(-1));
+document.getElementById('btn-biome-next').addEventListener('click', () => stepStage(1));
+document.getElementById('btn-biome-banner').addEventListener('click', () => {
+  soundEngine.init();
+  soundEngine.playClick();
+  renderStagesModal();
+  stagesModal.classList.remove('hidden');
+});
+document.getElementById('btn-open-stages').addEventListener('click', () => {
+  soundEngine.init();
+  soundEngine.playClick();
+  renderStagesModal();
+  stagesModal.classList.remove('hidden');
+});
+
+document.getElementById('btn-open-guide-top').addEventListener('click', () => {
+  soundEngine.init();
+  soundEngine.playClick();
+  openGuideModal(false);
+});
+document.getElementById('btn-pause-guide').addEventListener('click', () => {
+  soundEngine.playClick();
+  openGuideModal(false);
+});
+document.getElementById('btn-close-guide').addEventListener('click', () => {
+  soundEngine.playClick();
+  pendingStartAfterGuide = false;
+  guideModal.classList.add('hidden');
+});
+document.getElementById('btn-guide-play').addEventListener('click', () => {
+  soundEngine.init();
+  soundEngine.playClick();
+  save.tutorialSeen = true;
+  persistSave();
+  guideModal.classList.add('hidden');
+  if (pendingStartAfterGuide) {
+    pendingStartAfterGuide = false;
+    launchSelectedRun();
+  }
+});
 
 document.getElementById('btn-pause').addEventListener('click', () => {
   if (engine.state !== 'playing') return;
@@ -539,11 +809,11 @@ document.getElementById('btn-reroll-skills').addEventListener('click', async () 
   btn.textContent = '⏳ 正在领取林间风信...';
   const res = await sdk233.showRewardedAd('reroll_skill');
   btn.disabled = false;
-  btn.textContent = '🎲 刷新祝福（233激励点位）';
+  btn.innerHTML = '🎲 免费刷新技能（激励视频）<span class="pc-only"> [R]</span>';
   if (res.rewarded) {
     soundEngine.playPickup(true);
     engine.rerollLevelUpChoices();
-    showGlobalToast('✨ 已为你重新召唤 3 项林间祝福！');
+    showGlobalToast('✨ 已为你重新召唤 3 项林间技能！');
   }
 });
 
@@ -553,7 +823,7 @@ document.getElementById('btn-revive').addEventListener('click', async () => {
   btn.textContent = '⏳ 重燃提灯中...';
   const res = await sdk233.showRewardedAd('revive');
   btn.disabled = false;
-  btn.textContent = '✨ 重燃提灯满血复活（233激励）';
+  btn.textContent = '✨ 重燃提灯满血复活（激励视频）';
   if (res.rewarded) {
     downedModal.classList.add('hidden');
     engine.revivePlayer();
@@ -582,7 +852,7 @@ document.getElementById('btn-double-loot').addEventListener('click', async () =>
     showGlobalToast(`🎉 额外到账 +${lastResultSummary.earnedCoins} 星光币！`);
   } else {
     btn.disabled = false;
-    btn.textContent = `✨ 双倍结算再领 +${lastResultSummary.earnedCoins} 🪙（233激励）`;
+    btn.textContent = `✨ 双倍结算再领 +${lastResultSummary.earnedCoins} 🪙（激励视频）`;
   }
 });
 
@@ -648,16 +918,6 @@ function applyLayoutMode(mode, notify = false) {
   if (switchModeBtn) {
     switchModeBtn.textContent = layoutMode === 'pc' ? '📱 切手机版' : '💻 切电脑版';
   }
-  if (editionPillEl) {
-    editionPillEl.textContent =
-      layoutMode === 'pc'
-        ? '💻 电脑横屏版 · 宽屏键鼠'
-        : '📱 手机竖屏版 · 单手摇杆';
-  }
-  if (controlHintTagEl) {
-    controlHintTagEl.textContent =
-      layoutMode === 'pc' ? 'WASD 移动 · Tab 切鼠瞄' : '单手拖拽 / 触控摇杆';
-  }
   if (layoutMode === 'mobile' && engine.input.aimMode === 'mouse') {
     engine.input.aimMode = 'auto';
   }
@@ -705,12 +965,10 @@ canvas.addEventListener('pointerdown', (e) => {
     engine.input.mouseActive = true;
     engine.input.mouseScreenX = px;
     engine.input.mouseScreenY = py;
-    // 右键冲刺
     if (e.button === 2) {
       engine.triggerDash();
       return;
     }
-    // 电脑版处于鼠标精准瞄准时，左键不弹出触屏摇杆，保持桌面射击手感
     if (layoutMode === 'pc' && engine.input.aimMode === 'mouse') {
       return;
     }
@@ -860,7 +1118,6 @@ function loop(ts) {
   lastTs = ts;
 
   if (engine.state === 'idle' && engine.player) {
-    // 营地待机背景柔和微动
     engine.petalAngle += dt * 1.4;
     engine._updateAmbient(dt);
   } else {

@@ -8,6 +8,7 @@ import {
   ENEMY_TYPES,
   RELICS,
   SKILLS,
+  STAGES,
   WORLD_SIZE,
 } from '../data/gameData.js';
 import { soundEngine } from '../audio/soundEngine.js';
@@ -25,12 +26,17 @@ export class GameEngine {
   constructor(callbacks = {}) {
     this.callbacks = callbacks;
     this.state = 'idle'; // idle | playing | levelup | downed | paused | ended
+    this.stage = STAGES[0];
     this.biome = BIOMES[0];
     this.upgrades = { power: 0, vitality: 0, agility: 0, greed: 0, shield: 0 };
 
     this.time = 0;
     this.score = 0;
     this.kills = 0;
+    this.chestsOpened = 0;
+    this.shrinesLit = 0;
+    this.goalCompleted = false;
+    this.tutorialMovedDist = 0;
     this.runCoins = 0;
     this.runShards = 0;
     this.runRelics = [];
@@ -105,14 +111,19 @@ export class GameEngine {
     this.pendingLevelUps = 0;
   }
 
-  startRun(biomeId, upgrades) {
-    this.biome = BIOMES.find((b) => b.id === biomeId) || BIOMES[0];
+  startRun(stageId, upgrades) {
+    this.stage = STAGES.find((s) => s.id === stageId) || STAGES[0];
+    this.biome = BIOMES.find((b) => b.id === this.stage.biomeId) || BIOMES[0];
     this.upgrades = { ...upgrades };
 
     this.state = 'playing';
     this.time = 0;
     this.score = 0;
     this.kills = 0;
+    this.chestsOpened = 0;
+    this.shrinesLit = 0;
+    this.goalCompleted = false;
+    this.tutorialMovedDist = 0;
     this.runCoins = 0;
     this.runShards = 0;
     this.runRelics = [];
@@ -138,7 +149,12 @@ export class GameEngine {
     this.petalHitMap.clear();
 
     const maxHp = 100 + (this.upgrades.vitality || 0) * 18;
-    const baseSpeed = 178 * (1 + (this.upgrades.agility || 0) * 0.05);
+    const baseSpeed = 180 * (1 + (this.upgrades.agility || 0) * 0.05);
+    const bonusShield = this.stage.modifier === 'shield_duel' ? 1 : 0;
+    const starterSkills = { lumina_bolt: 1 };
+    if (this.stage.modifier === 'starter_skill') {
+      starterSkills.petal_orbit = 1;
+    }
 
     this.player = {
       x: WORLD_SIZE / 2,
@@ -150,29 +166,27 @@ export class GameEngine {
       radius: 17,
       hp: maxHp,
       maxHp,
-      shield: this.upgrades.shield || 0,
+      shield: (this.upgrades.shield || 0) + bonusShield,
       baseSpeed,
       level: 1,
       exp: 0,
-      nextExp: 36,
+      nextExp: 32,
       invuln: 0,
       hurtFlash: 0,
       walkCycle: 0,
       dashCooldown: 0,
-      dashMaxCooldown: 2.8,
+      dashMaxCooldown: this.stage.modifier === 'fast_dash' ? 1.9 : 2.7,
       dashActive: 0,
       dashDirX: 1,
       dashDirY: 0,
-      skills: {
-        lumina_bolt: 1,
-      },
+      skills: starterSkills,
       passives: {},
     };
 
     this.camera.x = this.player.x;
     this.camera.y = this.player.y;
     this.spawnTimer = 0.6;
-    this.chestRespawnTimer = 24;
+    this.chestRespawnTimer = 22;
     this.regenTimer = 0;
     this.skillTimers = {
       lumina_bolt: 0.25,
@@ -184,8 +198,15 @@ export class GameEngine {
 
     this._generateWorld();
     this._spawnInitialWave();
-    this.showToast(`踏入「${this.biome.name}」· 搜寻宝箱并等待归途花阵！`, 3.4);
-    sdk233.trackEvent('run_start', { biome: this.biome.id });
+    this.showToast(`🏮 ${this.stage.code} ${this.stage.name} · 出发！`, 1.8);
+    sdk233.trackEvent('run_start', { biome: this.biome.id, stage: this.stage.id });
+
+    // 第 3-3 关终幕战：直接送 2 次流派三选一构筑
+    if (this.stage.modifier === 'double_starter') {
+      this.pendingLevelUps = 2;
+      this._openLevelUp();
+    }
+
     this._notifyHud();
   }
 
@@ -199,7 +220,7 @@ export class GameEngine {
     const cx = WORLD_SIZE / 2;
     const cy = WORLD_SIZE / 2;
 
-    // 生成柔和林木（避开出生点周围200px）
+    // 生成柔和林木（避开出生点周围210px）
     for (let i = 0; i < 42; i++) {
       let x = randRange(120, WORLD_SIZE - 120);
       let y = randRange(120, WORLD_SIZE - 120);
@@ -228,7 +249,9 @@ export class GameEngine {
       });
     }
 
-    // 出生点附近放一个“新手引导星露宝箱”，让玩家3秒内就能体验探索开箱爽感！
+    const allGolden = this.stage?.modifier === 'golden_vault';
+
+    // 出生点附近放一个“新手引导星露宝箱”，让玩家几步就能体验开箱爽感！
     const angle0 = -Math.PI * 0.35;
     this.chests.push({
       id: 'chest_starter',
@@ -236,16 +259,17 @@ export class GameEngine {
       y: cy + Math.sin(angle0) * 185,
       radius: 22,
       progress: 0,
-      openTime: 1.1,
+      openTime: 1.0,
       opened: false,
-      tier: 'common',
+      tier: allGolden ? 'rare' : 'common',
       bob: 0,
     });
 
-    // 再在林间散布 6 个星露宝箱（含2个珍稀金箱）
-    for (let i = 0; i < 6; i++) {
-      const ang = (i / 6) * Math.PI * 2 + randRange(-0.25, 0.25);
-      const r = randRange(380, 740);
+    // 再在林间散布星露宝箱（宝库关 8 个全金箱，常规关 6 个）
+    const extraChests = allGolden ? 8 : 6;
+    for (let i = 0; i < extraChests; i++) {
+      const ang = (i / extraChests) * Math.PI * 2 + randRange(-0.22, 0.22);
+      const r = randRange(330, 680);
       const x = clamp(cx + Math.cos(ang) * r, 150, WORLD_SIZE - 150);
       const y = clamp(cy + Math.sin(ang) * r, 150, WORLD_SIZE - 150);
       this.chests.push({
@@ -254,24 +278,26 @@ export class GameEngine {
         y,
         radius: 22,
         progress: 0,
-        openTime: i % 3 === 0 ? 1.55 : 1.25,
+        openTime: allGolden || i % 3 === 0 ? 1.35 : 1.15,
         opened: false,
-        tier: i % 3 === 0 ? 'rare' : 'common',
+        tier: allGolden || i % 3 === 0 ? 'rare' : 'common',
         bob: Math.random() * 6,
       });
     }
 
-    // 4 座萤火祭坛（点亮回血 + 全图磁铁吸经验）
-    for (let i = 0; i < 4; i++) {
-      const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      const r = randRange(420, 620);
+    // 4~5 座萤火祭坛（祭坛关排布略紧凑更顺畅探索）
+    const isShrineStage = (this.stage?.goal?.shrines || 0) > 0;
+    const shrineCount = isShrineStage ? 5 : 4;
+    for (let i = 0; i < shrineCount; i++) {
+      const ang = (i / shrineCount) * Math.PI * 2 + Math.PI / 4;
+      const r = isShrineStage ? randRange(290, 510) : randRange(420, 620);
       this.shrines.push({
         id: `shrine_${i}`,
         x: clamp(cx + Math.cos(ang) * r, 160, WORLD_SIZE - 160),
         y: clamp(cy + Math.sin(ang) * r, 160, WORLD_SIZE - 160),
         radius: 26,
         progress: 0,
-        chargeTime: 1.25,
+        chargeTime: isShrineStage ? 1.05 : 1.25,
         lit: false,
       });
     }
@@ -290,9 +316,10 @@ export class GameEngine {
   }
 
   _spawnInitialWave() {
+    const firstType = (this.stage?.enemyPool || this.biome.enemies)[0] || 'slime';
     for (let i = 0; i < 5; i++) {
       const ang = (i / 5) * Math.PI * 2 + 0.4;
-      this._spawnEnemyAt('slime', this.player.x + Math.cos(ang) * 290, this.player.y + Math.sin(ang) * 290);
+      this._spawnEnemyAt(firstType, this.player.x + Math.cos(ang) * 290, this.player.y + Math.sin(ang) * 290);
     }
   }
 
@@ -306,8 +333,9 @@ export class GameEngine {
     if (p.dashCooldown > 0 || p.dashActive > 0) return false;
 
     const swiftLv = p.passives.swift_paws || 0;
-    const cdFactor = 1 - swiftLv * 0.12;
-    p.dashMaxCooldown = Math.max(1.3, 2.7 * cdFactor);
+    const stageDashMult = this.stage?.modifier === 'fast_dash' ? 0.7 : 1.0;
+    const cdFactor = (1 - swiftLv * 0.12) * stageDashMult;
+    p.dashMaxCooldown = Math.max(1.1, 2.7 * cdFactor);
     p.dashCooldown = p.dashMaxCooldown;
     p.dashActive = 0.2 + swiftLv * 0.025;
     p.invuln = Math.max(p.invuln, p.dashActive + 0.18);
@@ -569,6 +597,8 @@ export class GameEngine {
       }
     }
 
+    const prevX = p.x;
+    const prevY = p.y;
     p.x = clamp(p.x + p.vx * dt, 48, WORLD_SIZE - 48);
     p.y = clamp(p.y + p.vy * dt, 48, WORLD_SIZE - 48);
 
@@ -585,59 +615,104 @@ export class GameEngine {
         p.y += (dy / d) * push;
       }
     }
+
+    const moved = Math.hypot(p.x - prevX, p.y - prevY);
+    if (moved > 0.05) {
+      this.tutorialMovedDist += moved;
+    }
+  }
+
+  _isStageGoalReady() {
+    const g = this.stage?.goal;
+    if (!g) return false;
+    if (g.type === 'treasure_hunt') {
+      return this.chestsOpened >= (g.chests || 2) && this.kills >= (g.kills || 0);
+    }
+    if (g.type === 'light_shrines') {
+      return this.shrinesLit >= (g.shrines || 3) && this.kills >= (g.kills || 0);
+    }
+    if (g.type === 'survive_horde') {
+      return this.time >= (g.duration || 70) && this.kills >= (g.kills || 0);
+    }
+    if (g.type === 'vault_extract') {
+      return this.chestsOpened >= (g.chests || 3);
+    }
+    return false;
+  }
+
+  _spawnExtractionPortal(dist = 200, toastMsg = '🌸 目标达成！归途花阵已绽放，站进光圈即可通关！') {
+    const ang = Math.random() * Math.PI * 2;
+    this.portal = {
+      x: clamp(this.player.x + Math.cos(ang) * dist, 180, WORLD_SIZE - 180),
+      y: clamp(this.player.y + Math.sin(ang) * dist, 180, WORLD_SIZE - 180),
+      radius: 58,
+      progress: 0,
+      extractTime: 1.9,
+      pulse: 0,
+    };
+    soundEngine.playChest();
+    this.showToast(toastMsg, 4.2);
   }
 
   _updateWorldEvents(dt) {
-    // 1. 定时开启撤离花阵（搜打撤核心决策点：见好就收 or 贪一波打Boss！）
-    if (!this.portal && this.time >= this.biome.extractStartTime) {
-      const ang = Math.random() * Math.PI * 2;
-      const dist = 360;
-      this.portal = {
-        x: clamp(this.player.x + Math.cos(ang) * dist, 180, WORLD_SIZE - 180),
-        y: clamp(this.player.y + Math.sin(ang) * dist, 180, WORLD_SIZE - 180),
-        radius: 56,
-        progress: 0,
-        extractTime: 2.3,
-        pulse: 0,
-      };
-      soundEngine.playChest();
-      this.showToast('🌸 归途花阵已绽放！踏入阵中即可满载安全撤离，或留战领主！', 4.0);
+    const g = this.stage?.goal || { type: 'defeat_boss', bossTime: 60 };
+    const stageSpawnRate = this.stage?.spawnRate || this.biome.spawnRate;
+
+    // 1. 按当前关卡目标触发「归途花阵」或「章节领主」
+    if (g.type === 'defeat_boss') {
+      if (!this.bossSpawned && this.time >= (g.bossTime || 48)) {
+        this._spawnBoss();
+      }
+    } else {
+      if (!this.goalCompleted && this._isStageGoalReady()) {
+        this.goalCompleted = true;
+        if (!this.portal) {
+          this._spawnExtractionPortal(
+            185,
+            g.type === 'vault_extract'
+              ? '💎 金箱搜刮达标！赶在倒计时结束前踩进花阵撤离（可多开箱冲三星）！'
+              : '🌸 关卡目标达成！归途花阵就在附近，站进光圈即刻通关！'
+          );
+        }
+      }
+      // 第 3-2 关「星陨宝库」倒计时限时判定
+      if (g.type === 'vault_extract' && this.time >= (g.timeLimit || 95)) {
+        this.showToast('⏰ 宝库迷雾闭合，未能及时撤离！', 3.0);
+        this._finishRun('defeat');
+        return;
+      }
     }
 
-    // 2. Boss 降临
-    if (!this.bossSpawned && this.time >= this.biome.bossTime) {
-      this._spawnBoss();
-    }
-
-    // 3. 持续刷怪（平滑递增曲线）
-    const maxEnemies = Math.min(58, Math.floor(14 + this.time * 0.24 * this.biome.spawnRate));
+    // 2. 持续刷怪（按关卡刷怪率平滑递增）
+    const maxEnemies = Math.min(60, Math.floor(13 + this.time * 0.25 * stageSpawnRate));
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0 && this.enemies.length < maxEnemies) {
-      const baseInterval = Math.max(0.36, (1.42 - this.time * 0.0052) / this.biome.spawnRate);
+      const baseInterval = Math.max(0.32, (1.36 - this.time * 0.005) / stageSpawnRate);
       this.spawnTimer = baseInterval;
-      const batch = this.time > 75 ? 3 : this.time > 30 ? 2 : 1;
+      const batch = this.time > 60 ? 3 : this.time > 22 ? 2 : 1;
       for (let i = 0; i < batch; i++) {
         this._spawnEdgeEnemy();
       }
     }
 
-    // 4. 宝箱周期性林间补刷，鼓励玩家边打边探索
+    // 3. 宝箱周期性林间补刷，确保寻宝/金箱关永远有充足宝箱
     this.chestRespawnTimer -= dt;
     if (this.chestRespawnTimer <= 0) {
-      this.chestRespawnTimer = 26;
+      this.chestRespawnTimer = 20;
       const activeChests = this.chests.filter((c) => !c.opened).length;
       if (activeChests < 4) {
         const ang = Math.random() * Math.PI * 2;
-        const r = randRange(320, 560);
+        const r = randRange(290, 520);
+        const allGolden = this.stage?.modifier === 'golden_vault';
         this.chests.push({
           id: `chest_dyn_${Math.floor(this.time)}`,
           x: clamp(this.player.x + Math.cos(ang) * r, 140, WORLD_SIZE - 140),
           y: clamp(this.player.y + Math.sin(ang) * r, 140, WORLD_SIZE - 140),
           radius: 22,
           progress: 0,
-          openTime: 1.35,
+          openTime: allGolden ? 1.3 : 1.15,
           opened: false,
-          tier: Math.random() < 0.4 ? 'rare' : 'common',
+          tier: allGolden || Math.random() < 0.42 ? 'rare' : 'common',
           bob: 0,
         });
       }
@@ -705,6 +780,7 @@ export class GameEngine {
 
   _openChest(chest) {
     chest.opened = true;
+    this.chestsOpened += 1;
     soundEngine.playChest();
     sdk233.vibrateShort('medium');
     this._spawnBurst(chest.x, chest.y, chest.tier === 'rare' ? '#FFD159' : '#FFF1B8', 22, 165);
@@ -719,6 +795,7 @@ export class GameEngine {
       maxLife: 0.4,
     });
 
+    const lootMult = this.stage?.lootMultiplier || this.biome.lootMultiplier;
     const coinCount = chest.tier === 'rare' ? 8 : 5;
     for (let i = 0; i < coinCount; i++) {
       const ang = (i / coinCount) * Math.PI * 2 + Math.random() * 0.4;
@@ -729,7 +806,7 @@ export class GameEngine {
         y: chest.y + Math.sin(ang) * 14,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        value: chest.tier === 'rare' ? 6 : 4,
+        value: Math.round((chest.tier === 'rare' ? 6 : 4) * lootMult),
         magnetized: false,
       });
     }
@@ -750,9 +827,9 @@ export class GameEngine {
       const pool = RELICS.slice(0, 4);
       const relic = pool[Math.floor(Math.random() * pool.length)];
       this.runRelics.push(relic.id);
-      this.runCoins += Math.round(relic.value * 0.35 * this.biome.lootMultiplier);
+      this.runCoins += Math.round(relic.value * 0.35 * lootMult);
       this.score += relic.value * 3;
-      this.showToast(`🎁 发现林间遗物「${relic.icon} ${relic.name}」已收入行囊！`, 2.8);
+      this.showToast(`🎁 发现遗物「${relic.icon} ${relic.name}」！`, 2.6);
       this._spawnText(chest.x, chest.y - 26, `+${relic.name}`, '#F5B841', true);
     } else {
       this._spawnText(chest.x, chest.y - 24, '星露宝箱开启！', '#FFE07A', true);
@@ -761,28 +838,54 @@ export class GameEngine {
 
   _activateShrine(shrine) {
     shrine.lit = true;
+    this.shrinesLit += 1;
     soundEngine.playLevelUp();
     sdk233.vibrateShort('medium');
     const p = this.player;
-    p.hp = Math.min(p.maxHp, p.hp + 28);
-    this.score += 120;
+    p.hp = Math.min(p.maxHp, p.hp + 30);
+    this.score += 140;
     this.fxRings.push({
       x: shrine.x,
       y: shrine.y,
       r: 20,
-      maxR: 220,
+      maxR: 250,
       color: '#7EE8C7',
-      alpha: 0.9,
+      alpha: 0.92,
       life: 0.55,
       maxLife: 0.55,
     });
+
+    // 点亮祭坛释放净化冲击波击退并重创附近暗雾怪！
+    this._damageArea(shrine.x, shrine.y, 240, 68 * this._getDamageMult(), 240, '#7EE8C7');
+
+    // 第 3-1 关夜雾点亮祭坛额外洒出大量经验星露
+    if (this.stage?.modifier === 'night_fog') {
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        this.pickups.push({
+          type: 'exp',
+          x: shrine.x + Math.cos(a) * 20,
+          y: shrine.y + Math.sin(a) * 20,
+          vx: Math.cos(a) * 70,
+          vy: Math.sin(a) * 70,
+          value: 20,
+          magnetized: true,
+        });
+      }
+    }
+
     // 全图星露与金币强力吸附！
     for (const item of this.pickups) {
       if (item.type === 'exp' || item.type === 'coin') {
         item.magnetized = true;
       }
     }
-    this.showToast('🏮 萤火祭坛点亮！生命恢复 + 全图星露齐聚！', 2.8);
+
+    if (this.stage?.modifier === 'night_fog') {
+      this.showToast(`🌙 月光祭坛点亮 (${this.shrinesLit}/${this.stage.goal.shrines})！提灯光圈扩大！`, 2.8);
+    } else {
+      this.showToast('🏮 萤火祭坛点亮！生命恢复 + 净化冲击 + 全图吸星露！', 2.8);
+    }
   }
 
   _getDamageMult() {
@@ -1189,17 +1292,19 @@ export class GameEngine {
     e.dead = true;
     this.kills += 1;
 
+    const lootMult = this.stage?.lootMultiplier || this.biome.lootMultiplier;
+
     if (e.isBoss) {
       this.bossDefeated = true;
       this.score += 1200;
       const relic = RELICS.find((r) => r.id === this.biome.boss.relicId);
       if (relic) this.runRelics.push(relic.id);
-      this.runCoins += Math.round(this.biome.boss.rewardCoins * this.biome.lootMultiplier);
+      this.runCoins += Math.round(this.biome.boss.rewardCoins * lootMult);
       this.runShards += this.biome.boss.rewardShards;
       this._spawnBurst(e.x, e.y, '#FFE47A', 42, 240);
       this._triggerShake(0.35, 10);
       soundEngine.playExtractSuccess();
-      this.showToast(`🏆 击败「${e.name}」！满载凯旋！`, 3.2);
+      this.showToast(`🏆 击败「${e.name}」！关卡通关！`, 3.2);
       // 稍停0.7秒让玩家看到爆裂动画再进入凯旋结算
       window.setTimeout(() => {
         if (this.state === 'playing') {
@@ -1212,34 +1317,37 @@ export class GameEngine {
     this.score += Math.round(e.exp * 2.5);
     this._spawnBurst(e.x, e.y, e.belly || '#DDECC9', 9, 105);
 
-    // 掉落星露经验珠
+    // 掉落星露经验珠（2-1 狂潮关 +45% 经验）
+    const xpMult = this.stage?.modifier === 'xp_rush' ? 1.45 : 1.0;
     this.pickups.push({
       type: 'exp',
       x: e.x,
       y: e.y,
       vx: randRange(-35, 35),
       vy: randRange(-35, 35),
-      value: e.exp,
+      value: Math.round(e.exp * xpMult),
       magnetized: false,
     });
 
-    // 掉落星光币
+    // 掉落星光币（2-2 弹幕关双倍掉币）
     const cloverLv = this.player.passives.lucky_clover || 0;
-    const coinDropChance = 0.34 + cloverLv * 0.08;
+    const isBounty = this.stage?.modifier === 'bullet_bounty';
+    const coinDropChance = (isBounty ? 0.65 : 0.36) + cloverLv * 0.08;
     if (Math.random() < coinDropChance) {
+      const coinVal = Math.max(1, Math.round(e.coins * lootMult * (isBounty ? 2 : 1)));
       this.pickups.push({
         type: 'coin',
         x: e.x + randRange(-8, 8),
         y: e.y + randRange(-8, 8),
         vx: randRange(-40, 40),
         vy: randRange(-40, 40),
-        value: Math.max(1, Math.round(e.coins * this.biome.lootMultiplier)),
+        value: coinVal,
         magnetized: false,
       });
     }
 
     // 小概率掉落治愈浆果
-    if (Math.random() < 0.045) {
+    if (Math.random() < 0.05) {
       this.pickups.push({
         type: 'berry',
         x: e.x,
@@ -1254,9 +1362,9 @@ export class GameEngine {
 
   _spawnEdgeEnemy() {
     const p = this.player;
-    const pool = this.biome.enemies;
-    // 随时间逐步解锁更强敌人
-    const unlockCount = Math.min(pool.length, 1 + Math.floor(this.time / 22));
+    const pool = this.stage?.enemyPool || this.biome.enemies;
+    // 随时间逐步解锁池内更强敌人
+    const unlockCount = Math.min(pool.length, 1 + Math.floor(this.time / 15));
     const typeId = pool[Math.floor(Math.random() * unlockCount)];
     const ang = Math.random() * Math.PI * 2;
     const minDist = Math.max(340, Math.hypot(this.viewWidth * 0.5, this.viewHeight * 0.5) + 38);
@@ -1268,8 +1376,10 @@ export class GameEngine {
 
   _spawnEnemyAt(typeId, x, y) {
     const def = ENEMY_TYPES[typeId] || ENEMY_TYPES.slime;
-    const timeScale = 1 + this.time * 0.0085;
-    const hp = Math.round(def.hp * this.biome.enemyHpScale * timeScale);
+    const timeScale = 1 + this.time * 0.008;
+    const hpScale = this.stage?.enemyHpScale || this.biome.enemyHpScale;
+    const spdScale = this.stage?.enemySpdScale || this.biome.enemySpdScale;
+    const hp = Math.round(def.hp * hpScale * timeScale);
     this.enemies.push({
       uid: `e_${Math.random().toString(36).slice(2, 9)}`,
       typeId: def.id,
@@ -1278,7 +1388,7 @@ export class GameEngine {
       radius: def.radius,
       hp,
       maxHp: hp,
-      speed: def.speed * this.biome.enemySpdScale,
+      speed: def.speed * spdScale,
       damage: def.damage,
       exp: def.exp,
       coins: def.coins,
@@ -1300,6 +1410,7 @@ export class GameEngine {
   _spawnBoss() {
     this.bossSpawned = true;
     const def = this.biome.boss;
+    const bossHp = Math.round(def.hp * (this.stage?.bossHpScale || 1.0));
     const ang = Math.random() * Math.PI * 2;
     const x = clamp(this.player.x + Math.cos(ang) * 330, 140, WORLD_SIZE - 140);
     const y = clamp(this.player.y + Math.sin(ang) * 330, 140, WORLD_SIZE - 140);
@@ -1312,8 +1423,8 @@ export class GameEngine {
       x,
       y,
       radius: def.radius,
-      hp: def.hp,
-      maxHp: def.hp,
+      hp: bossHp,
+      maxHp: bossHp,
       speed: def.speed,
       damage: 20,
       color: def.color,
@@ -1741,29 +1852,123 @@ export class GameEngine {
     this.shakeMag = Math.max(this.shakeMag, mag);
   }
 
+  _getMissionStatus() {
+    const g = this.stage?.goal || { type: 'defeat_boss', bossTime: 48 };
+    const code = this.stage?.code || '1-1';
+
+    if (this.portal) {
+      return {
+        text: `🌸 目标达成！沿边缘箭头站进「归途花阵」即可通关`,
+        ready: true,
+        phaseLabel: '🌸 可通关',
+      };
+    }
+
+    if (this.boss && !this.boss.dead) {
+      return {
+        text: `👑 击败领主「${this.boss.name}」通关第 ${code} 关！`,
+        ready: true,
+        phaseLabel: '👑 领主战',
+      };
+    }
+
+    if (this.tutorialMovedDist < 55) {
+      return {
+        text: `🧭 移动躲怪（小狐狸会自动射击）· ${this.stage.goalText}`,
+        ready: false,
+        phaseLabel: `第 ${code} 关`,
+      };
+    }
+
+    if (g.type === 'treasure_hunt') {
+      const cCur = Math.min(this.chestsOpened, g.chests);
+      const kCur = Math.min(this.kills, g.kills);
+      return {
+        text: `🎯 目标：开宝箱 ${cCur}/${g.chests} · 击败怪物 ${kCur}/${g.kills}`,
+        ready: false,
+        phaseLabel: `箱 ${cCur}/${g.chests}`,
+      };
+    }
+
+    if (g.type === 'light_shrines') {
+      const sCur = Math.min(this.shrinesLit, g.shrines);
+      const killPart = g.kills ? ` · 击败 ${Math.min(this.kills, g.kills)}/${g.kills}` : '';
+      return {
+        text: `✨ 目标：点亮祭坛 ${sCur}/${g.shrines}${killPart}（沿青光箭头找祭坛）`,
+        ready: false,
+        phaseLabel: `坛 ${sCur}/${g.shrines}`,
+      };
+    }
+
+    if (g.type === 'survive_horde') {
+      const left = Math.max(0, Math.ceil((g.duration || 70) - this.time));
+      const kCur = Math.min(this.kills, g.kills);
+      return {
+        text: `🍂 怪潮坚持 ${left}s · 击败 ${kCur}/${g.kills}`,
+        ready: false,
+        phaseLabel: `剩 ${left}s`,
+      };
+    }
+
+    if (g.type === 'vault_extract') {
+      const left = Math.max(0, Math.ceil((g.timeLimit || 95) - this.time));
+      return {
+        text: `💎 限时 ${left}s：开金箱 ${this.chestsOpened}/${g.chests} 后进花阵撤离`,
+        ready: false,
+        phaseLabel: `限时 ${left}s`,
+      };
+    }
+
+    // defeat_boss
+    const left = Math.max(0, Math.ceil((g.bossTime || 48) - this.time));
+    return {
+      text: `⚔️ 升级备战！领主将于 ${left}s 后降临`,
+      ready: false,
+      phaseLabel: `领主 ${left}s`,
+    };
+  }
+
   _buildSummary(outcome) {
     const relicBonus = this.runRelics.reduce((sum, id) => {
       const r = RELICS.find((x) => x.id === id);
       return sum + (r ? r.value : 0);
     }, 0);
-    const keepRatio = outcome === 'victory' ? 1.5 : outcome === 'extracted' ? 1.0 : 0.35;
+    const keepRatio = outcome === 'victory' ? 1.5 : outcome === 'extracted' ? 1.1 : 0.35;
     const rawTotalCoins = Math.round((this.runCoins + relicBonus) * keepRatio);
-    const earnedCoins = Math.max(12, rawTotalCoins);
+    const earnedCoins = Math.max(15, rawTotalCoins);
     const keptRelics = outcome === 'defeat' ? [] : [...new Set(this.runRelics)];
+    const cleared = outcome === 'victory' || outcome === 'extracted';
+
+    let stars = 0;
+    if (cleared) {
+      stars = 1;
+      const hpRatio = this.player.hp / Math.max(1, this.player.maxHp);
+      if (this.revivesUsed === 0 && hpRatio >= 0.4) stars = 2;
+      const extraChestWin = this.stage?.goal?.type === 'vault_extract' && this.chestsOpened >= (this.stage.goal.chests || 3) + 1;
+      if (this.revivesUsed === 0 && (hpRatio >= 0.68 || extraChestWin)) stars = 3;
+    }
 
     return {
       outcome, // victory | extracted | defeat | downed
+      cleared,
+      stars,
+      stageId: this.stage.id,
+      stageCode: this.stage.code,
+      stageName: this.stage.name,
+      chapterName: this.stage.chapterName,
       biomeId: this.biome.id,
       biomeName: this.biome.name,
       duration: Math.floor(this.time),
       kills: this.kills,
+      chestsOpened: this.chestsOpened,
+      shrinesLit: this.shrinesLit,
       level: this.player.level,
-      score: Math.round(this.score + earnedCoins * 5),
+      score: Math.round(this.score + earnedCoins * 5 + stars * 120),
       runCoins: this.runCoins,
       relicBonus,
       keepRatio,
       earnedCoins,
-      earnedShards: outcome === 'defeat' ? 0 : this.runShards + (outcome === 'extracted' ? 1 : 0),
+      earnedShards: outcome === 'defeat' ? 0 : this.runShards + (cleared ? 1 : 0),
       keptRelics,
     };
   }
@@ -1776,7 +1981,9 @@ export class GameEngine {
     const summary = this._buildSummary(outcome);
     sdk233.trackEvent('run_end', {
       biome: this.biome.id,
+      stage: this.stage.id,
       outcome,
+      stars: summary.stars,
       duration: summary.duration,
       kills: summary.kills,
     });
@@ -1787,6 +1994,12 @@ export class GameEngine {
 
   _notifyHud() {
     if (!this.callbacks.onHudUpdate || !this.player) return;
+    const mission = this._getMissionStatus();
+    const g = this.stage?.goal || {};
+    const displayTime = g.type === 'vault_extract'
+      ? Math.max(0, (g.timeLimit || 95) - this.time)
+      : this.time;
+
     this.callbacks.onHudUpdate({
       hp: Math.ceil(this.player.hp),
       maxHp: this.player.maxHp,
@@ -1794,9 +2007,13 @@ export class GameEngine {
       level: this.player.level,
       exp: this.player.exp,
       nextExp: this.player.nextExp,
-      time: this.time,
-      bossTime: this.biome.bossTime,
-      extractStartTime: this.biome.extractStartTime,
+      time: displayTime,
+      elapsedTime: this.time,
+      stageCode: this.stage.code,
+      stageName: this.stage.name,
+      phaseLabel: mission.phaseLabel,
+      missionText: mission.text,
+      missionReady: mission.ready,
       portalOpen: Boolean(this.portal),
       portalProgress: this.portal ? this.portal.progress : 0,
       kills: this.kills,

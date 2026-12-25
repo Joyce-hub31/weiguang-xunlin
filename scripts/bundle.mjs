@@ -63,9 +63,9 @@ function buildVariant(mode, titleText) {
 fs.mkdirSync(distDir, { recursive: true });
 
 const variants = [
-  { file: 'index.html', mode: 'auto', title: '微光巡林 · 双端自适应小游戏' },
-  { file: 'pc.html', mode: 'pc', title: '微光巡林（电脑版）· 治愈探索射击' },
-  { file: 'mobile.html', mode: 'mobile', title: '微光巡林（手机版）· 治愈探索射击' },
+  { file: 'index.html', mode: 'auto', title: '微光巡林' },
+  { file: 'pc.html', mode: 'pc', title: '微光巡林 · 电脑版' },
+  { file: 'mobile.html', mode: 'mobile', title: '微光巡林 · 手机版' },
 ];
 
 for (const v of variants) {

@@ -3,31 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="微光巡林 - 治愈系探索射击 × 轻肉鸽搜打撤小游戏，竖屏单手畅玩，适配233乐园 H5 平台。" />
-  <title>微光巡林 · 双端自适应小游戏</title>
+  <meta name="description" content="微光巡林 - H5 小游戏" />
+  <title>微光巡林</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23DCECC6'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%A6%8A%3C/text%3E%3C/svg%3E" />
   <style>
 /* =========================================================
-   《微光巡林》治愈绘本风样式表
-   色彩体系：暖羊皮纸奶油色 + 森林苔藓绿 + 蜜糖琥珀金 + 暖棕墨线
-   适配：9:16 竖屏移动端全屏（含安全区） + 桌面居中精致画框
+   《微光巡林》绘本游戏风格样式表
+   视觉语言：通透动态场景 + 立体木纹/羊皮纸质感按钮 + 暖琥珀光晕
+   双端适配：9:16 竖屏单手游戏画幅 + 16:9 电脑横屏宽视野画幅
    ========================================================= */
 
 :root {
-  --bg-outer: #dfd8c4;
-  --paper: #fbf6e9;
-  --paper-soft: #f3ead3;
-  --paper-deep: #e7dab9;
-  --ink: #3b2b23;
-  --ink-muted: #705c4e;
-  --sage: #4c8c5e;
-  --sage-dark: #386e48;
-  --amber: #e89b35;
-  --amber-deep: #c97a1f;
+  --bg-outer: #d7cfb8;
+  --paper: #fcf6e6;
+  --paper-soft: #f2e7cc;
+  --paper-deep: #e4d4ad;
+  --wood-dark: #4b3324;
+  --ink: #38261d;
+  --ink-muted: #6d5849;
+  --sage: #4a965f;
+  --sage-dark: #2f6b40;
+  --amber: #f2a93b;
+  --amber-deep: #c97718;
   --coral: #e46b65;
   --teal: #3f9b8c;
-  --shadow-ink: 0 4px 0 rgba(59, 43, 35, 0.22);
-  --shadow-soft: 0 10px 28px rgba(59, 43, 35, 0.16);
+  --shadow-ink: 0 4px 0 rgba(56, 38, 29, 0.28);
+  --shadow-soft: 0 12px 30px rgba(45, 31, 20, 0.24);
 }
 
 * {
@@ -42,7 +43,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(circle at 30% 20%, #ece6d5 0%, #d4ccb6 100%);
+  background: radial-gradient(circle at 30% 20%, #e7dfc9 0%, #c6bba1 100%);
   color: var(--ink);
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
   user-select: none;
@@ -66,7 +67,7 @@ body {
   max-height: 920px;
   overflow: hidden;
   background: #dcecc6;
-  box-shadow: 0 22px 60px rgba(49, 38, 28, 0.28);
+  box-shadow: 0 24px 64px rgba(42, 30, 20, 0.34);
 }
 
 @media (min-width: 520px) and (min-height: 680px) {
@@ -74,7 +75,7 @@ body {
     height: min(94vh, 840px);
     width: min(440px, calc(min(94vh, 840px) * 0.5625));
     border-radius: 28px;
-    border: 4px solid #5a4435;
+    border: 4px solid #543d2e;
   }
 }
 
@@ -89,62 +90,57 @@ body {
   display: none !important;
 }
 
-/* ================= 通用按钮与组件 ================= */
+/* ================= 通用立体游戏按钮 ================= */
 
 button {
   font-family: inherit;
   cursor: pointer;
   border: none;
   color: inherit;
-  transition: transform 0.12s ease, filter 0.12s ease, background-color 0.15s ease;
+  transition: transform 0.12s ease, filter 0.12s ease, background-color 0.15s ease, box-shadow 0.12s ease;
 }
 
-button:active {
+button:active:not(:disabled) {
   transform: translateY(2px) scale(0.98);
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, #5ea56e 0%, #448455 100%);
-  color: #fffdf6;
+  background: linear-gradient(180deg, #63b574 0%, #3d8751 100%);
+  color: #fffef7;
   font-weight: 800;
   font-size: 16px;
   padding: 13px 18px;
   border-radius: 16px;
   border: 2.5px solid var(--ink);
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.32), 0 4px 0 var(--ink);
   letter-spacing: 0.03em;
-}
-
-.btn-primary.big {
-  width: 100%;
-  font-size: 18px;
-  padding: 15px 20px;
+  text-shadow: 0 1px 0 rgba(36, 62, 41, 0.55);
 }
 
 .btn-primary:hover {
-  filter: brightness(1.05);
+  filter: brightness(1.06);
 }
 
 .btn-accent {
-  background: linear-gradient(180deg, #f7be52 0%, #e19129 100%);
-  color: #3b2616;
+  background: linear-gradient(180deg, #ffca57 0%, #e59326 100%);
+  color: #3a2414;
   font-weight: 800;
   font-size: 15px;
   padding: 12px 16px;
   border-radius: 15px;
   border: 2.5px solid var(--ink);
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 4px 0 var(--ink);
 }
 
 .btn-secondary {
-  background: var(--paper-soft);
+  background: linear-gradient(180deg, #fbf4e2 0%, #eadbbf 100%);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 800;
   font-size: 14px;
   padding: 11px 14px;
   border-radius: 14px;
   border: 2px solid var(--ink);
-  box-shadow: 0 3px 0 rgba(59, 43, 35, 0.26);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.7), 0 3px 0 rgba(56, 38, 29, 0.32);
 }
 
 .btn-secondary.full {
@@ -161,16 +157,16 @@ button:active {
 }
 
 .btn-ghost:hover {
-  background: rgba(59, 43, 35, 0.07);
+  background: rgba(56, 38, 29, 0.08);
 }
 
 .icon-btn {
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: rgba(251, 246, 233, 0.94);
-  border: 2px solid var(--ink);
-  box-shadow: 0 2px 0 rgba(59, 43, 35, 0.25);
+  background: linear-gradient(180deg, #fffaf0 0%, #efe2c6 100%);
+  border: 2.2px solid var(--ink);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 3px 0 rgba(56, 38, 29, 0.32);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -178,14 +174,18 @@ button:active {
 }
 
 .icon-btn.sm {
-  width: 34px;
-  height: 34px;
+  width: 35px;
+  height: 35px;
   font-size: 15px;
 }
 
 .icon-btn.off {
   opacity: 0.48;
   filter: grayscale(0.8);
+}
+
+.guide-top-btn {
+  background: linear-gradient(180deg, #fff1b8 0%, #f5ce69 100%);
 }
 
 /* ================= 战斗 HUD ================= */
@@ -203,22 +203,23 @@ button:active {
 .hud-top {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .exp-bar-wrap {
   position: relative;
-  height: 14px;
-  background: rgba(59, 43, 35, 0.42);
+  height: 15px;
+  background: rgba(45, 31, 23, 0.56);
   border-radius: 999px;
   border: 2px solid var(--ink);
+  box-shadow: 0 2px 0 rgba(45, 31, 23, 0.28);
   overflow: hidden;
 }
 
 .exp-bar-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #64d6b5 0%, #9df7d8 100%);
+  background: linear-gradient(90deg, #56d4b3 0%, #a5fbe0 100%);
   transition: width 0.16s ease-out;
 }
 
@@ -228,14 +229,14 @@ button:active {
   top: 50%;
   transform: translateY(-50%);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 900;
   color: #fffef8;
-  text-shadow: 0 1px 2px rgba(40, 26, 18, 0.9);
+  text-shadow: 0 1px 2px rgba(40, 26, 18, 0.95);
 }
 
 .hud-status-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
 }
@@ -244,8 +245,15 @@ button:active {
   pointer-events: auto;
 }
 
-.hud-hp-group {
+.hud-left-cluster {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hud-hp-group {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -255,16 +263,17 @@ button:active {
   position: relative;
   flex: 1;
   height: 22px;
-  background: rgba(59, 43, 35, 0.5);
+  background: rgba(48, 32, 24, 0.58);
   border-radius: 11px;
   border: 2px solid var(--ink);
+  box-shadow: 0 2px 0 rgba(48, 32, 24, 0.25);
   overflow: hidden;
 }
 
 .hp-bar-fill {
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, #e76964 0%, #f5947d 100%);
+  background: linear-gradient(180deg, #f78776 0%, #dc5a55 100%);
   transition: width 0.14s ease-out;
 }
 
@@ -275,10 +284,10 @@ button:active {
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 900;
   color: #fffef9;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 2px rgba(45, 25, 18, 0.85);
+  text-shadow: 0 1px 2px rgba(45, 25, 18, 0.9);
 }
 
 .shield-pill {
@@ -291,47 +300,84 @@ button:active {
 }
 
 .hud-timer-box {
-  background: rgba(251, 246, 233, 0.92);
-  border: 2px solid var(--ink);
-  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 250, 238, 0.96) 0%, rgba(240, 228, 200, 0.96) 100%);
+  border: 2.2px solid var(--ink);
+  border-radius: 13px;
   padding: 3px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   line-height: 1.15;
+  box-shadow: 0 2.5px 0 rgba(56, 38, 29, 0.28);
 }
 
 .hud-timer {
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
 
 .hud-phase {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--sage-dark);
 }
 
 .hud-bag-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 
 .bag-chip {
-  background: rgba(251, 246, 233, 0.88);
+  background: rgba(252, 246, 230, 0.92);
   border: 1.8px solid var(--ink);
   border-radius: 999px;
-  padding: 2px 9px;
-  font-size: 12px;
-  font-weight: 700;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 1.5px 0 rgba(56, 38, 29, 0.2);
+}
+
+/* 实时阶段任务引导条 */
+.hud-mission {
+  align-self: center;
+  max-width: 96%;
+  background: rgba(54, 37, 26, 0.82);
+  color: #fff8e2;
+  border: 1.6px solid rgba(255, 224, 128, 0.65);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(32, 21, 14, 0.24);
+  letter-spacing: 0.01em;
+}
+
+.hud-mission.extract-ready {
+  background: linear-gradient(90deg, rgba(46, 122, 72, 0.95) 0%, rgba(56, 148, 86, 0.95) 100%);
+  border-color: #ffe88f;
+  color: #fffef5;
+  animation: missionPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes missionPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 4px 14px rgba(46, 122, 72, 0.35);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 4px 20px rgba(255, 224, 114, 0.55);
+  }
 }
 
 .boss-bar-wrap {
-  background: rgba(251, 246, 233, 0.94);
-  border: 2px solid var(--ink);
+  background: rgba(252, 246, 230, 0.95);
+  border: 2.2px solid var(--ink);
   border-radius: 14px;
   padding: 6px 10px;
   box-shadow: var(--shadow-ink);
@@ -341,14 +387,14 @@ button:active {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 900;
   margin-bottom: 4px;
 }
 
 .boss-bar-track {
   height: 10px;
   border-radius: 999px;
-  background: rgba(59, 43, 35, 0.25);
+  background: rgba(56, 38, 29, 0.25);
   overflow: hidden;
 }
 
@@ -361,19 +407,19 @@ button:active {
 
 .hud-toast {
   position: absolute;
-  top: calc(108px + env(safe-area-inset-top));
+  top: calc(134px + env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
   max-width: 90%;
-  background: rgba(59, 43, 35, 0.88);
+  background: rgba(52, 35, 25, 0.9);
   color: #fff9e6;
   font-size: 12px;
-  font-weight: 700;
-  padding: 7px 14px;
+  font-weight: 800;
+  padding: 6px 14px;
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 228, 132, 0.55);
+  border: 1.5px solid rgba(255, 228, 132, 0.65);
   text-align: center;
-  box-shadow: 0 6px 18px rgba(32, 22, 14, 0.28);
+  box-shadow: 0 6px 18px rgba(32, 22, 14, 0.3);
 }
 
 .hud-bottom {
@@ -383,15 +429,21 @@ button:active {
   gap: 10px;
 }
 
+.hud-bottom-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 75%;
+}
+
 .hud-skills {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  max-width: 72%;
 }
 
 .skill-pip {
-  background: rgba(251, 246, 233, 0.92);
+  background: rgba(252, 246, 230, 0.94);
   border: 1.8px solid var(--ink);
   border-radius: 10px;
   padding: 3px 6px;
@@ -400,6 +452,7 @@ button:active {
   gap: 3px;
   font-size: 12px;
   font-weight: 800;
+  box-shadow: 0 2px 0 rgba(56, 38, 29, 0.2);
 }
 
 .skill-pip.evolved {
@@ -410,12 +463,12 @@ button:active {
 .dash-btn {
   pointer-events: auto;
   position: relative;
-  width: 66px;
-  height: 66px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
-  background: linear-gradient(180deg, #ffe384 0%, #eeb03d 100%);
+  background: linear-gradient(180deg, #ffe78f 0%, #eba832 100%);
   border: 3px solid var(--ink);
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 4px 0 var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -434,24 +487,24 @@ button:active {
 
 .dash-label {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 900;
 }
 
 .dash-cd {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: rgba(59, 43, 35, 0.65);
+  background: rgba(56, 38, 29, 0.66);
   color: #fffef5;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 900;
   display: flex;
   align-items: center;
   justify-content: center;
   font-variant-numeric: tabular-nums;
 }
 
-/* ================= 营地主界面 ================= */
+/* ================= 游戏大厅主界面（通透活场景） ================= */
 
 .overlay-screen {
   position: absolute;
@@ -460,35 +513,43 @@ button:active {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  /* 中央完全透明露出篝火小狐狸场景，仅上下边缘微柔过渡衬托按钮可读性 */
   background: linear-gradient(
     180deg,
-    rgba(251, 246, 233, 0.82) 0%,
-    rgba(246, 238, 217, 0.64) 44%,
-    rgba(251, 246, 233, 0.94) 100%
+    rgba(34, 24, 16, 0.24) 0%,
+    rgba(34, 24, 16, 0.02) 24%,
+    rgba(34, 24, 16, 0) 56%,
+    rgba(34, 24, 16, 0.34) 100%
   );
-  backdrop-filter: blur(2.5px);
 }
 
 .camp-top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .resource-pills {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .res-pill {
-  background: var(--paper);
-  border: 2px solid var(--ink);
+  background: linear-gradient(180deg, #fffaf0 0%, #f1e4c6 100%);
+  border: 2.2px solid var(--ink);
   border-radius: 999px;
-  padding: 5px 12px;
+  padding: 4px 11px;
   font-size: 13px;
-  font-weight: 800;
-  box-shadow: 0 2px 0 rgba(59, 43, 35, 0.2);
+  font-weight: 900;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 3px 0 rgba(56, 38, 29, 0.3);
   font-variant-numeric: tabular-nums;
+}
+
+.res-pill.best-pill {
+  background: linear-gradient(180deg, #fff4cc 0%, #f6d57a 100%);
 }
 
 .audio-toggles {
@@ -496,183 +557,405 @@ button:active {
   gap: 6px;
 }
 
-.camp-hero {
-  text-align: center;
+.camp-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
   margin-top: 4px;
 }
 
-.fox-emblem {
-  display: inline-flex;
+.camp-stage-left {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: var(--paper);
-  border: 2.5px solid var(--ink);
-  box-shadow: var(--shadow-ink);
-  font-size: 28px;
-  margin-bottom: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.game-logo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2px;
+  animation: logoFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes logoFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.logo-crest {
+  margin-bottom: -4px;
+  filter: drop-shadow(0 3px 4px rgba(45, 28, 16, 0.25));
 }
 
 .game-title {
   margin: 0;
-  font-size: 34px;
+  font-size: 42px;
   font-weight: 900;
-  letter-spacing: 0.1em;
-  color: var(--ink);
-  text-shadow: 0 2px 0 rgba(255, 252, 240, 0.95);
+  letter-spacing: 0.12em;
+  padding-left: 0.12em;
+  color: #fff6dc;
+  -webkit-text-stroke: 2.4px #3c2618;
+  paint-order: stroke fill;
+  text-shadow:
+    0 4px 0 #3c2618,
+    0 7px 18px rgba(40, 24, 12, 0.42);
 }
 
-.game-subtitle {
-  margin: 6px 0 4px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--sage-dark);
+.fox-showcase-spacer {
+  flex: 1;
+  min-height: 180px;
 }
 
-.camp-stats-line {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-.biome-panel {
-  background: rgba(251, 246, 233, 0.94);
-  border: 2.5px solid var(--ink);
-  border-radius: 20px;
-  padding: 12px;
-  box-shadow: var(--shadow-soft);
-}
-
-.section-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-  font-weight: 800;
-  margin-bottom: 9px;
-}
-
-.hint-tag {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink-muted);
-  background: var(--paper-soft);
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.biome-list {
+.camp-stage-right {
   display: flex;
   flex-direction: column;
+  gap: 11px;
+  width: 100%;
+}
+
+/* 关卡轮播条 */
+.stage-picker {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 
-.biome-card {
-  width: 100%;
-  text-align: left;
-  background: var(--paper-soft);
-  border: 2px solid rgba(59, 43, 35, 0.25);
-  border-radius: 14px;
-  padding: 10px 12px;
+.stage-arrow {
+  width: 40px;
+  height: 54px;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #fffaf0 0%, #ebdcb9 100%);
+  border: 2.5px solid var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 4px 0 var(--ink);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ink);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.biome-card.selected {
-  background: #fff9e5;
-  border-color: var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
-}
-
-.biome-card.locked {
-  opacity: 0.85;
-}
-
-.biome-swatch {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  border: 2px solid var(--ink);
+  justify-content: center;
   flex-shrink: 0;
 }
 
-.biome-meta {
+.stage-arrow:hover {
+  background: linear-gradient(180deg, #fff6d9 0%, #f5d88f 100%);
+}
+
+.stage-banner {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: linear-gradient(180deg, rgba(255, 250, 238, 0.96) 0%, rgba(241, 227, 195, 0.96) 100%);
+  border: 2.5px solid var(--ink);
+  border-radius: 17px;
+  padding: 8px 12px 7px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 4px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stage-banner.locked {
+  background: linear-gradient(180deg, rgba(246, 238, 222, 0.94) 0%, rgba(226, 214, 189, 0.94) 100%);
+}
+
+.stage-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stage-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  border: 2.2px solid var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+
+.stage-text {
   flex: 1;
   min-width: 0;
 }
 
-.biome-name {
-  font-size: 14.5px;
-  font-weight: 800;
+.stage-name-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
 }
 
-.biome-mult {
+.stage-name {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.stage-mult {
   font-size: 11px;
-  font-weight: 800;
-  padding: 1px 6px;
+  font-weight: 900;
+  padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(76, 140, 94, 0.16);
+  background: rgba(74, 150, 95, 0.18);
+  border: 1.5px solid rgba(47, 107, 64, 0.35);
   color: var(--sage-dark);
-}
-
-.biome-sub {
-  font-size: 11.5px;
-  color: var(--ink-muted);
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.biome-badge {
-  font-size: 11.5px;
-  font-weight: 800;
-  padding: 4px 8px;
-  border-radius: 10px;
-  background: var(--paper);
-  border: 1.5px solid var(--ink);
   flex-shrink: 0;
 }
 
-.camp-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.stage-status {
+  margin-top: 1px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-muted);
 }
 
+.stage-banner.locked .stage-status {
+  color: #a35a17;
+}
+
+.stage-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.stage-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(56, 38, 29, 0.22);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.stage-dot.active {
+  width: 20px;
+  background: var(--sage-dark);
+}
+
+/* 立体游戏主开始按钮 */
+.btn-play-hero {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  padding: 15px 22px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffcf54 0%, #f29d29 55%, #de7e18 100%);
+  border: 3px solid var(--ink);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 252, 224, 0.72),
+    inset 0 -3px 0 rgba(162, 82, 12, 0.32),
+    0 6px 0 var(--ink),
+    0 12px 24px rgba(52, 31, 14, 0.34);
+  color: #3a210f;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-shadow: 0 1px 0 rgba(255, 247, 204, 0.75);
+}
+
+.btn-play-hero.compact {
+  padding: 13px 18px;
+  font-size: 17px;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 252, 224, 0.7),
+    0 4px 0 var(--ink);
+}
+
+.btn-play-hero::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -40%;
+  width: 34%;
+  height: 150%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  transform: skewX(-24deg);
+  animation: playShine 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes playShine {
+  0%, 60% {
+    left: -45%;
+  }
+  100% {
+    left: 135%;
+  }
+}
+
+.btn-play-hero:hover {
+  filter: brightness(1.05);
+}
+
+.btn-play-hero:active {
+  transform: translateY(3px) scale(0.99);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 252, 224, 0.6),
+    0 3px 0 var(--ink);
+}
+
+.btn-play-hero.unlock-mode {
+  background: linear-gradient(180deg, #6dc17e 0%, #418c54 100%);
+  color: #fffef7;
+  text-shadow: 0 1px 0 rgba(24, 58, 33, 0.6);
+}
+
+.play-tri {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(58, 33, 15, 0.16);
+  font-size: 14px;
+  padding-left: 2px;
+}
+
+/* 底部 4 格游戏功能栏 */
 .camp-dock {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
 }
 
 .dock-btn {
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 14px;
-  padding: 9px 6px;
+  position: relative;
+  background: linear-gradient(180deg, #fffaf0 0%, #eedfc0 100%);
+  border: 2.3px solid var(--ink);
+  border-radius: 15px;
+  padding: 9px 4px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   font-size: 12px;
-  font-weight: 800;
-  box-shadow: 0 3px 0 rgba(59, 43, 35, 0.24);
+  font-weight: 900;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.82), 0 4px 0 rgba(56, 38, 29, 0.34);
+}
+
+.dock-btn:hover {
+  filter: brightness(1.04);
 }
 
 .dock-btn.accent {
-  background: #fff2c7;
+  background: linear-gradient(180deg, #fff3c7 0%, #f9d578 100%);
 }
 
 .dock-ico {
-  font-size: 18px;
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.dock-dot {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e95449;
+  border: 1.6px solid #fffdf5;
+  box-shadow: 0 0 0 2px rgba(233, 84, 73, 0.25);
+}
+
+.dock-count {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: var(--ink-muted);
+  background: rgba(255, 250, 238, 0.9);
+  padding: 0 4px;
+  border-radius: 999px;
+}
+
+/* ================= 3秒上手玩法弹窗 ================= */
+
+.guide-card {
+  max-width: 460px;
+}
+
+.guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 6px 0 14px;
+}
+
+.guide-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: var(--paper-soft);
+  border: 2px solid var(--ink);
+  border-radius: 15px;
+  padding: 10px 12px;
+  box-shadow: 0 3px 0 rgba(56, 38, 29, 0.16);
+}
+
+.guide-step-num {
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffcf54;
+  border: 2px solid var(--ink);
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.guide-step-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  flex-shrink: 0;
+}
+
+.guide-step-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-step-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.guide-step-desc {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.42;
+  font-weight: 600;
+  color: var(--ink-muted);
 }
 
 /* ================= 弹窗与抽屉 ================= */
@@ -680,7 +963,7 @@ button:active {
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(42, 31, 24, 0.56);
+  background: rgba(34, 24, 18, 0.58);
   backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
@@ -697,7 +980,18 @@ button:active {
   border: 3px solid var(--ink);
   border-radius: 22px;
   padding: 18px 16px;
-  box-shadow: 0 14px 36px rgba(34, 23, 15, 0.35);
+  box-shadow: 0 16px 40px rgba(30, 20, 12, 0.4);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(112, 92, 78, 0.45) transparent;
+}
+
+.modal-card::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-card::-webkit-scrollbar-thumb {
+  background: rgba(112, 92, 78, 0.42);
+  border-radius: 999px;
 }
 
 .modal-header {
@@ -724,7 +1018,7 @@ button:active {
   background: #ffe699;
   border: 1.8px solid var(--ink);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 900;
 }
 
 .skill-choices {
@@ -744,7 +1038,7 @@ button:active {
   display: flex;
   align-items: center;
   gap: 11px;
-  box-shadow: 0 3px 0 rgba(59, 43, 35, 0.2);
+  box-shadow: 0 3px 0 rgba(56, 38, 29, 0.22);
 }
 
 .skill-card.evolution {
@@ -838,7 +1132,7 @@ button:active {
 
 .result-stat {
   background: var(--paper-soft);
-  border: 1.8px solid rgba(59, 43, 35, 0.25);
+  border: 1.8px solid rgba(56, 38, 29, 0.25);
   border-radius: 13px;
   padding: 9px 8px;
 }
@@ -876,13 +1170,13 @@ button:active {
 }
 
 .sheet-header h2 {
-  margin: 0 0 2px;
+  margin: 4px 0 2px;
   font-size: 18px;
 }
 
 .sheet-wallet {
   background: var(--paper-soft);
-  border: 1.8px solid rgba(59, 43, 35, 0.24);
+  border: 1.8px solid rgba(56, 38, 29, 0.24);
   border-radius: 12px;
   padding: 7px 12px;
   font-size: 13px;
@@ -900,7 +1194,7 @@ button:active {
 .upgrade-item,
 .codex-item {
   background: var(--paper-soft);
-  border: 2px solid rgba(59, 43, 35, 0.24);
+  border: 2px solid rgba(56, 38, 29, 0.24);
   border-radius: 14px;
   padding: 10px 11px;
   display: flex;
@@ -954,26 +1248,12 @@ button:active {
 .upgrade-buy-btn:disabled {
   background: #dfd8c8;
   color: #877a6e;
-  border-color: rgba(59, 43, 35, 0.35);
+  border-color: rgba(56, 38, 29, 0.35);
   cursor: default;
 }
 
 .codex-item.unknown {
   opacity: 0.62;
-}
-
-.modal-card {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(112, 92, 78, 0.45) transparent;
-}
-
-.modal-card::-webkit-scrollbar {
-  width: 6px;
-}
-
-.modal-card::-webkit-scrollbar-thumb {
-  background: rgba(112, 92, 78, 0.42);
-  border-radius: 999px;
 }
 
 .global-toast {
@@ -982,17 +1262,17 @@ button:active {
   left: 50%;
   transform: translateX(-50%);
   max-width: 88%;
-  background: rgba(59, 43, 35, 0.92);
+  background: rgba(52, 35, 25, 0.94);
   color: #fff8e4;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 800;
   padding: 8px 15px;
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 228, 132, 0.5);
+  border: 1.5px solid rgba(255, 228, 132, 0.55);
   z-index: 50;
   text-align: center;
   white-space: nowrap;
-  box-shadow: 0 8px 24px rgba(32, 22, 14, 0.3);
+  box-shadow: 0 8px 24px rgba(32, 22, 14, 0.32);
 }
 
 /* ================= 双端适配：手机竖屏版 vs 电脑横屏版 ================= */
@@ -1004,59 +1284,22 @@ button:active {
 .top-right-tools {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .mode-switch-btn {
-  background: #fff6dc;
-  border: 2px solid var(--ink);
+  background: linear-gradient(180deg, #fff8e2 0%, #f3dfb0 100%);
+  border: 2.2px solid var(--ink);
   border-radius: 999px;
   padding: 5px 11px;
   font-size: 12px;
-  font-weight: 800;
-  box-shadow: 0 2px 0 rgba(59, 43, 35, 0.22);
+  font-weight: 900;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 3px 0 rgba(56, 38, 29, 0.28);
   white-space: nowrap;
 }
 
 .mode-switch-btn:hover {
-  background: #ffe9a8;
-}
-
-.edition-pill {
-  display: inline-block;
-  margin-bottom: 6px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: rgba(76, 140, 94, 0.14);
-  border: 1.5px solid rgba(56, 110, 72, 0.35);
-  color: var(--sage-dark);
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.camp-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 0;
-  margin-top: 4px;
-}
-
-.camp-col-left,
-.camp-col-right {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.hud-left-cluster {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
+  background: linear-gradient(180deg, #fff5cf 0%, #f8d77f 100%);
 }
 
 .hud-right-actions {
@@ -1065,28 +1308,21 @@ button:active {
   gap: 8px;
 }
 
-.hud-bottom-left {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-width: 75%;
-}
-
 .aim-btn {
   pointer-events: auto;
   height: 38px;
   padding: 0 12px;
   border-radius: 12px;
-  background: rgba(251, 246, 233, 0.94);
-  border: 2px solid var(--ink);
-  box-shadow: 0 2px 0 rgba(59, 43, 35, 0.24);
+  background: linear-gradient(180deg, #fffaf0 0%, #efe2c6 100%);
+  border: 2.2px solid var(--ink);
+  box-shadow: 0 3px 0 rgba(56, 38, 29, 0.28);
   font-size: 12.5px;
   font-weight: 800;
   white-space: nowrap;
 }
 
 .aim-btn.active {
-  background: #ffe285;
+  background: linear-gradient(180deg, #ffea9c 0%, #f4c652 100%);
 }
 
 kbd {
@@ -1098,44 +1334,20 @@ kbd {
   background: var(--paper);
   border: 1.5px solid var(--ink);
   border-radius: 5px;
-  box-shadow: 0 1.5px 0 rgba(59, 43, 35, 0.25);
+  box-shadow: 0 1.5px 0 rgba(56, 38, 29, 0.25);
   margin: 0 1px;
-}
-
-.pc-guide-card {
-  background: rgba(251, 246, 233, 0.9);
-  border: 2px solid rgba(59, 43, 35, 0.35);
-  border-radius: 16px;
-  padding: 12px 14px;
-  text-align: left;
-}
-
-.pc-guide-title {
-  font-size: 12.5px;
-  font-weight: 900;
-  margin-bottom: 8px;
-  color: var(--ink);
-}
-
-.pc-guide-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-muted);
 }
 
 .pc-keyhints {
   display: none;
   flex-wrap: wrap;
   gap: 8px;
-  background: rgba(251, 246, 233, 0.84);
-  border: 1.5px solid rgba(59, 43, 35, 0.35);
+  background: rgba(252, 246, 230, 0.88);
+  border: 1.8px solid rgba(56, 38, 29, 0.45);
   border-radius: 12px;
   padding: 5px 10px;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--ink);
 }
 
@@ -1155,10 +1367,6 @@ body[data-mode="pc"] .pc-only {
   display: inline-flex;
 }
 
-body[data-mode="pc"] .pc-guide-card.pc-only {
-  display: block;
-}
-
 body[data-mode="pc"] .pc-keyhints.pc-only {
   display: flex;
 }
@@ -1173,7 +1381,7 @@ body[data-mode="pc"] .game-stage {
   width: min(96vw, 1220px);
   height: min(92vh, 720px);
   border-radius: 24px;
-  border: 4px solid #5a4435;
+  border: 4px solid #543d2e;
 }
 
 @media (max-width: 860px) {
@@ -1188,16 +1396,22 @@ body[data-mode="pc"] .game-stage {
 }
 
 body[data-mode="pc"] .overlay-screen {
-  padding: 18px 26px 22px;
+  padding: 18px 28px 24px;
+  background: linear-gradient(
+    90deg,
+    rgba(28, 19, 12, 0.02) 0%,
+    rgba(28, 19, 12, 0.04) 52%,
+    rgba(28, 19, 12, 0.34) 100%
+  );
 }
 
 body[data-mode="pc"] .camp-body {
   display: grid;
-  grid-template-columns: 1fr 1.08fr;
+  grid-template-columns: 1.15fr 0.85fr;
   align-items: center;
-  gap: 28px;
+  gap: 24px;
   width: 100%;
-  max-width: 940px;
+  max-width: 1040px;
   margin: auto;
 }
 
@@ -1205,22 +1419,32 @@ body[data-mode="pc"] .camp-body {
   body[data-mode="pc"] .camp-body {
     grid-template-columns: 1fr;
     gap: 12px;
-    overflow-y: auto;
   }
 }
 
-body[data-mode="pc"] .camp-col-left {
-  align-items: center;
-  gap: 14px;
+body[data-mode="pc"] .camp-stage-left {
+  height: 100%;
+  justify-content: flex-start;
+  padding-top: 8px;
 }
 
 body[data-mode="pc"] .game-title {
-  font-size: 40px;
+  font-size: 54px;
+  -webkit-text-stroke: 3px #3c2618;
+  text-shadow:
+    0 5px 0 #3c2618,
+    0 10px 26px rgba(38, 22, 10, 0.46);
 }
 
-body[data-mode="pc"] .pc-guide-card {
-  width: 100%;
+body[data-mode="pc"] .camp-stage-right {
   max-width: 390px;
+  justify-self: end;
+  gap: 14px;
+}
+
+body[data-mode="pc"] .btn-play-hero {
+  padding: 17px 26px;
+  font-size: 22px;
 }
 
 body[data-mode="pc"] .hud-layer {
@@ -1252,7 +1476,7 @@ body[data-mode="pc"] .boss-bar-wrap {
 }
 
 body[data-mode="pc"] .hud-toast {
-  top: 96px;
+  top: 118px;
 }
 
 body[data-mode="pc"] .dash-btn {
@@ -1261,7 +1485,11 @@ body[data-mode="pc"] .dash-btn {
 }
 
 body[data-mode="pc"] .modal-card {
-  max-width: 490px;
+  max-width: 500px;
+}
+
+body[data-mode="pc"] .modal-card.guide-card {
+  max-width: 560px;
 }
 
 body[data-mode="pc"] .modal-card.levelup-card {
@@ -1328,6 +1556,192 @@ body[data-mode="mobile"] .game-stage {
   max-height: 920px;
 }
 
+/* ================= 9关章节地图 & 三星评价样式 ================= */
+
+.stage-stars {
+  font-size: 13.5px;
+  letter-spacing: 1px;
+  color: #c57d0e;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.stage-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 3px;
+  min-width: 0;
+}
+
+.stage-status {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.stage-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stage-map-cue {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: var(--sage-dark);
+  background: rgba(74, 150, 95, 0.14);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.result-stars {
+  font-size: 28px;
+  letter-spacing: 4px;
+  margin: 4px 0 2px;
+  filter: drop-shadow(0 2px 0 rgba(56, 38, 29, 0.25));
+}
+
+.result-first-clear {
+  margin-top: 8px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #fff3bf 0%, #ffe08a 100%);
+  border: 1.8px solid #b97517;
+  font-size: 12px;
+  font-weight: 900;
+  color: #5b340a;
+}
+
+.stages-sheet {
+  max-width: 520px;
+}
+
+body[data-mode="pc"] .stages-sheet {
+  max-width: 620px;
+}
+
+.stages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chapter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.chapter-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink);
+  padding: 3px 4px;
+}
+
+.stage-row {
+  width: 100%;
+  text-align: left;
+  background: var(--paper-soft);
+  border: 2px solid rgba(56, 38, 29, 0.28);
+  border-radius: 14px;
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stage-row.selected {
+  background: #fff9e3;
+  border-color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.stage-row.locked {
+  opacity: 0.84;
+  background: #ece3ce;
+}
+
+.stage-row.locked .stage-row-code {
+  filter: saturate(0.45) brightness(0.95);
+}
+
+.stage-row-code {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.stage-row-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.stage-row-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.stage-row-name {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.stage-row-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(74, 150, 95, 0.16);
+  color: var(--sage-dark);
+}
+
+.stage-row-goal {
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.stage-row-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.stage-row-stars {
+  font-size: 12.5px;
+  color: #df9416;
+  letter-spacing: 1px;
+}
+
+.stage-row-reward {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #9e5a16;
+}
+
 
 </style>
 </head>
@@ -1357,7 +1771,7 @@ body[data-mode="mobile"] .game-stage {
               <div class="hud-bag-row">
                 <span class="bag-chip">🪙 <strong id="hud-coins">0</strong></span>
                 <span class="bag-chip">🎁 <strong id="hud-relics">0</strong></span>
-                <span class="bag-chip">✨ 击败 <strong id="hud-kills">0</strong></span>
+                <span class="bag-chip">✨ <strong id="hud-kills">0</strong></span>
               </div>
             </div>
 
@@ -1371,6 +1785,9 @@ body[data-mode="mobile"] .game-stage {
               <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停游戏">⏸</button>
             </div>
           </div>
+
+          <!-- 实时新手/阶段任务条：一眼明白当前该干嘛 -->
+          <div id="hud-mission" class="hud-mission">🧭 移动躲怪，小狐狸会自动发光射击</div>
 
           <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
             <div class="boss-bar-header">
@@ -1391,7 +1808,7 @@ body[data-mode="mobile"] .game-stage {
             <div class="pc-keyhints pc-only">
               <span><kbd>WASD</kbd> 移动</span>
               <span><kbd>Space</kbd>/<kbd>右键</kbd> 冲刺</span>
-              <span><kbd>Tab</kbd> 切换鼠瞄</span>
+              <span><kbd>Tab</kbd> 切鼠瞄</span>
               <span><kbd>Esc</kbd> 暂停</span>
             </div>
           </div>
@@ -1404,14 +1821,16 @@ body[data-mode="mobile"] .game-stage {
         </div>
       </div>
 
-      <!-- ================= 营地主界面 ================= -->
+      <!-- ================= 游戏大厅主界面 ================= -->
       <div id="camp-screen" class="overlay-screen camp-screen">
         <header class="camp-top-bar">
           <div class="resource-pills">
             <span class="res-pill" title="星光币">🪙 <strong id="camp-coins">60</strong></span>
             <span class="res-pill" title="晨露晶核">💎 <strong id="camp-shards">0</strong></span>
+            <span id="camp-best-pill" class="res-pill best-pill hidden" title="最高分">🏆 <strong id="camp-best-score">0</strong></span>
           </div>
           <div class="top-right-tools">
+            <button id="btn-open-guide-top" class="icon-btn sm guide-top-btn" type="button" title="玩法说明">❓</button>
             <button id="btn-switch-mode" class="mode-switch-btn" type="button" title="切换电脑横屏版 / 手机竖屏版">
               💻 电脑版
             </button>
@@ -1422,57 +1841,130 @@ body[data-mode="mobile"] .game-stage {
           </div>
         </header>
 
+        <!-- 游戏主视觉区域：开放展示画布上的篝火林地与提灯小狐狸 -->
         <div class="camp-body">
-          <div class="camp-col-left">
-            <div class="camp-hero">
-              <div class="fox-emblem" aria-hidden="true">🦊🏮</div>
-              <span id="edition-pill" class="edition-pill">📱 手机竖屏版 · 单手摇杆</span>
-              <h1 class="game-title">微光巡林</h1>
-              <p class="game-subtitle">治愈探索 · 肉鸽射击 · 迷雾搜打撤</p>
-              <p id="camp-stats-line" class="camp-stats-line">最高得分 0 · 成功撤离 0 次</p>
-            </div>
-
-            <div class="pc-guide-card pc-only">
-              <div class="pc-guide-title">⌨️ 电脑版键鼠操控指南</div>
-              <div class="pc-guide-grid">
-                <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键：林间移动</div>
-                <div><kbd>Space</kbd> / <kbd>右键</kbd>：微光无敌冲刺</div>
-                <div><kbd>Tab</kbd>：切换自动 / 鼠标瞄准</div>
-                <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> / <kbd>R</kbd>：快捷选祝福与刷新</div>
+          <div class="camp-stage-left">
+            <div class="game-logo-wrap">
+              <div class="logo-crest" aria-hidden="true">
+                <svg viewBox="0 0 120 34" width="108" height="30" fill="none">
+                  <path d="M18 22 C30 10, 44 10, 56 18" stroke="#4D8A5B" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M102 22 C90 10, 76 10, 64 18" stroke="#4D8A5B" stroke-width="4" stroke-linecap="round"/>
+                  <ellipse cx="32" cy="14" rx="7" ry="4" transform="rotate(-24 32 14)" fill="#88C973" stroke="#3B2B23" stroke-width="2"/>
+                  <ellipse cx="88" cy="14" rx="7" ry="4" transform="rotate(24 88 14)" fill="#88C973" stroke="#3B2B23" stroke-width="2"/>
+                  <circle cx="60" cy="17" r="11" fill="#FFE073" stroke="#3B2B23" stroke-width="2.4"/>
+                  <circle cx="60" cy="17" r="5" fill="#FFFDF0"/>
+                  <circle cx="44" cy="8" r="2.2" fill="#FFE484"/>
+                  <circle cx="77" cy="9" r="2" fill="#FFE484"/>
+                </svg>
               </div>
+              <h1 class="game-title" data-text="微光巡林">微光巡林</h1>
             </div>
+            <!-- 留空舞台窗口：让画布中大号提灯小狐狸完整露出 -->
+            <div class="fox-showcase-spacer" aria-hidden="true"></div>
           </div>
 
-          <div class="camp-col-right">
-            <div class="biome-panel">
-              <div class="section-head">
-                <span>选择巡林区域</span>
-                <span id="control-hint-tag" class="hint-tag">单手拖拽 / 触控摇杆</span>
-              </div>
-              <div id="biome-list" class="biome-list"></div>
-            </div>
-
-            <div class="camp-actions">
-              <button id="btn-start-run" class="btn-primary big" type="button">
-                🏮 出发巡林
+          <div class="camp-stage-right">
+            <!-- 游戏化章节关卡轮播条（点中间展开全部 9 关地图） -->
+            <div class="stage-picker" aria-label="选择关卡">
+              <button id="btn-biome-prev" class="stage-arrow" type="button" aria-label="上一关">◀</button>
+              <button id="btn-biome-banner" class="stage-banner" type="button" title="点击打开全部关卡地图">
+                <div class="stage-banner-main">
+                  <span id="stage-swatch" class="stage-swatch"></span>
+                  <div class="stage-text">
+                    <div class="stage-name-row">
+                      <span id="stage-name" class="stage-name">1-1 晨露初醒</span>
+                      <span id="stage-stars" class="stage-stars">☆☆☆</span>
+                    </div>
+                    <div class="stage-meta-row">
+                      <span id="stage-tag" class="stage-mult">✨ 开局送技能</span>
+                      <span id="stage-status" class="stage-status">开 2 个宝箱 · 击败 20 怪</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="stage-footer-row">
+                  <div id="stage-dots" class="stage-dots"></div>
+                  <span class="stage-map-cue">🗺️ 选关</span>
+                </div>
               </button>
+              <button id="btn-biome-next" class="stage-arrow" type="button" aria-label="下一关">▶</button>
+            </div>
 
-              <div class="camp-dock">
-                <button id="btn-open-upgrades" class="dock-btn" type="button">
-                  <span class="dock-ico">🔥</span>
-                  <span>营地天赋</span>
-                </button>
-                <button id="btn-open-codex" class="dock-btn" type="button">
-                  <span class="dock-ico">📖</span>
-                  <span>遗物图鉴</span>
-                </button>
-                <button id="btn-camp-supply" class="dock-btn accent" type="button">
-                  <span class="dock-ico">🎁</span>
-                  <span>微光补给</span>
-                </button>
+            <!-- 立体主开始按钮 -->
+            <button id="btn-start-run" class="btn-play-hero" type="button">
+              <span class="play-tri" aria-hidden="true">▶</span>
+              <span id="btn-start-label">开始第 1-1 关</span>
+            </button>
+
+            <!-- 底部游戏功能栏 -->
+            <div class="camp-dock">
+              <button id="btn-open-stages" class="dock-btn" type="button">
+                <span id="stages-progress-badge" class="dock-count">1/9</span>
+                <span class="dock-ico">🗺️</span>
+                <span>关卡</span>
+              </button>
+              <button id="btn-open-upgrades" class="dock-btn" type="button">
+                <span id="upgrade-dot" class="dock-dot hidden"></span>
+                <span class="dock-ico">🔥</span>
+                <span>天赋</span>
+              </button>
+              <button id="btn-open-codex" class="dock-btn" type="button">
+                <span id="codex-badge" class="dock-count">0/7</span>
+                <span class="dock-ico">📖</span>
+                <span>图鉴</span>
+              </button>
+              <button id="btn-camp-supply" class="dock-btn accent" type="button">
+                <span class="dock-ico">🎁</span>
+                <span>补给</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 3秒上手图解玩法弹窗 ================= -->
+      <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="玩法指南">
+        <div class="modal-card guide-card">
+          <div class="sheet-header">
+            <div>
+              <span class="badge-warm">🦊 3 秒上手</span>
+              <h2>怎么玩《微光巡林》？</h2>
+            </div>
+            <button id="btn-close-guide" class="icon-btn sm" type="button" aria-label="关闭">✕</button>
+          </div>
+
+          <div class="guide-steps">
+            <div class="guide-step">
+              <div class="guide-step-num">1</div>
+              <div class="guide-step-ico">🕹️</div>
+              <div class="guide-step-body">
+                <div class="guide-step-title">只管走位，自动发光打怪</div>
+                <div id="guide-move-desc" class="guide-step-desc">按住屏幕任意处拖动移动，小狐狸会自动瞄准射击；点右下角【冲刺】可无敌躲怪。</div>
+              </div>
+            </div>
+
+            <div class="guide-step">
+              <div class="guide-step-num">2</div>
+              <div class="guide-step-ico">💎</div>
+              <div class="guide-step-body">
+                <div class="guide-step-title">捡星露升级，按顶部目标行动</div>
+                <div class="guide-step-desc">击退怪物捡星露可三选一强力武器；每关玩法不同（开宝箱 / 点祭坛 / 躲弹幕 / 驱夜雾 / 打领主），跟着顶部任务条和屏幕箭头走！</div>
+              </div>
+            </div>
+
+            <div class="guide-step">
+              <div class="guide-step-num">3</div>
+              <div class="guide-step-ico">🌸</div>
+              <div class="guide-step-body">
+                <div class="guide-step-title">踩「归途花阵」通关解锁下一关</div>
+                <div class="guide-step-desc">达成关卡目标后，林间会绽放绿色「归途花阵」（领主关则是击败 Boss），站进光圈即可带回宝物、拿三星首通奖励并解锁新关卡！</div>
               </div>
             </div>
           </div>
+
+          <button id="btn-guide-play" class="btn-play-hero compact" type="button">
+            <span class="play-tri" aria-hidden="true">▶</span>
+            <span id="btn-guide-play-text">明白了，开始巡林！</span>
+          </button>
         </div>
       </div>
 
@@ -1481,12 +1973,12 @@ body[data-mode="mobile"] .game-stage {
         <div class="modal-card levelup-card">
           <div class="modal-header">
             <span class="badge-warm">✨ 巡林升级</span>
-            <h2>选择一项林间祝福</h2>
+            <h2>选择一项技能强化</h2>
             <p class="modal-sub">满级 Lv.5 主动技能将觉醒【超武蜕变】</p>
           </div>
           <div id="skill-choices" class="skill-choices"></div>
           <button id="btn-reroll-skills" class="btn-secondary full" type="button">
-            🎲 刷新祝福（233激励点位）<span class="pc-only"> [R]</span>
+            🎲 免费刷新技能（激励视频）<span class="pc-only"> [R]</span>
           </button>
         </div>
       </div>
@@ -1498,6 +1990,7 @@ body[data-mode="mobile"] .game-stage {
           <p class="modal-sub">提灯小狐狸正在树荫下稍作休息</p>
           <div class="modal-btn-stack">
             <button id="btn-resume" class="btn-primary" type="button">继续探索</button>
+            <button id="btn-pause-guide" class="btn-secondary" type="button">🧭 查看玩法说明</button>
             <button id="btn-quit-to-camp" class="btn-ghost" type="button">提前结束并结算（保留35%）</button>
           </div>
         </div>
@@ -1510,29 +2003,49 @@ body[data-mode="mobile"] .game-stage {
           <h2>提灯火光即将熄灭</h2>
           <p id="downed-desc" class="modal-sub">行囊里装满了林间收获，现在撤退将遗落 65% 物资！</p>
           <div class="modal-btn-stack">
-            <button id="btn-revive" class="btn-primary" type="button">✨ 重燃提灯满血复活（233激励）</button>
+            <button id="btn-revive" class="btn-primary" type="button">✨ 重燃提灯满血复活（激励视频）</button>
             <button id="btn-give-up" class="btn-ghost" type="button">遗憾撤退（仅带回 35%）</button>
           </div>
         </div>
       </div>
 
-      <!-- ================= 撤离 / 结算弹窗 ================= -->
+      <!-- ================= 撤离 / 通关结算弹窗 ================= -->
       <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="巡林结算">
         <div class="modal-card result-card">
-          <div id="result-badge" class="badge-warm">🌸 安全撤离</div>
-          <h2 id="result-title">满载而归！</h2>
+          <div id="result-badge" class="badge-warm">🌸 关卡通关</div>
+          <div id="result-stars" class="result-stars">⭐⭐⭐</div>
+          <h2 id="result-title">第 1-1 关 通关！</h2>
           <p id="result-subtitle" class="modal-sub">所有收获均已妥善收入树洞营地</p>
+          <div id="result-first-clear" class="result-first-clear hidden"></div>
 
           <div id="result-grid" class="result-grid"></div>
           <div id="result-relics" class="result-relics hidden"></div>
 
           <div class="modal-btn-stack">
-            <button id="btn-double-loot" class="btn-accent" type="button">✨ 双倍星光币结算（233激励）</button>
+            <button id="btn-result-next" class="btn-play-hero compact hidden" type="button">
+              <span class="play-tri" aria-hidden="true">▶</span>
+              <span id="btn-result-next-label">下一关 · 1-2</span>
+            </button>
+            <button id="btn-double-loot" class="btn-accent" type="button">✨ 双倍星光币结算（激励视频）</button>
             <div class="dual-row">
               <button id="btn-result-camp" class="btn-secondary" type="button">🏕️ 返回营地</button>
-              <button id="btn-result-again" class="btn-primary" type="button">🏮 再探一次</button>
+              <button id="btn-result-again" class="btn-primary" type="button">🏮 再玩本关</button>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- ================= 章节关卡地图弹窗 ================= -->
+      <div id="stages-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="选择巡林关卡">
+        <div class="modal-card sheet-card stages-sheet">
+          <div class="sheet-header">
+            <div>
+              <h2>🗺️ 巡林关卡地图</h2>
+              <p id="stages-summary" class="modal-sub">已解锁 1 / 9 关 · 获得 0 / 27 ★</p>
+            </div>
+            <button class="icon-btn sm close-sheet" data-close="stages-modal" type="button" aria-label="关闭">✕</button>
+          </div>
+          <div id="stages-list" class="stages-list"></div>
         </div>
       </div>
 
@@ -2212,6 +2725,191 @@ const CAMP_UPGRADES = [
     bonusText: (lv) => `每局开局自带 ${lv} 层免伤护盾`,
   },
 ];
+const STAGES = [
+  {
+    id: '1-1',
+    code: '1-1',
+    chapter: 1,
+    chapterName: '第一章 · 晨露草甸',
+    biomeId: 'meadow',
+    name: '晨露初醒',
+    tag: '🌸 自带花瓣护身',
+    goalText: '开 2 个宝箱 · 击败 20 怪',
+    goal: { type: 'treasure_hunt', chests: 2, kills: 20 },
+    modifier: 'starter_skill',
+    modifierDesc: '开局自带【花瓣环刃】护身，轻松上手',
+    enemyPool: ['slime', 'puff'],
+    enemyHpScale: 0.86,
+    enemySpdScale: 0.94,
+    spawnRate: 0.95,
+    lootMultiplier: 1.0,
+    firstClearCoins: 80,
+    firstClearShards: 1,
+  },
+  {
+    id: '1-2',
+    code: '1-2',
+    chapter: 1,
+    chapterName: '第一章 · 晨露草甸',
+    biomeId: 'meadow',
+    name: '萤火祭典',
+    tag: '⚡ 疾风冲刺',
+    goalText: '点亮 3 座萤火祭坛',
+    goal: { type: 'light_shrines', shrines: 3 },
+    modifier: 'fast_dash',
+    modifierDesc: '冲刺冷却缩短 30%，点亮祭坛爆发净化光波',
+    enemyPool: ['slime', 'puff', 'beetle'],
+    enemyHpScale: 1.04,
+    enemySpdScale: 1.0,
+    spawnRate: 1.05,
+    lootMultiplier: 1.15,
+    firstClearCoins: 110,
+    firstClearShards: 1,
+  },
+  {
+    id: '1-3',
+    code: '1-3',
+    chapter: 1,
+    chapterName: '第一章 · 晨露草甸',
+    biomeId: 'meadow',
+    name: '古树守卫',
+    tag: '👑 章节领主',
+    goalText: '击败领主「青苔古树灵」',
+    goal: { type: 'defeat_boss', bossTime: 42 },
+    modifier: 'boss_duel',
+    modifierDesc: '42 秒后青苔古树灵降临，击败解锁第二章',
+    enemyPool: ['slime', 'puff', 'beetle'],
+    enemyHpScale: 1.18,
+    enemySpdScale: 1.04,
+    spawnRate: 1.12,
+    bossHpScale: 0.88,
+    lootMultiplier: 1.35,
+    firstClearCoins: 160,
+    firstClearShards: 2,
+  },
+  {
+    id: '2-1',
+    code: '2-1',
+    chapter: 2,
+    chapterName: '第二章 · 枫糖秋谷',
+    biomeId: 'maple',
+    name: '枫叶急袭',
+    tag: '🍂 狂潮割草',
+    goalText: '坚持 70 秒 · 击败 45 怪',
+    goal: { type: 'survive_horde', duration: 70, kills: 45 },
+    modifier: 'xp_rush',
+    modifierDesc: '经验获取 +45%、怪潮密集，爽快超武割草',
+    enemyPool: ['slime', 'puff', 'beetle', 'acorn_imp'],
+    enemyHpScale: 1.3,
+    enemySpdScale: 1.08,
+    spawnRate: 1.34,
+    lootMultiplier: 1.5,
+    firstClearCoins: 150,
+    firstClearShards: 2,
+  },
+  {
+    id: '2-2',
+    code: '2-2',
+    chapter: 2,
+    chapterName: '第二章 · 枫糖秋谷',
+    biomeId: 'maple',
+    name: '橡果弹幕',
+    tag: '🎯 弹幕双倍币',
+    goalText: '开 3 个宝箱 · 击败 35 怪',
+    goal: { type: 'treasure_hunt', chests: 3, kills: 35 },
+    modifier: 'bullet_bounty',
+    modifierDesc: '远程橡果小鬼成群出没，击杀金币翻倍',
+    enemyPool: ['acorn_imp', 'acorn_imp', 'beetle', 'puff'],
+    enemyHpScale: 1.44,
+    enemySpdScale: 1.12,
+    spawnRate: 1.18,
+    lootMultiplier: 1.75,
+    firstClearCoins: 190,
+    firstClearShards: 2,
+  },
+  {
+    id: '2-3',
+    code: '2-3',
+    chapter: 2,
+    chapterName: '第二章 · 枫糖秋谷',
+    biomeId: 'maple',
+    name: '琥珀棘冠',
+    tag: '👑 章节领主',
+    goalText: '击败领主「琥珀棘冠兽」',
+    goal: { type: 'defeat_boss', bossTime: 48 },
+    modifier: 'shield_duel',
+    modifierDesc: '开局额外获赠 1 层护盾，48 秒迎战秋谷领主',
+    enemyPool: ['puff', 'beetle', 'acorn_imp'],
+    enemyHpScale: 1.58,
+    enemySpdScale: 1.15,
+    spawnRate: 1.24,
+    bossHpScale: 0.94,
+    lootMultiplier: 1.9,
+    firstClearCoins: 260,
+    firstClearShards: 3,
+  },
+  {
+    id: '3-1',
+    code: '3-1',
+    chapter: 3,
+    chapterName: '第三章 · 萤光月湖',
+    biomeId: 'moonlake',
+    name: '月夜点灯',
+    tag: '🌙 提灯驱雾',
+    goalText: '点亮 3 座祭坛 · 击败 45 怪',
+    goal: { type: 'light_shrines', shrines: 3, kills: 45 },
+    modifier: 'night_fog',
+    modifierDesc: '夜雾笼罩月湖，每点亮一座祭坛即永久扩大光圈',
+    enemyPool: ['puff', 'beetle', 'acorn_imp', 'mist_owl'],
+    enemyHpScale: 1.82,
+    enemySpdScale: 1.18,
+    spawnRate: 1.26,
+    lootMultiplier: 2.1,
+    firstClearCoins: 240,
+    firstClearShards: 3,
+  },
+  {
+    id: '3-2',
+    code: '3-2',
+    chapter: 3,
+    chapterName: '第三章 · 萤光月湖',
+    biomeId: 'moonlake',
+    name: '星陨宝库',
+    tag: '💎 全金箱搜打撤',
+    goalText: '95 秒内开 3 金箱并撤离',
+    goal: { type: 'vault_extract', chests: 3, timeLimit: 95 },
+    modifier: 'golden_vault',
+    modifierDesc: '全图均为珍稀金箱、25 秒开启花阵，限时带宝撤离',
+    enemyPool: ['beetle', 'acorn_imp', 'mist_owl'],
+    enemyHpScale: 1.98,
+    enemySpdScale: 1.22,
+    spawnRate: 1.32,
+    lootMultiplier: 2.45,
+    firstClearCoins: 300,
+    firstClearShards: 4,
+  },
+  {
+    id: '3-3',
+    code: '3-3',
+    chapter: 3,
+    chapterName: '第三章 · 萤光月湖',
+    biomeId: 'moonlake',
+    name: '终幕星骸',
+    tag: '✨ 双技能决战',
+    goalText: '击败终幕领主「月影星骸枭」',
+    goal: { type: 'defeat_boss', bossTime: 52 },
+    modifier: 'double_starter',
+    modifierDesc: '开局连选 2 项技能构筑流派，52 秒终极领主降临',
+    enemyPool: ['puff', 'beetle', 'acorn_imp', 'mist_owl'],
+    enemyHpScale: 2.12,
+    enemySpdScale: 1.25,
+    spawnRate: 1.38,
+    bossHpScale: 1.0,
+    lootMultiplier: 2.8,
+    firstClearCoins: 450,
+    firstClearShards: 6,
+  },
+];
 const DEFAULT_SAVE = {
   coins: 60,
   shards: 0,
@@ -2221,6 +2919,10 @@ const DEFAULT_SAVE = {
   totalKills: 0,
   unlockedBiomes: ['meadow'],
   selectedBiome: 'meadow',
+  unlockedStages: ['1-1'],
+  selectedStage: '1-1',
+  stageStars: {},
+  tutorialSeen: false,
   upgrades: {
     power: 0,
     vitality: 0,
@@ -2460,12 +3162,17 @@ class GameEngine {
   constructor(callbacks = {}) {
     this.callbacks = callbacks;
     this.state = 'idle'; // idle | playing | levelup | downed | paused | ended
+    this.stage = STAGES[0];
     this.biome = BIOMES[0];
     this.upgrades = { power: 0, vitality: 0, agility: 0, greed: 0, shield: 0 };
 
     this.time = 0;
     this.score = 0;
     this.kills = 0;
+    this.chestsOpened = 0;
+    this.shrinesLit = 0;
+    this.goalCompleted = false;
+    this.tutorialMovedDist = 0;
     this.runCoins = 0;
     this.runShards = 0;
     this.runRelics = [];
@@ -2540,14 +3247,19 @@ class GameEngine {
     this.pendingLevelUps = 0;
   }
 
-  startRun(biomeId, upgrades) {
-    this.biome = BIOMES.find((b) => b.id === biomeId) || BIOMES[0];
+  startRun(stageId, upgrades) {
+    this.stage = STAGES.find((s) => s.id === stageId) || STAGES[0];
+    this.biome = BIOMES.find((b) => b.id === this.stage.biomeId) || BIOMES[0];
     this.upgrades = { ...upgrades };
 
     this.state = 'playing';
     this.time = 0;
     this.score = 0;
     this.kills = 0;
+    this.chestsOpened = 0;
+    this.shrinesLit = 0;
+    this.goalCompleted = false;
+    this.tutorialMovedDist = 0;
     this.runCoins = 0;
     this.runShards = 0;
     this.runRelics = [];
@@ -2573,7 +3285,12 @@ class GameEngine {
     this.petalHitMap.clear();
 
     const maxHp = 100 + (this.upgrades.vitality || 0) * 18;
-    const baseSpeed = 178 * (1 + (this.upgrades.agility || 0) * 0.05);
+    const baseSpeed = 180 * (1 + (this.upgrades.agility || 0) * 0.05);
+    const bonusShield = this.stage.modifier === 'shield_duel' ? 1 : 0;
+    const starterSkills = { lumina_bolt: 1 };
+    if (this.stage.modifier === 'starter_skill') {
+      starterSkills.petal_orbit = 1;
+    }
 
     this.player = {
       x: WORLD_SIZE / 2,
@@ -2585,29 +3302,27 @@ class GameEngine {
       radius: 17,
       hp: maxHp,
       maxHp,
-      shield: this.upgrades.shield || 0,
+      shield: (this.upgrades.shield || 0) + bonusShield,
       baseSpeed,
       level: 1,
       exp: 0,
-      nextExp: 36,
+      nextExp: 32,
       invuln: 0,
       hurtFlash: 0,
       walkCycle: 0,
       dashCooldown: 0,
-      dashMaxCooldown: 2.8,
+      dashMaxCooldown: this.stage.modifier === 'fast_dash' ? 1.9 : 2.7,
       dashActive: 0,
       dashDirX: 1,
       dashDirY: 0,
-      skills: {
-        lumina_bolt: 1,
-      },
+      skills: starterSkills,
       passives: {},
     };
 
     this.camera.x = this.player.x;
     this.camera.y = this.player.y;
     this.spawnTimer = 0.6;
-    this.chestRespawnTimer = 24;
+    this.chestRespawnTimer = 22;
     this.regenTimer = 0;
     this.skillTimers = {
       lumina_bolt: 0.25,
@@ -2619,8 +3334,15 @@ class GameEngine {
 
     this._generateWorld();
     this._spawnInitialWave();
-    this.showToast(`踏入「${this.biome.name}」· 搜寻宝箱并等待归途花阵！`, 3.4);
-    sdk233.trackEvent('run_start', { biome: this.biome.id });
+    this.showToast(`🏮 ${this.stage.code} ${this.stage.name} · 出发！`, 1.8);
+    sdk233.trackEvent('run_start', { biome: this.biome.id, stage: this.stage.id });
+
+    // 第 3-3 关终幕战：直接送 2 次流派三选一构筑
+    if (this.stage.modifier === 'double_starter') {
+      this.pendingLevelUps = 2;
+      this._openLevelUp();
+    }
+
     this._notifyHud();
   }
 
@@ -2634,7 +3356,7 @@ class GameEngine {
     const cx = WORLD_SIZE / 2;
     const cy = WORLD_SIZE / 2;
 
-    // 生成柔和林木（避开出生点周围200px）
+    // 生成柔和林木（避开出生点周围210px）
     for (let i = 0; i < 42; i++) {
       let x = randRange(120, WORLD_SIZE - 120);
       let y = randRange(120, WORLD_SIZE - 120);
@@ -2663,7 +3385,9 @@ class GameEngine {
       });
     }
 
-    // 出生点附近放一个“新手引导星露宝箱”，让玩家3秒内就能体验探索开箱爽感！
+    const allGolden = this.stage?.modifier === 'golden_vault';
+
+    // 出生点附近放一个“新手引导星露宝箱”，让玩家几步就能体验开箱爽感！
     const angle0 = -Math.PI * 0.35;
     this.chests.push({
       id: 'chest_starter',
@@ -2671,16 +3395,17 @@ class GameEngine {
       y: cy + Math.sin(angle0) * 185,
       radius: 22,
       progress: 0,
-      openTime: 1.1,
+      openTime: 1.0,
       opened: false,
-      tier: 'common',
+      tier: allGolden ? 'rare' : 'common',
       bob: 0,
     });
 
-    // 再在林间散布 6 个星露宝箱（含2个珍稀金箱）
-    for (let i = 0; i < 6; i++) {
-      const ang = (i / 6) * Math.PI * 2 + randRange(-0.25, 0.25);
-      const r = randRange(380, 740);
+    // 再在林间散布星露宝箱（宝库关 8 个全金箱，常规关 6 个）
+    const extraChests = allGolden ? 8 : 6;
+    for (let i = 0; i < extraChests; i++) {
+      const ang = (i / extraChests) * Math.PI * 2 + randRange(-0.22, 0.22);
+      const r = randRange(330, 680);
       const x = clamp(cx + Math.cos(ang) * r, 150, WORLD_SIZE - 150);
       const y = clamp(cy + Math.sin(ang) * r, 150, WORLD_SIZE - 150);
       this.chests.push({
@@ -2689,24 +3414,26 @@ class GameEngine {
         y,
         radius: 22,
         progress: 0,
-        openTime: i % 3 === 0 ? 1.55 : 1.25,
+        openTime: allGolden || i % 3 === 0 ? 1.35 : 1.15,
         opened: false,
-        tier: i % 3 === 0 ? 'rare' : 'common',
+        tier: allGolden || i % 3 === 0 ? 'rare' : 'common',
         bob: Math.random() * 6,
       });
     }
 
-    // 4 座萤火祭坛（点亮回血 + 全图磁铁吸经验）
-    for (let i = 0; i < 4; i++) {
-      const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      const r = randRange(420, 620);
+    // 4~5 座萤火祭坛（祭坛关排布略紧凑更顺畅探索）
+    const isShrineStage = (this.stage?.goal?.shrines || 0) > 0;
+    const shrineCount = isShrineStage ? 5 : 4;
+    for (let i = 0; i < shrineCount; i++) {
+      const ang = (i / shrineCount) * Math.PI * 2 + Math.PI / 4;
+      const r = isShrineStage ? randRange(290, 510) : randRange(420, 620);
       this.shrines.push({
         id: `shrine_${i}`,
         x: clamp(cx + Math.cos(ang) * r, 160, WORLD_SIZE - 160),
         y: clamp(cy + Math.sin(ang) * r, 160, WORLD_SIZE - 160),
         radius: 26,
         progress: 0,
-        chargeTime: 1.25,
+        chargeTime: isShrineStage ? 1.05 : 1.25,
         lit: false,
       });
     }
@@ -2725,9 +3452,10 @@ class GameEngine {
   }
 
   _spawnInitialWave() {
+    const firstType = (this.stage?.enemyPool || this.biome.enemies)[0] || 'slime';
     for (let i = 0; i < 5; i++) {
       const ang = (i / 5) * Math.PI * 2 + 0.4;
-      this._spawnEnemyAt('slime', this.player.x + Math.cos(ang) * 290, this.player.y + Math.sin(ang) * 290);
+      this._spawnEnemyAt(firstType, this.player.x + Math.cos(ang) * 290, this.player.y + Math.sin(ang) * 290);
     }
   }
 
@@ -2741,8 +3469,9 @@ class GameEngine {
     if (p.dashCooldown > 0 || p.dashActive > 0) return false;
 
     const swiftLv = p.passives.swift_paws || 0;
-    const cdFactor = 1 - swiftLv * 0.12;
-    p.dashMaxCooldown = Math.max(1.3, 2.7 * cdFactor);
+    const stageDashMult = this.stage?.modifier === 'fast_dash' ? 0.7 : 1.0;
+    const cdFactor = (1 - swiftLv * 0.12) * stageDashMult;
+    p.dashMaxCooldown = Math.max(1.1, 2.7 * cdFactor);
     p.dashCooldown = p.dashMaxCooldown;
     p.dashActive = 0.2 + swiftLv * 0.025;
     p.invuln = Math.max(p.invuln, p.dashActive + 0.18);
@@ -3004,6 +3733,8 @@ class GameEngine {
       }
     }
 
+    const prevX = p.x;
+    const prevY = p.y;
     p.x = clamp(p.x + p.vx * dt, 48, WORLD_SIZE - 48);
     p.y = clamp(p.y + p.vy * dt, 48, WORLD_SIZE - 48);
 
@@ -3020,59 +3751,104 @@ class GameEngine {
         p.y += (dy / d) * push;
       }
     }
+
+    const moved = Math.hypot(p.x - prevX, p.y - prevY);
+    if (moved > 0.05) {
+      this.tutorialMovedDist += moved;
+    }
+  }
+
+  _isStageGoalReady() {
+    const g = this.stage?.goal;
+    if (!g) return false;
+    if (g.type === 'treasure_hunt') {
+      return this.chestsOpened >= (g.chests || 2) && this.kills >= (g.kills || 0);
+    }
+    if (g.type === 'light_shrines') {
+      return this.shrinesLit >= (g.shrines || 3) && this.kills >= (g.kills || 0);
+    }
+    if (g.type === 'survive_horde') {
+      return this.time >= (g.duration || 70) && this.kills >= (g.kills || 0);
+    }
+    if (g.type === 'vault_extract') {
+      return this.chestsOpened >= (g.chests || 3);
+    }
+    return false;
+  }
+
+  _spawnExtractionPortal(dist = 200, toastMsg = '🌸 目标达成！归途花阵已绽放，站进光圈即可通关！') {
+    const ang = Math.random() * Math.PI * 2;
+    this.portal = {
+      x: clamp(this.player.x + Math.cos(ang) * dist, 180, WORLD_SIZE - 180),
+      y: clamp(this.player.y + Math.sin(ang) * dist, 180, WORLD_SIZE - 180),
+      radius: 58,
+      progress: 0,
+      extractTime: 1.9,
+      pulse: 0,
+    };
+    soundEngine.playChest();
+    this.showToast(toastMsg, 4.2);
   }
 
   _updateWorldEvents(dt) {
-    // 1. 定时开启撤离花阵（搜打撤核心决策点：见好就收 or 贪一波打Boss！）
-    if (!this.portal && this.time >= this.biome.extractStartTime) {
-      const ang = Math.random() * Math.PI * 2;
-      const dist = 360;
-      this.portal = {
-        x: clamp(this.player.x + Math.cos(ang) * dist, 180, WORLD_SIZE - 180),
-        y: clamp(this.player.y + Math.sin(ang) * dist, 180, WORLD_SIZE - 180),
-        radius: 56,
-        progress: 0,
-        extractTime: 2.3,
-        pulse: 0,
-      };
-      soundEngine.playChest();
-      this.showToast('🌸 归途花阵已绽放！踏入阵中即可满载安全撤离，或留战领主！', 4.0);
+    const g = this.stage?.goal || { type: 'defeat_boss', bossTime: 60 };
+    const stageSpawnRate = this.stage?.spawnRate || this.biome.spawnRate;
+
+    // 1. 按当前关卡目标触发「归途花阵」或「章节领主」
+    if (g.type === 'defeat_boss') {
+      if (!this.bossSpawned && this.time >= (g.bossTime || 48)) {
+        this._spawnBoss();
+      }
+    } else {
+      if (!this.goalCompleted && this._isStageGoalReady()) {
+        this.goalCompleted = true;
+        if (!this.portal) {
+          this._spawnExtractionPortal(
+            185,
+            g.type === 'vault_extract'
+              ? '💎 金箱搜刮达标！赶在倒计时结束前踩进花阵撤离（可多开箱冲三星）！'
+              : '🌸 关卡目标达成！归途花阵就在附近，站进光圈即刻通关！'
+          );
+        }
+      }
+      // 第 3-2 关「星陨宝库」倒计时限时判定
+      if (g.type === 'vault_extract' && this.time >= (g.timeLimit || 95)) {
+        this.showToast('⏰ 宝库迷雾闭合，未能及时撤离！', 3.0);
+        this._finishRun('defeat');
+        return;
+      }
     }
 
-    // 2. Boss 降临
-    if (!this.bossSpawned && this.time >= this.biome.bossTime) {
-      this._spawnBoss();
-    }
-
-    // 3. 持续刷怪（平滑递增曲线）
-    const maxEnemies = Math.min(58, Math.floor(14 + this.time * 0.24 * this.biome.spawnRate));
+    // 2. 持续刷怪（按关卡刷怪率平滑递增）
+    const maxEnemies = Math.min(60, Math.floor(13 + this.time * 0.25 * stageSpawnRate));
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0 && this.enemies.length < maxEnemies) {
-      const baseInterval = Math.max(0.36, (1.42 - this.time * 0.0052) / this.biome.spawnRate);
+      const baseInterval = Math.max(0.32, (1.36 - this.time * 0.005) / stageSpawnRate);
       this.spawnTimer = baseInterval;
-      const batch = this.time > 75 ? 3 : this.time > 30 ? 2 : 1;
+      const batch = this.time > 60 ? 3 : this.time > 22 ? 2 : 1;
       for (let i = 0; i < batch; i++) {
         this._spawnEdgeEnemy();
       }
     }
 
-    // 4. 宝箱周期性林间补刷，鼓励玩家边打边探索
+    // 3. 宝箱周期性林间补刷，确保寻宝/金箱关永远有充足宝箱
     this.chestRespawnTimer -= dt;
     if (this.chestRespawnTimer <= 0) {
-      this.chestRespawnTimer = 26;
+      this.chestRespawnTimer = 20;
       const activeChests = this.chests.filter((c) => !c.opened).length;
       if (activeChests < 4) {
         const ang = Math.random() * Math.PI * 2;
-        const r = randRange(320, 560);
+        const r = randRange(290, 520);
+        const allGolden = this.stage?.modifier === 'golden_vault';
         this.chests.push({
           id: `chest_dyn_${Math.floor(this.time)}`,
           x: clamp(this.player.x + Math.cos(ang) * r, 140, WORLD_SIZE - 140),
           y: clamp(this.player.y + Math.sin(ang) * r, 140, WORLD_SIZE - 140),
           radius: 22,
           progress: 0,
-          openTime: 1.35,
+          openTime: allGolden ? 1.3 : 1.15,
           opened: false,
-          tier: Math.random() < 0.4 ? 'rare' : 'common',
+          tier: allGolden || Math.random() < 0.42 ? 'rare' : 'common',
           bob: 0,
         });
       }
@@ -3140,6 +3916,7 @@ class GameEngine {
 
   _openChest(chest) {
     chest.opened = true;
+    this.chestsOpened += 1;
     soundEngine.playChest();
     sdk233.vibrateShort('medium');
     this._spawnBurst(chest.x, chest.y, chest.tier === 'rare' ? '#FFD159' : '#FFF1B8', 22, 165);
@@ -3154,6 +3931,7 @@ class GameEngine {
       maxLife: 0.4,
     });
 
+    const lootMult = this.stage?.lootMultiplier || this.biome.lootMultiplier;
     const coinCount = chest.tier === 'rare' ? 8 : 5;
     for (let i = 0; i < coinCount; i++) {
       const ang = (i / coinCount) * Math.PI * 2 + Math.random() * 0.4;
@@ -3164,7 +3942,7 @@ class GameEngine {
         y: chest.y + Math.sin(ang) * 14,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        value: chest.tier === 'rare' ? 6 : 4,
+        value: Math.round((chest.tier === 'rare' ? 6 : 4) * lootMult),
         magnetized: false,
       });
     }
@@ -3185,9 +3963,9 @@ class GameEngine {
       const pool = RELICS.slice(0, 4);
       const relic = pool[Math.floor(Math.random() * pool.length)];
       this.runRelics.push(relic.id);
-      this.runCoins += Math.round(relic.value * 0.35 * this.biome.lootMultiplier);
+      this.runCoins += Math.round(relic.value * 0.35 * lootMult);
       this.score += relic.value * 3;
-      this.showToast(`🎁 发现林间遗物「${relic.icon} ${relic.name}」已收入行囊！`, 2.8);
+      this.showToast(`🎁 发现遗物「${relic.icon} ${relic.name}」！`, 2.6);
       this._spawnText(chest.x, chest.y - 26, `+${relic.name}`, '#F5B841', true);
     } else {
       this._spawnText(chest.x, chest.y - 24, '星露宝箱开启！', '#FFE07A', true);
@@ -3196,28 +3974,54 @@ class GameEngine {
 
   _activateShrine(shrine) {
     shrine.lit = true;
+    this.shrinesLit += 1;
     soundEngine.playLevelUp();
     sdk233.vibrateShort('medium');
     const p = this.player;
-    p.hp = Math.min(p.maxHp, p.hp + 28);
-    this.score += 120;
+    p.hp = Math.min(p.maxHp, p.hp + 30);
+    this.score += 140;
     this.fxRings.push({
       x: shrine.x,
       y: shrine.y,
       r: 20,
-      maxR: 220,
+      maxR: 250,
       color: '#7EE8C7',
-      alpha: 0.9,
+      alpha: 0.92,
       life: 0.55,
       maxLife: 0.55,
     });
+
+    // 点亮祭坛释放净化冲击波击退并重创附近暗雾怪！
+    this._damageArea(shrine.x, shrine.y, 240, 68 * this._getDamageMult(), 240, '#7EE8C7');
+
+    // 第 3-1 关夜雾点亮祭坛额外洒出大量经验星露
+    if (this.stage?.modifier === 'night_fog') {
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        this.pickups.push({
+          type: 'exp',
+          x: shrine.x + Math.cos(a) * 20,
+          y: shrine.y + Math.sin(a) * 20,
+          vx: Math.cos(a) * 70,
+          vy: Math.sin(a) * 70,
+          value: 20,
+          magnetized: true,
+        });
+      }
+    }
+
     // 全图星露与金币强力吸附！
     for (const item of this.pickups) {
       if (item.type === 'exp' || item.type === 'coin') {
         item.magnetized = true;
       }
     }
-    this.showToast('🏮 萤火祭坛点亮！生命恢复 + 全图星露齐聚！', 2.8);
+
+    if (this.stage?.modifier === 'night_fog') {
+      this.showToast(`🌙 月光祭坛点亮 (${this.shrinesLit}/${this.stage.goal.shrines})！提灯光圈扩大！`, 2.8);
+    } else {
+      this.showToast('🏮 萤火祭坛点亮！生命恢复 + 净化冲击 + 全图吸星露！', 2.8);
+    }
   }
 
   _getDamageMult() {
@@ -3624,17 +4428,19 @@ class GameEngine {
     e.dead = true;
     this.kills += 1;
 
+    const lootMult = this.stage?.lootMultiplier || this.biome.lootMultiplier;
+
     if (e.isBoss) {
       this.bossDefeated = true;
       this.score += 1200;
       const relic = RELICS.find((r) => r.id === this.biome.boss.relicId);
       if (relic) this.runRelics.push(relic.id);
-      this.runCoins += Math.round(this.biome.boss.rewardCoins * this.biome.lootMultiplier);
+      this.runCoins += Math.round(this.biome.boss.rewardCoins * lootMult);
       this.runShards += this.biome.boss.rewardShards;
       this._spawnBurst(e.x, e.y, '#FFE47A', 42, 240);
       this._triggerShake(0.35, 10);
       soundEngine.playExtractSuccess();
-      this.showToast(`🏆 击败「${e.name}」！满载凯旋！`, 3.2);
+      this.showToast(`🏆 击败「${e.name}」！关卡通关！`, 3.2);
       // 稍停0.7秒让玩家看到爆裂动画再进入凯旋结算
       window.setTimeout(() => {
         if (this.state === 'playing') {
@@ -3647,34 +4453,37 @@ class GameEngine {
     this.score += Math.round(e.exp * 2.5);
     this._spawnBurst(e.x, e.y, e.belly || '#DDECC9', 9, 105);
 
-    // 掉落星露经验珠
+    // 掉落星露经验珠（2-1 狂潮关 +45% 经验）
+    const xpMult = this.stage?.modifier === 'xp_rush' ? 1.45 : 1.0;
     this.pickups.push({
       type: 'exp',
       x: e.x,
       y: e.y,
       vx: randRange(-35, 35),
       vy: randRange(-35, 35),
-      value: e.exp,
+      value: Math.round(e.exp * xpMult),
       magnetized: false,
     });
 
-    // 掉落星光币
+    // 掉落星光币（2-2 弹幕关双倍掉币）
     const cloverLv = this.player.passives.lucky_clover || 0;
-    const coinDropChance = 0.34 + cloverLv * 0.08;
+    const isBounty = this.stage?.modifier === 'bullet_bounty';
+    const coinDropChance = (isBounty ? 0.65 : 0.36) + cloverLv * 0.08;
     if (Math.random() < coinDropChance) {
+      const coinVal = Math.max(1, Math.round(e.coins * lootMult * (isBounty ? 2 : 1)));
       this.pickups.push({
         type: 'coin',
         x: e.x + randRange(-8, 8),
         y: e.y + randRange(-8, 8),
         vx: randRange(-40, 40),
         vy: randRange(-40, 40),
-        value: Math.max(1, Math.round(e.coins * this.biome.lootMultiplier)),
+        value: coinVal,
         magnetized: false,
       });
     }
 
     // 小概率掉落治愈浆果
-    if (Math.random() < 0.045) {
+    if (Math.random() < 0.05) {
       this.pickups.push({
         type: 'berry',
         x: e.x,
@@ -3689,9 +4498,9 @@ class GameEngine {
 
   _spawnEdgeEnemy() {
     const p = this.player;
-    const pool = this.biome.enemies;
-    // 随时间逐步解锁更强敌人
-    const unlockCount = Math.min(pool.length, 1 + Math.floor(this.time / 22));
+    const pool = this.stage?.enemyPool || this.biome.enemies;
+    // 随时间逐步解锁池内更强敌人
+    const unlockCount = Math.min(pool.length, 1 + Math.floor(this.time / 15));
     const typeId = pool[Math.floor(Math.random() * unlockCount)];
     const ang = Math.random() * Math.PI * 2;
     const minDist = Math.max(340, Math.hypot(this.viewWidth * 0.5, this.viewHeight * 0.5) + 38);
@@ -3703,8 +4512,10 @@ class GameEngine {
 
   _spawnEnemyAt(typeId, x, y) {
     const def = ENEMY_TYPES[typeId] || ENEMY_TYPES.slime;
-    const timeScale = 1 + this.time * 0.0085;
-    const hp = Math.round(def.hp * this.biome.enemyHpScale * timeScale);
+    const timeScale = 1 + this.time * 0.008;
+    const hpScale = this.stage?.enemyHpScale || this.biome.enemyHpScale;
+    const spdScale = this.stage?.enemySpdScale || this.biome.enemySpdScale;
+    const hp = Math.round(def.hp * hpScale * timeScale);
     this.enemies.push({
       uid: `e_${Math.random().toString(36).slice(2, 9)}`,
       typeId: def.id,
@@ -3713,7 +4524,7 @@ class GameEngine {
       radius: def.radius,
       hp,
       maxHp: hp,
-      speed: def.speed * this.biome.enemySpdScale,
+      speed: def.speed * spdScale,
       damage: def.damage,
       exp: def.exp,
       coins: def.coins,
@@ -3735,6 +4546,7 @@ class GameEngine {
   _spawnBoss() {
     this.bossSpawned = true;
     const def = this.biome.boss;
+    const bossHp = Math.round(def.hp * (this.stage?.bossHpScale || 1.0));
     const ang = Math.random() * Math.PI * 2;
     const x = clamp(this.player.x + Math.cos(ang) * 330, 140, WORLD_SIZE - 140);
     const y = clamp(this.player.y + Math.sin(ang) * 330, 140, WORLD_SIZE - 140);
@@ -3747,8 +4559,8 @@ class GameEngine {
       x,
       y,
       radius: def.radius,
-      hp: def.hp,
-      maxHp: def.hp,
+      hp: bossHp,
+      maxHp: bossHp,
       speed: def.speed,
       damage: 20,
       color: def.color,
@@ -4176,29 +4988,123 @@ class GameEngine {
     this.shakeMag = Math.max(this.shakeMag, mag);
   }
 
+  _getMissionStatus() {
+    const g = this.stage?.goal || { type: 'defeat_boss', bossTime: 48 };
+    const code = this.stage?.code || '1-1';
+
+    if (this.portal) {
+      return {
+        text: `🌸 目标达成！沿边缘箭头站进「归途花阵」即可通关`,
+        ready: true,
+        phaseLabel: '🌸 可通关',
+      };
+    }
+
+    if (this.boss && !this.boss.dead) {
+      return {
+        text: `👑 击败领主「${this.boss.name}」通关第 ${code} 关！`,
+        ready: true,
+        phaseLabel: '👑 领主战',
+      };
+    }
+
+    if (this.tutorialMovedDist < 55) {
+      return {
+        text: `🧭 移动躲怪（小狐狸会自动射击）· ${this.stage.goalText}`,
+        ready: false,
+        phaseLabel: `第 ${code} 关`,
+      };
+    }
+
+    if (g.type === 'treasure_hunt') {
+      const cCur = Math.min(this.chestsOpened, g.chests);
+      const kCur = Math.min(this.kills, g.kills);
+      return {
+        text: `🎯 目标：开宝箱 ${cCur}/${g.chests} · 击败怪物 ${kCur}/${g.kills}`,
+        ready: false,
+        phaseLabel: `箱 ${cCur}/${g.chests}`,
+      };
+    }
+
+    if (g.type === 'light_shrines') {
+      const sCur = Math.min(this.shrinesLit, g.shrines);
+      const killPart = g.kills ? ` · 击败 ${Math.min(this.kills, g.kills)}/${g.kills}` : '';
+      return {
+        text: `✨ 目标：点亮祭坛 ${sCur}/${g.shrines}${killPart}（沿青光箭头找祭坛）`,
+        ready: false,
+        phaseLabel: `坛 ${sCur}/${g.shrines}`,
+      };
+    }
+
+    if (g.type === 'survive_horde') {
+      const left = Math.max(0, Math.ceil((g.duration || 70) - this.time));
+      const kCur = Math.min(this.kills, g.kills);
+      return {
+        text: `🍂 怪潮坚持 ${left}s · 击败 ${kCur}/${g.kills}`,
+        ready: false,
+        phaseLabel: `剩 ${left}s`,
+      };
+    }
+
+    if (g.type === 'vault_extract') {
+      const left = Math.max(0, Math.ceil((g.timeLimit || 95) - this.time));
+      return {
+        text: `💎 限时 ${left}s：开金箱 ${this.chestsOpened}/${g.chests} 后进花阵撤离`,
+        ready: false,
+        phaseLabel: `限时 ${left}s`,
+      };
+    }
+
+    // defeat_boss
+    const left = Math.max(0, Math.ceil((g.bossTime || 48) - this.time));
+    return {
+      text: `⚔️ 升级备战！领主将于 ${left}s 后降临`,
+      ready: false,
+      phaseLabel: `领主 ${left}s`,
+    };
+  }
+
   _buildSummary(outcome) {
     const relicBonus = this.runRelics.reduce((sum, id) => {
       const r = RELICS.find((x) => x.id === id);
       return sum + (r ? r.value : 0);
     }, 0);
-    const keepRatio = outcome === 'victory' ? 1.5 : outcome === 'extracted' ? 1.0 : 0.35;
+    const keepRatio = outcome === 'victory' ? 1.5 : outcome === 'extracted' ? 1.1 : 0.35;
     const rawTotalCoins = Math.round((this.runCoins + relicBonus) * keepRatio);
-    const earnedCoins = Math.max(12, rawTotalCoins);
+    const earnedCoins = Math.max(15, rawTotalCoins);
     const keptRelics = outcome === 'defeat' ? [] : [...new Set(this.runRelics)];
+    const cleared = outcome === 'victory' || outcome === 'extracted';
+
+    let stars = 0;
+    if (cleared) {
+      stars = 1;
+      const hpRatio = this.player.hp / Math.max(1, this.player.maxHp);
+      if (this.revivesUsed === 0 && hpRatio >= 0.4) stars = 2;
+      const extraChestWin = this.stage?.goal?.type === 'vault_extract' && this.chestsOpened >= (this.stage.goal.chests || 3) + 1;
+      if (this.revivesUsed === 0 && (hpRatio >= 0.68 || extraChestWin)) stars = 3;
+    }
 
     return {
       outcome, // victory | extracted | defeat | downed
+      cleared,
+      stars,
+      stageId: this.stage.id,
+      stageCode: this.stage.code,
+      stageName: this.stage.name,
+      chapterName: this.stage.chapterName,
       biomeId: this.biome.id,
       biomeName: this.biome.name,
       duration: Math.floor(this.time),
       kills: this.kills,
+      chestsOpened: this.chestsOpened,
+      shrinesLit: this.shrinesLit,
       level: this.player.level,
-      score: Math.round(this.score + earnedCoins * 5),
+      score: Math.round(this.score + earnedCoins * 5 + stars * 120),
       runCoins: this.runCoins,
       relicBonus,
       keepRatio,
       earnedCoins,
-      earnedShards: outcome === 'defeat' ? 0 : this.runShards + (outcome === 'extracted' ? 1 : 0),
+      earnedShards: outcome === 'defeat' ? 0 : this.runShards + (cleared ? 1 : 0),
       keptRelics,
     };
   }
@@ -4211,7 +5117,9 @@ class GameEngine {
     const summary = this._buildSummary(outcome);
     sdk233.trackEvent('run_end', {
       biome: this.biome.id,
+      stage: this.stage.id,
       outcome,
+      stars: summary.stars,
       duration: summary.duration,
       kills: summary.kills,
     });
@@ -4222,6 +5130,12 @@ class GameEngine {
 
   _notifyHud() {
     if (!this.callbacks.onHudUpdate || !this.player) return;
+    const mission = this._getMissionStatus();
+    const g = this.stage?.goal || {};
+    const displayTime = g.type === 'vault_extract'
+      ? Math.max(0, (g.timeLimit || 95) - this.time)
+      : this.time;
+
     this.callbacks.onHudUpdate({
       hp: Math.ceil(this.player.hp),
       maxHp: this.player.maxHp,
@@ -4229,9 +5143,13 @@ class GameEngine {
       level: this.player.level,
       exp: this.player.exp,
       nextExp: this.player.nextExp,
-      time: this.time,
-      bossTime: this.biome.bossTime,
-      extractStartTime: this.biome.extractStartTime,
+      time: displayTime,
+      elapsedTime: this.time,
+      stageCode: this.stage.code,
+      stageName: this.stage.name,
+      phaseLabel: mission.phaseLabel,
+      missionText: mission.text,
+      missionReady: mission.ready,
       portalOpen: Boolean(this.portal),
       portalProgress: this.portal ? this.portal.progress : 0,
       kills: this.kills,
@@ -4281,8 +5199,10 @@ class GameRenderer {
     const pal = engine.biome.palette;
     const w = this.width;
     const h = this.height;
+    const isCamp = engine.state === 'idle';
+    const isWide = w >= 700;
 
-    // 摄像机与受击微震
+    // 摄像机与受击微震（营地待机时智能构图，让小狐狸和篝火位于最醒目的开放视窗中央）
     let shakeX = 0;
     let shakeY = 0;
     if (engine.shakeTime > 0) {
@@ -4290,8 +5210,22 @@ class GameRenderer {
       shakeY = (Math.random() - 0.5) * engine.shakeMag * 2;
     }
 
-    const camX = engine.camera.x - w / 2 + shakeX;
-    const camY = engine.camera.y - h / 2 + shakeY;
+    let focusX = engine.camera.x;
+    let focusY = engine.camera.y;
+    if (isCamp) {
+      if (isWide) {
+        // 电脑横屏：把小狐狸与篝火放在左侧约 30% 处，与右侧关卡/开始按钮形成电影感构图
+        focusX = engine.camera.x + w * 0.21;
+        focusY = engine.camera.y - h * 0.05;
+      } else {
+        // 手机竖屏：把小狐狸与篝火居中略偏上，正好处于标题与底部按钮之间的开放窗口里
+        focusX = engine.camera.x;
+        focusY = engine.camera.y + h * 0.055;
+      }
+    }
+
+    const camX = focusX - w / 2 + shakeX;
+    const camY = focusY - h / 2 + shakeY;
 
     // 1. 地面基底
     ctx.fillStyle = pal.groundA;
@@ -4304,6 +5238,11 @@ class GameRenderer {
     this._drawDecor(ctx, engine.decor, pal, camX, camY, w, h, nowSec);
     this._drawWorldBorder(ctx, pal);
 
+    // 营地待机专属：林间温暖石环篝火与木牌、花丛底座
+    if (isCamp && engine.player) {
+      this._drawCampSiteProps(ctx, engine.player.x, engine.player.y, pal, nowSec);
+    }
+
     // 2. 地面法阵、撤离花阵与 Boss 冲锋预警
     if (engine.portal) {
       this._drawPortal(ctx, engine.portal, nowSec);
@@ -4313,22 +5252,29 @@ class GameRenderer {
       this._drawBossChargeTelegraph(ctx, engine.boss);
     }
 
-    // 3. 探索交互点（宝箱与萤火祭坛）
-    for (const s of engine.shrines) {
-      if (this._inView(s.x, s.y, 90, camX, camY, w, h)) {
-        this._drawShrine(ctx, s, nowSec);
+    // 3. 探索交互点（宝箱与萤火祭坛，仅在实战局内显示，保持营地大厅干净通透）
+    if (!isCamp) {
+      for (const s of engine.shrines) {
+        if (this._inView(s.x, s.y, 90, camX, camY, w, h)) {
+          this._drawShrine(ctx, s, nowSec);
+        }
       }
-    }
-    for (const c of engine.chests) {
-      if (this._inView(c.x, c.y, 80, camX, camY, w, h)) {
-        this._drawChest(ctx, c, nowSec);
+      for (const c of engine.chests) {
+        if (this._inView(c.x, c.y, 80, camX, camY, w, h)) {
+          this._drawChest(ctx, c, nowSec);
+        }
       }
     }
 
     // 4. 掉落物（星露经验珠、星光币、蜜果）
     this._drawPickups(ctx, engine.pickups, camX, camY, w, h, nowSec);
 
-    // 5. 敌人与 Boss
+    // 5. 自动瞄准锁定提示光环（让新手立刻明白小狐狸会自动瞄准射击！）
+    if (!isCamp && engine.player && engine.input.aimMode === 'auto') {
+      this._drawAutoAimTarget(ctx, engine, nowSec);
+    }
+
+    // 6. 敌人与 Boss
     for (const e of engine.enemies) {
       if (this._inView(e.x, e.y, 60, camX, camY, w, h)) {
         this._drawEnemy(ctx, e);
@@ -4338,48 +5284,56 @@ class GameRenderer {
       this._drawBoss(ctx, engine.boss, nowSec);
     }
 
-    // 6. 主角（提灯小狐狸）与环绕技能（花瓣环刃、暖阳星灵）
+    // 7. 主角（提灯小狐狸）与环绕技能（营地待机大号精致展示）
     if (engine.player) {
-      this._drawPlayer(ctx, engine.player, nowSec);
-      this._drawOrbitingSkills(ctx, engine, nowSec);
+      const foxScale = isCamp ? (isWide ? 2.25 : 2.05) : 1.16;
+      this._drawPlayer(ctx, engine.player, nowSec, foxScale, isCamp);
+      if (!isCamp) {
+        this._drawOrbitingSkills(ctx, engine, nowSec);
+      }
     }
 
-    // 7. 投射物、射线、落雷与粒子
+    // 8. 投射物、射线、落雷与粒子
     this._drawProjectiles(ctx, engine.projectiles);
     this._drawEnemyBullets(ctx, engine.enemyBullets);
     this._drawBeams(ctx, engine.beams);
     this._drawLightning(ctx, engine.lightningBolts);
     this._drawParticles(ctx, engine.particles);
 
-    // 8. 林木（绘制在角色上方呈现轻遮挡层次感）
+    // 9. 林木（绘制在角色上方呈现轻遮挡层次感）
     for (const t of engine.trees) {
       if (this._inView(t.x, t.y, 95, camX, camY, w, h)) {
         this._drawTree(ctx, t, pal, nowSec);
       }
     }
 
-    // 9. 漂浮蒲公英/枫叶/萤火氛围粒子
+    // 10. 漂浮蒲公英/枫叶/萤火氛围粒子
     this._drawAmbientMotes(ctx, engine.ambientMotes, pal, camX, camY, w, h, nowSec);
 
-    // 10. 伤害与拾取飘字
+    // 11. 伤害与拾取飘字
     this._drawFloatingTexts(ctx, engine.floatingTexts);
+
+    // 12. 局内新手移动操作气泡（玩家移动前在脚下直观引导，走几步即淡出）
+    if (engine.state === 'playing' && engine.player && (engine.tutorialMovedDist || 0) < 75) {
+      this._drawMoveGuide(ctx, engine, nowSec, isWide);
+    }
 
     ctx.restore();
 
-    // 11. 氛围光影与轻柔暗角
-    this._drawAtmosphere(ctx, engine, pal, w, h);
+    // 13. 氛围光影、暖阳丁达尔光束与轻柔暗角
+    this._drawAtmosphere(ctx, engine, pal, w, h, nowSec, isCamp);
 
-    // 12. 屏幕边缘探索罗盘指引（宝箱 / 归途花阵 / Boss）
-    if (engine.player && engine.state !== 'idle') {
+    // 14. 屏幕边缘探索罗盘指引（宝箱 / 归途花阵 / Boss）
+    if (engine.player && !isCamp) {
       this._drawCompassPointers(ctx, engine, w, h, nowSec);
     }
 
-    // 13. 触控虚拟摇杆可视化
+    // 15. 触控虚拟摇杆可视化
     if (engine.input.joyActive && engine.state === 'playing') {
       this._drawJoystick(ctx, engine.input);
     }
 
-    // 14. 电脑版鼠标精准瞄准准星
+    // 16. 电脑版鼠标精准瞄准准星
     if (engine.input.aimMode === 'mouse' && engine.input.mouseActive && engine.state === 'playing') {
       this._drawMouseReticle(ctx, engine.input, nowSec);
     }
@@ -4562,23 +5516,165 @@ class GameRenderer {
     ctx.restore();
   }
 
+  _drawCampSiteProps(ctx, fx, fy, pal, nowSec) {
+    ctx.save();
+    ctx.translate(fx, fy);
+
+    // 营地林间暖光草坪底座（石环与鲜花点缀）
+    const campGlow = ctx.createRadialGradient(20, 14, 14, 20, 14, 190);
+    campGlow.addColorStop(0, 'rgba(255, 224, 134, 0.42)');
+    campGlow.addColorStop(0.55, 'rgba(255, 210, 118, 0.16)');
+    campGlow.addColorStop(1, 'rgba(255, 210, 118, 0)');
+    ctx.fillStyle = campGlow;
+    ctx.beginPath();
+    ctx.arc(20, 14, 190, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 温暖石板营地小圆坪
+    ctx.fillStyle = pal.path;
+    ctx.globalAlpha = 0.78;
+    ctx.beginPath();
+    ctx.ellipse(8, 22, 118, 66, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // 左侧小树桩坐凳
+    ctx.save();
+    ctx.translate(-86, 26);
+    ctx.fillStyle = 'rgba(42, 30, 20, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(2, 12, 24, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8F6447';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(-20, -6, 40, 20, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#E8CCA0';
+    ctx.beginPath();
+    ctx.ellipse(0, -6, 20, 9.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(139, 98, 66, 0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(0, -6, 12, 5.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // 右前方林间暖篝火（与小狐狸相伴）
+    ctx.save();
+    ctx.translate(78, 30);
+
+    // 篝火地面热光
+    const firePulse = 0.92 + Math.sin(nowSec * 9.5) * 0.08;
+    const fGlow = ctx.createRadialGradient(0, -4, 4, 0, -4, 68 * firePulse);
+    fGlow.addColorStop(0, 'rgba(255, 196, 84, 0.56)');
+    fGlow.addColorStop(0.6, 'rgba(255, 138, 62, 0.22)');
+    fGlow.addColorStop(1, 'rgba(255, 138, 62, 0)');
+    ctx.fillStyle = fGlow;
+    ctx.beginPath();
+    ctx.arc(0, -4, 68 * firePulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 围火小圆石
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      ctx.fillStyle = i % 2 === 0 ? '#9B998E' : '#B4B0A2';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(Math.cos(a) * 20, Math.sin(a) * 11 + 6, 7.5, 5, a * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 交叉木柴
+    ctx.fillStyle = '#7C5036';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.save();
+    ctx.rotate(-0.34);
+    ctx.beginPath();
+    ctx.roundRect(-16, -2, 32, 8, 3.5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.rotate(0.36);
+    ctx.beginPath();
+    ctx.roundRect(-16, -1, 32, 8, 3.5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 摇曳双层卡通火焰
+    const sway = Math.sin(nowSec * 8.5) * 3;
+    ctx.fillStyle = '#F57A32';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-12, 3);
+    ctx.quadraticCurveTo(-15, -14, sway, -28 * firePulse);
+    ctx.quadraticCurveTo(15, -14, 12, 3);
+    ctx.quadraticCurveTo(0, 9, -12, 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFE37A';
+    ctx.beginPath();
+    ctx.moveTo(-6.5, 2);
+    ctx.quadraticCurveTo(-7, -9, sway * 0.6, -17 * firePulse);
+    ctx.quadraticCurveTo(7, -9, 6.5, 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // 上升的金色小火星
+    for (let i = 0; i < 4; i++) {
+      const t = (nowSec * 0.85 + i * 0.27) % 1;
+      const ex = Math.sin(nowSec * 3.2 + i * 2.1) * 12;
+      const ey = -16 - t * 44;
+      ctx.globalAlpha = (1 - t) * 0.9;
+      ctx.fillStyle = i % 2 === 0 ? '#FFE894' : '#FFAD52';
+      ctx.beginPath();
+      ctx.arc(ex, ey, 2.4 * (1 - t * 0.45), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    ctx.restore();
+  }
+
   _drawChest(ctx, c, nowSec) {
     ctx.save();
     ctx.translate(c.x, c.y);
 
-    // 底座微光与充电环
+    // 底座微光与虚线触发圈（直观提示“走近站入光圈开箱”）
     if (!c.opened) {
-      const pulse = 0.88 + Math.sin(nowSec * 3.5 + c.bob) * 0.12;
-      ctx.fillStyle = c.tier === 'rare' ? 'rgba(255, 210, 74, 0.22)' : 'rgba(255, 236, 165, 0.18)';
+      const pulse = 0.9 + Math.sin(nowSec * 3.5 + c.bob) * 0.1;
+      ctx.fillStyle = c.tier === 'rare' ? 'rgba(255, 210, 74, 0.24)' : 'rgba(255, 236, 165, 0.2)';
       ctx.beginPath();
-      ctx.arc(0, 2, 34 * pulse, 0, Math.PI * 2);
+      ctx.arc(0, 2, 42 * pulse, 0, Math.PI * 2);
       ctx.fill();
 
+      ctx.strokeStyle = c.tier === 'rare' ? 'rgba(255, 212, 82, 0.75)' : 'rgba(255, 245, 198, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 2, 40, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
       if (c.progress > 0) {
-        ctx.strokeStyle = '#FFF5D6';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#FFD24D';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.arc(0, 0, 32, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * c.progress);
+        ctx.arc(0, 2, 40, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * c.progress);
         ctx.stroke();
       }
     }
@@ -4618,12 +5714,35 @@ class GameRenderer {
     ctx.stroke();
 
     if (!c.opened) {
-      ctx.font = 'bold 11px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#3B2B23';
-      ctx.fillText(c.tier === 'rare' ? '珍稀宝箱' : '星露宝箱', 0, -22);
+      const label =
+        c.progress > 0
+          ? `开箱中 ${Math.round(c.progress * 100)}%`
+          : c.tier === 'rare'
+          ? '🎁 靠近开珍稀箱'
+          : '🎁 靠近开箱';
+      this._drawLabelPill(ctx, 0, -29, label, c.tier === 'rare' ? '#FFF1B8' : 'rgba(255, 250, 236, 0.94)');
     }
 
+    ctx.restore();
+  }
+
+  _drawLabelPill(ctx, x, y, text, bg = 'rgba(255, 250, 236, 0.94)', textColor = INK) {
+    ctx.save();
+    ctx.font = '800 11px "PingFang SC","Microsoft YaHei",sans-serif';
+    const tw = ctx.measureText(text).width;
+    const pw = tw + 14;
+    const ph = 20;
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(x - pw / 2, y - ph / 2, pw, ph, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = textColor;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.5);
     ctx.restore();
   }
 
@@ -4684,10 +5803,7 @@ class GameRenderer {
     ctx.stroke();
 
     if (!s.lit) {
-      ctx.font = 'bold 11px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#3B2B23';
-      ctx.fillText('萤火祭坛', 0, -42);
+      this._drawLabelPill(ctx, 0, -47, s.progress > 0 ? `点亮中 ${Math.round(s.progress * 100)}%` : '✨ 祭坛·靠近回血', '#E8FFF6');
     }
 
     ctx.restore();
@@ -4698,20 +5814,20 @@ class GameRenderer {
     ctx.translate(portal.x, portal.y);
 
     const pulse = 1 + Math.sin(nowSec * 3.2) * 0.06;
-    const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, portal.radius * 1.45);
-    grad.addColorStop(0, 'rgba(255, 244, 178, 0.72)');
-    grad.addColorStop(0.55, 'rgba(130, 232, 186, 0.36)');
+    const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, portal.radius * 1.5);
+    grad.addColorStop(0, 'rgba(255, 244, 178, 0.8)');
+    grad.addColorStop(0.55, 'rgba(130, 232, 186, 0.42)');
     grad.addColorStop(1, 'rgba(130, 232, 186, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(0, 0, portal.radius * 1.45 * pulse, 0, Math.PI * 2);
+    ctx.arc(0, 0, portal.radius * 1.5 * pulse, 0, Math.PI * 2);
     ctx.fill();
 
     // 旋转花瓣法阵
     ctx.save();
     ctx.rotate(nowSec * 0.75);
     ctx.strokeStyle = '#FFF5C4';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.8;
     ctx.setLineDash([8, 6]);
     ctx.beginPath();
     ctx.arc(0, 0, portal.radius, 0, Math.PI * 2);
@@ -4722,7 +5838,7 @@ class GameRenderer {
       const ang = (i / 8) * Math.PI * 2;
       ctx.save();
       ctx.rotate(ang);
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 224, 122, 0.72)' : 'rgba(255, 176, 188, 0.72)';
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 224, 122, 0.8)' : 'rgba(255, 176, 188, 0.8)';
       ctx.beginPath();
       ctx.ellipse(portal.radius * 0.76, 0, 11, 5.5, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -4733,22 +5849,18 @@ class GameRenderer {
     // 撤离读条进度环
     if (portal.progress > 0) {
       ctx.strokeStyle = '#FFB838';
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 6.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.arc(0, 0, portal.radius + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * portal.progress);
       ctx.stroke();
     }
 
-    // 中心标识
-    ctx.font = 'bold 13px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#3B2B23';
-    ctx.fillText(
-      portal.progress > 0 ? `安全撤离中 ${Math.round(portal.progress * 100)}%` : '🌸 归途花阵 · 站入撤离',
-      0,
-      -portal.radius - 14
-    );
+    // 清晰浮标胶囊
+    const label = portal.progress > 0
+      ? `✨ 安全撤离中 ${Math.round(portal.progress * 100)}%`
+      : '🌸 归途花阵 · 站进光圈带宝撤离';
+    this._drawLabelPill(ctx, 0, -portal.radius - 18, label, '#FFE996');
 
     ctx.restore();
   }
@@ -4805,23 +5917,26 @@ class GameRenderer {
     }
   }
 
-  _drawPlayer(ctx, p, nowSec) {
+  _drawPlayer(ctx, p, nowSec, scale = 1, isCamp = false) {
     ctx.save();
     ctx.translate(p.x, p.y);
 
     // 提灯柔光光环
-    const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 96);
-    glow.addColorStop(0, 'rgba(255, 232, 148, 0.34)');
+    const glowR = isCamp ? 80 : 100;
+    const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, glowR * Math.max(1, scale * 0.8));
+    glow.addColorStop(0, 'rgba(255, 232, 148, 0.36)');
     glow.addColorStop(1, 'rgba(255, 232, 148, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(0, 0, 96, 0, Math.PI * 2);
+    ctx.arc(0, 0, glowR * Math.max(1, scale * 0.8), 0, Math.PI * 2);
     ctx.fill();
 
+    ctx.scale(scale, scale);
+
     // 脚底阴影
-    ctx.fillStyle = 'rgba(42, 32, 24, 0.22)';
+    ctx.fillStyle = 'rgba(42, 32, 24, 0.24)';
     ctx.beginPath();
-    ctx.ellipse(0, 15, 15, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 17, 17, 6.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // 无敌帧柔和闪烁
@@ -4830,156 +5945,374 @@ class GameRenderer {
     }
 
     const dirSign = p.facingX < -0.1 ? -1 : 1;
-    const hop = Math.abs(Math.sin(p.walkCycle)) * 4.5;
+    const moving = !isCamp && Math.abs(Math.sin(p.walkCycle)) > 0.01;
+    const hop = isCamp ? Math.sin(nowSec * 2.2) * 1.2 : Math.abs(Math.sin(p.walkCycle)) * 4.5;
+    const breathe = 1 + Math.sin(nowSec * 2.6) * 0.018;
     ctx.translate(0, -hop);
-
-    // 蓬松狐狸尾巴（反向摇摆）
-    const tailSway = Math.sin(nowSec * 6.5 + p.walkCycle * 0.5) * 0.24;
-    ctx.save();
     ctx.scale(dirSign, 1);
-    ctx.translate(-12, 4);
-    ctx.rotate(-0.45 + tailSway);
-    ctx.fillStyle = '#E8833A';
+
+    const hurt = p.hurtFlash > 0;
+    const furMain = hurt ? '#FFD4CC' : '#F28C3C';
+    const furDark = hurt ? '#F5B4A8' : '#D96A24';
+    const cream = '#FFF6E6';
+
+    // ===== 1. 大蓬松渐层尾巴（身后，带白色尾尖） =====
+    const tailSway = Math.sin(nowSec * (isCamp ? 2.4 : 6.5) + p.walkCycle * 0.5) * (isCamp ? 0.16 : 0.24);
+    ctx.save();
+    ctx.translate(-9, 8);
+    ctx.rotate(-0.75 + tailSway);
+    const tailGrad = ctx.createLinearGradient(0, 0, -30, 0);
+    tailGrad.addColorStop(0, furDark);
+    tailGrad.addColorStop(0.6, furMain);
+    tailGrad.addColorStop(1, '#F7A85E');
+    ctx.fillStyle = tailGrad;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(-6, 0, 13, 7, 0, 0, Math.PI * 2);
+    ctx.moveTo(2, 2);
+    ctx.bezierCurveTo(-8, 12, -30, 12, -36, 0);
+    ctx.bezierCurveTo(-32, -12, -10, -14, 2, -4);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // 奶油色尾尖
-    ctx.fillStyle = '#FFF5E1';
+    // 白色尾尖
+    ctx.fillStyle = cream;
     ctx.beginPath();
-    ctx.ellipse(-14, 0, 5.5, 4.5, 0, 0, Math.PI * 2);
+    ctx.moveTo(-26, 7.5);
+    ctx.bezierCurveTo(-31, 7, -36, 4, -36, 0);
+    ctx.bezierCurveTo(-35, -5, -31, -8, -26, -8.5);
+    ctx.quadraticCurveTo(-22, 0, -26, 7.5);
+    ctx.closePath();
     ctx.fill();
+    ctx.stroke();
     ctx.restore();
 
-    ctx.save();
-    ctx.scale(dirSign, 1);
+    // ===== 2. 小短腿（走路时交替） =====
+    const legSwing = moving ? Math.sin(p.walkCycle) * 3 : 0;
+    ctx.fillStyle = '#5A3A2A';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(-7 + legSwing, 10, 6, 7, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(2 - legSwing, 10, 6, 7, 3);
+    ctx.fill();
+    ctx.stroke();
 
-    // 森林绿巡林斗篷
-    ctx.fillStyle = p.hurtFlash > 0 ? '#FFB8B0' : '#4E8C62';
+    // ===== 3. 森林巡林斗篷（带兜帽边与金扣） =====
+    ctx.save();
+    ctx.scale(1, breathe);
+    ctx.fillStyle = hurt ? '#FFB8B0' : '#3F8A5A';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(-12, 13);
-    ctx.quadraticCurveTo(-13, 0, -6, -4);
+    ctx.quadraticCurveTo(-14, 1, -7, -4);
     ctx.lineTo(8, -4);
-    ctx.quadraticCurveTo(13, 2, 12, 13);
+    ctx.quadraticCurveTo(14, 1, 12, 13);
+    ctx.quadraticCurveTo(0, 16, -12, 13);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-
-    // 温暖鹅黄围巾
-    ctx.fillStyle = '#F6CE66';
+    // 斗篷高光
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
     ctx.beginPath();
-    ctx.roundRect(-9, -4, 18, 6, 3);
-    ctx.fill();
-    ctx.stroke();
-
-    // 小狐狸头
-    ctx.fillStyle = p.hurtFlash > 0 ? '#FFE0DA' : '#F09042';
-    ctx.beginPath();
-    ctx.ellipse(0, -11, 13.5, 11.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // 奶油色脸颊绒毛
-    ctx.fillStyle = '#FFF5E4';
-    ctx.beginPath();
-    ctx.ellipse(1.5, -7.5, 10, 6.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 尖尖双耳
-    ctx.fillStyle = '#F09042';
-    ctx.beginPath();
-    ctx.moveTo(-10, -17);
-    ctx.lineTo(-13, -29);
-    ctx.lineTo(-3, -21);
+    ctx.moveTo(-9, 10);
+    ctx.quadraticCurveTo(-10, 2, -5, -1);
+    ctx.lineTo(-3, -1);
+    ctx.quadraticCurveTo(-6, 4, -5, 11);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
-
+    // 奶油色肚皮
+    ctx.fillStyle = cream;
     ctx.beginPath();
-    ctx.moveTo(3, -21);
-    ctx.lineTo(12, -29);
-    ctx.lineTo(10, -17);
-    ctx.closePath();
+    ctx.ellipse(1, 7, 5, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
+    ctx.restore();
 
-    // 耳内绒毛
-    ctx.fillStyle = '#FFD7BE';
-    ctx.beginPath();
-    ctx.moveTo(-9, -19);
-    ctx.lineTo(-11, -25);
-    ctx.lineTo(-5, -21);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(5, -21);
-    ctx.lineTo(10, -25);
-    ctx.lineTo(9, -19);
-    ctx.closePath();
-    ctx.fill();
-
-    // 灵动小眼睛与鼻尖
-    ctx.fillStyle = INK;
-    ctx.beginPath();
-    ctx.arc(-3.2, -11.2, 2.2, 0, Math.PI * 2);
-    ctx.arc(5.5, -11.2, 2.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(-2.5, -12, 0.85, 0, Math.PI * 2);
-    ctx.arc(6.2, -12, 0.85, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 腮红与鼻尖
-    ctx.fillStyle = 'rgba(244, 134, 134, 0.45)';
-    ctx.beginPath();
-    ctx.ellipse(-6.5, -8, 2.6, 1.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(8.2, -8, 2.6, 1.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = INK;
-    ctx.beginPath();
-    ctx.arc(1.8, -8.5, 1.6, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 手中微光提灯
-    const lx = 17;
-    const ly = -2 + Math.sin(nowSec * 4.5) * 2.5;
-    ctx.strokeStyle = '#73533B';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(9, 1);
-    ctx.lineTo(lx, ly - 6);
-    ctx.stroke();
-
-    ctx.fillStyle = '#FFE37A';
+    // ===== 4. 金色围巾（带随风飘动的围巾尾巴） =====
+    const scarfWave = Math.sin(nowSec * 7) * 1.8;
+    ctx.fillStyle = '#F7C84E';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.roundRect(lx - 4.5, ly - 5, 9, 11, 4);
+    ctx.moveTo(-7, -1);
+    ctx.quadraticCurveTo(-15, 2 + scarfWave, -18, 7 + scarfWave);
+    ctx.lineTo(-13, 8 + scarfWave * 0.6);
+    ctx.quadraticCurveTo(-10, 4, -5, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(-10, -5, 20, 7, 3.5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#E39A2B';
+    ctx.beginPath();
+    ctx.arc(5, -1.5, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // ===== 5. 黑尖大狐耳 =====
+    const earTwitch = Math.sin(nowSec * 1.3) > 0.96 ? -0.15 : 0;
+    const drawEar = (side) => {
+      ctx.save();
+      ctx.translate(side * 7.5, -19);
+      ctx.rotate(side * (0.28 + (side > 0 ? earTwitch : 0)));
+      ctx.fillStyle = furMain;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-6, 4);
+      ctx.quadraticCurveTo(-5, -9, 0, -15);
+      ctx.quadraticCurveTo(5, -9, 6, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // 深色耳尖
+      ctx.fillStyle = '#3B2A22';
+      ctx.beginPath();
+      ctx.moveTo(-2.6, -9);
+      ctx.quadraticCurveTo(0, -11.5, 2.6, -9);
+      ctx.lineTo(0, -15);
+      ctx.closePath();
+      ctx.fill();
+      // 粉色内耳
+      ctx.fillStyle = '#FFCDB5';
+      ctx.beginPath();
+      ctx.moveTo(-3, 2);
+      ctx.quadraticCurveTo(-2.5, -5, 0, -8);
+      ctx.quadraticCurveTo(2.5, -5, 3, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+    drawEar(-1);
+    drawEar(1);
+
+    // ===== 6. 圆润狐狸头（两侧绒毛脸颊） =====
+    ctx.fillStyle = furMain;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-14, -10);
+    ctx.quadraticCurveTo(-15, -22, 0, -23);
+    ctx.quadraticCurveTo(15, -22, 14, -10);
+    // 右侧蓬松脸颊绒毛
+    ctx.lineTo(17, -6);
+    ctx.lineTo(12, -4.5);
+    ctx.quadraticCurveTo(6, 0, 0, 0);
+    ctx.quadraticCurveTo(-6, 0, -12, -4.5);
+    ctx.lineTo(-17, -6);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#FFFCE8';
+    // 额头高光
+    ctx.fillStyle = 'rgba(255, 220, 170, 0.55)';
     ctx.beginPath();
-    ctx.arc(lx, ly, 2.5, 0, Math.PI * 2);
+    ctx.ellipse(-3, -18, 5, 2.4, -0.2, 0, Math.PI * 2);
     ctx.fill();
+
+    // 奶油白口鼻面罩
+    ctx.fillStyle = cream;
+    ctx.beginPath();
+    ctx.moveTo(-11, -6);
+    ctx.quadraticCurveTo(-6, -13, 0, -9.5);
+    ctx.quadraticCurveTo(6, -13, 11, -6);
+    ctx.quadraticCurveTo(6, -0.5, 0, -0.5);
+    ctx.quadraticCurveTo(-6, -0.5, -11, -6);
+    ctx.closePath();
+    ctx.fill();
+
+    // ===== 7. 亮晶晶大眼睛（会眨眼） =====
+    const blinkPhase = (nowSec + (p.x || 0) * 0.001) % 3.8;
+    const blinking = blinkPhase > 3.65;
+    if (blinking) {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-8, -12);
+      ctx.quadraticCurveTo(-5.5, -10, -3, -12);
+      ctx.moveTo(3.5, -12);
+      ctx.quadraticCurveTo(6, -10, 8.5, -12);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#2B1D17';
+      ctx.beginPath();
+      ctx.ellipse(-5.5, -12.5, 2.9, 3.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(6, -12.5, 2.9, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // 琥珀色虹膜反光
+      ctx.fillStyle = '#8A4A1E';
+      ctx.beginPath();
+      ctx.ellipse(-5.5, -11.4, 1.8, 1.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(6, -11.4, 1.8, 1.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // 双高光
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(-4.4, -14, 1.2, 0, Math.PI * 2);
+      ctx.arc(7.1, -14, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-6.4, -11, 0.6, 0, Math.PI * 2);
+      ctx.arc(5.1, -11, 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 腮红
+    ctx.fillStyle = 'rgba(247, 128, 128, 0.5)';
+    ctx.beginPath();
+    ctx.ellipse(-9.5, -7, 2.6, 1.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(10, -7, 2.6, 1.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 小黑鼻 + 微笑嘴
+    ctx.fillStyle = '#2B1D17';
+    ctx.beginPath();
+    ctx.ellipse(0.3, -6.6, 1.9, 1.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-2.2, -4.2);
+    ctx.quadraticCurveTo(-1, -3, 0.3, -4.4);
+    ctx.quadraticCurveTo(1.6, -3, 2.8, -4.2);
+    ctx.stroke();
+
+    // ===== 8. 手中摇曳的微光提灯 =====
+    const lanternSwing = Math.sin(nowSec * (isCamp ? 2.2 : 4.5)) * 0.22;
+    ctx.save();
+    ctx.translate(11, 2);
+    ctx.rotate(lanternSwing);
+    // 提杆
+    ctx.strokeStyle = '#6E4B32';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(8, -4);
+    ctx.stroke();
+    // 灯光晕
+    const lg = ctx.createRadialGradient(9, 6, 1, 9, 6, 16);
+    lg.addColorStop(0, 'rgba(255, 240, 160, 0.85)');
+    lg.addColorStop(1, 'rgba(255, 220, 120, 0)');
+    ctx.fillStyle = lg;
+    ctx.beginPath();
+    ctx.arc(9, 6, 16, 0, Math.PI * 2);
+    ctx.fill();
+    // 提环
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(9, -1.5, 2.2, Math.PI, 0);
+    ctx.stroke();
+    // 灯顶
+    ctx.fillStyle = '#7A4E2E';
+    ctx.beginPath();
+    ctx.roundRect(5, -0.5, 8, 2.8, 1.2);
+    ctx.fill();
+    ctx.stroke();
+    // 灯身
+    ctx.fillStyle = '#FFE47A';
+    ctx.beginPath();
+    ctx.roundRect(5.5, 2, 7, 9, 3);
+    ctx.fill();
+    ctx.stroke();
+    // 灯芯
+    const flick = 1 + Math.sin(nowSec * 12) * 0.12;
+    ctx.fillStyle = '#FFFDF0';
+    ctx.beginPath();
+    ctx.ellipse(9, 6.5, 1.8 * flick, 2.6 * flick, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 灯底
+    ctx.fillStyle = '#7A4E2E';
+    ctx.beginPath();
+    ctx.roundRect(5, 10.5, 8, 2.4, 1.2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
 
     ctx.restore();
 
-    // 护盾光环
+    // 护盾光环（不随缩放镜像）
     if (p.shield > 0) {
       ctx.strokeStyle = 'rgba(126, 232, 240, 0.85)';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(0, -3, 25 + Math.sin(nowSec * 5) * 1.5, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y - 4 * scale, (27 + Math.sin(nowSec * 5) * 1.5) * scale, 0, Math.PI * 2);
       ctx.stroke();
     }
+  }
 
+  _drawAutoAimTarget(ctx, engine, nowSec) {
+    const p = engine.player;
+    let best = null;
+    let bestD2 = 420 * 420;
+    const pool = engine.boss && !engine.boss.dead ? [...engine.enemies, engine.boss] : engine.enemies;
+    for (const e of pool) {
+      const d2 = (e.x - p.x) ** 2 + (e.y - p.y) ** 2;
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        best = e;
+      }
+    }
+    if (!best) return;
+    const r = (best.radius || 14) + 9;
+    ctx.save();
+    ctx.translate(best.x, best.y);
+    ctx.rotate(nowSec * 2.2);
+    ctx.strokeStyle = 'rgba(255, 214, 92, 0.9)';
+    ctx.lineWidth = 2.2;
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, a + 0.2, a + Math.PI / 2 - 0.2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  _drawMoveGuide(ctx, engine, nowSec, isWide) {
+    const p = engine.player;
+    const alpha = clampNum(1 - (engine.tutorialMovedDist || 0) / 75, 0, 1);
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(p.x, p.y + 58);
+
+    // 四向小箭头环绕脚下
+    const bounce = Math.sin(nowSec * 5) * 3;
+    ctx.fillStyle = 'rgba(255, 248, 220, 0.95)';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    const arrows = [
+      [0, -104 - bounce, 0],
+      [0, 14 + bounce, Math.PI],
+      [-56 - bounce, -44, -Math.PI / 2],
+      [56 + bounce, -44, Math.PI / 2],
+    ];
+    for (const [ax, ay, rot] of arrows) {
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(8, 4);
+      ctx.lineTo(-8, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const text = isWide ? '⌨️ 按 WASD / 方向键 移动' : '👆 按住屏幕拖动 移动';
+    this._drawLabelPill(ctx, 0, 34, text, '#FFF3C4');
+    this._drawLabelPill(ctx, 0, 58, '✨ 会自动瞄准射击，专心走位！', 'rgba(255, 250, 236, 0.95)');
     ctx.restore();
   }
 
@@ -5381,12 +6714,51 @@ class GameRenderer {
     }
   }
 
-  _drawAtmosphere(ctx, engine, pal, w, h) {
+  _drawAtmosphere(ctx, engine, pal, w, h, nowSec = 0, isCamp = false) {
     // 顶部暖阳微光与边缘轻柔暗角
     ctx.fillStyle = pal.ambientTint;
     ctx.fillRect(0, 0, w, h);
 
-    const vignette = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.75);
+    // 营地待机时叠加柔和斜射林间光束（绘本晨光/月光氛围）
+    if (isCamp) {
+      ctx.save();
+      const beamCol =
+        engine.biome.id === 'moonlake'
+          ? 'rgba(148, 245, 224, 0.08)'
+          : engine.biome.id === 'maple'
+          ? 'rgba(255, 214, 140, 0.12)'
+          : 'rgba(255, 248, 200, 0.14)';
+      ctx.fillStyle = beamCol;
+      for (let i = 0; i < 3; i++) {
+        const bx = w * (0.12 + i * 0.28) + Math.sin(nowSec * 0.4 + i) * 18;
+        ctx.beginPath();
+        ctx.moveTo(bx, 0);
+        ctx.lineTo(bx + 76, 0);
+        ctx.lineTo(bx - 64, h);
+        ctx.lineTo(bx - 134, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 第 3-1 关「迷雾夜巡」专属提灯驱雾光圈：每点亮 1 座祭坛，视野光圈永久扩大！
+    const stageMod = engine.stage?.modifier;
+    if (!isCamp && stageMod === 'night_fog' && engine.player) {
+      const litCount = engine.shrinesLit || 0;
+      const baseR = Math.min(w, h) * 0.34 + litCount * 68;
+      const px = engine.player.x - engine.camera.x + w / 2;
+      const py = engine.player.y - engine.camera.y + h / 2;
+      const fog = ctx.createRadialGradient(px, py, baseR * 0.45, px, py, baseR * 1.45);
+      fog.addColorStop(0, 'rgba(10, 26, 30, 0)');
+      fog.addColorStop(0.62, 'rgba(10, 26, 30, 0.38)');
+      fog.addColorStop(1, 'rgba(8, 20, 24, 0.78)');
+      ctx.fillStyle = fog;
+      ctx.fillRect(0, 0, w, h);
+      return;
+    }
+
+    const vignette = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.36, w / 2, h / 2, Math.max(w, h) * 0.78);
     vignette.addColorStop(0, 'rgba(0,0,0,0)');
     vignette.addColorStop(1, engine.biome.id === 'moonlake' ? 'rgba(9, 25, 26, 0.38)' : 'rgba(54, 42, 26, 0.16)');
     ctx.fillStyle = vignette;
@@ -5419,7 +6791,31 @@ class GameRenderer {
       });
     }
 
-    // 3. 最近的未开启宝箱
+    // 3. 若本关有祭坛目标，优先指引最近的未点亮祭坛
+    const needShrines = (engine.stage?.goal?.shrines || 0) > (engine.shrinesLit || 0);
+    if (needShrines) {
+      let bestShrine = null;
+      let bestSD2 = Infinity;
+      for (const s of engine.shrines) {
+        if (s.lit) continue;
+        const d2 = (s.x - p.x) ** 2 + (s.y - p.y) ** 2;
+        if (d2 < bestSD2) {
+          bestSD2 = d2;
+          bestShrine = s;
+        }
+      }
+      if (bestShrine) {
+        markers.push({
+          x: bestShrine.x,
+          y: bestShrine.y,
+          label: '祭坛',
+          icon: '✨',
+          bg: '#AEF9DE',
+        });
+      }
+    }
+
+    // 4. 最近的未开启宝箱
     let bestChest = null;
     let bestD2 = Infinity;
     for (const c of engine.chests) {
@@ -5442,14 +6838,14 @@ class GameRenderer {
 
     const cx = w / 2;
     const cy = h / 2;
-    const padX = 36;
-    const padTop = 94;
+    const padX = 40;
+    const padTop = 122;
     const padBottom = 112;
 
     for (const m of markers) {
       const sx = m.x - engine.camera.x + cx;
       const sy = m.y - engine.camera.y + cy;
-      if (sx > 28 && sx < w - 28 && sy > 70 && sy < h - 80) continue;
+      if (sx > 28 && sx < w - 28 && sy > 96 && sy < h - 80) continue;
 
       const ang = Math.atan2(sy - cy, sx - cx);
       const rx = Math.max(40, w / 2 - padX);
@@ -5464,6 +6860,21 @@ class GameRenderer {
       const scale = 1 + Math.sin(nowSec * 5) * 0.05;
       ctx.scale(scale, scale);
 
+      // 外指方向小三角箭头
+      ctx.save();
+      ctx.rotate(ang);
+      ctx.fillStyle = m.bg;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(31, 0);
+      ctx.lineTo(22, -6);
+      ctx.lineTo(22, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
       ctx.fillStyle = m.bg;
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2;
@@ -5475,7 +6886,7 @@ class GameRenderer {
       ctx.font = '14px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(m.icon, 0, -1);
-      ctx.font = '700 10px sans-serif';
+      ctx.font = '800 10px sans-serif';
       ctx.fillStyle = INK;
       ctx.fillText(`${m.label} ${distM}m`, 0, 12);
       ctx.restore();
@@ -5538,7 +6949,7 @@ class GameRenderer {
 /* ===== src/main.js ===== */
 /**
  * 《微光巡林》主入口与界面交互控制器
- * 负责：存档管理、营地/林区/天赋/图鉴界面、战斗HUD刷新、单手摇杆与键鼠输入、233 SDK 接入联动
+ * 负责：存档管理、9大章节关卡选关与首通/三星结算、3秒图解引导、战斗HUD与实时任务条、双端键鼠与触控输入、233 SDK 联动
  */
 
 
@@ -5548,14 +6959,26 @@ class GameRenderer {
 function loadSave() {
   const saved = sdk233.loadData('save', null);
   if (!saved) return structuredClone(DEFAULT_SAVE);
+  const unlockedStages =
+    Array.isArray(saved.unlockedStages) && saved.unlockedStages.length > 0
+      ? saved.unlockedStages
+      : ['1-1'];
+  const selectedStage = STAGES.some((s) => s.id === saved.selectedStage)
+    ? saved.selectedStage
+    : unlockedStages[unlockedStages.length - 1] || '1-1';
   return {
     ...DEFAULT_SAVE,
     ...saved,
     upgrades: { ...DEFAULT_SAVE.upgrades, ...(saved.upgrades || {}) },
     settings: { ...DEFAULT_SAVE.settings, ...(saved.settings || {}) },
-    unlockedBiomes: Array.isArray(saved.unlockedBiomes) && saved.unlockedBiomes.length > 0
-      ? saved.unlockedBiomes
-      : ['meadow'],
+    unlockedBiomes:
+      Array.isArray(saved.unlockedBiomes) && saved.unlockedBiomes.length > 0
+        ? saved.unlockedBiomes
+        : ['meadow'],
+    unlockedStages,
+    selectedStage,
+    stageStars: saved.stageStars && typeof saved.stageStars === 'object' ? { ...saved.stageStars } : {},
+    tutorialSeen: Boolean(saved.tutorialSeen),
     discoveredRelics: Array.isArray(saved.discoveredRelics) ? saved.discoveredRelics : [],
   };
 }
@@ -5563,11 +6986,36 @@ function loadSave() {
 let save = loadSave();
 const persistSave = () => sdk233.saveData('save', save);
 
+function getSelectedStage() {
+  return STAGES.find((s) => s.id === save.selectedStage) || STAGES[0];
+}
+
+function getNextStage(stageId) {
+  const idx = STAGES.findIndex((s) => s.id === stageId);
+  return idx >= 0 && idx + 1 < STAGES.length ? STAGES[idx + 1] : null;
+}
+
+function formatStars(count) {
+  const n = Math.max(0, Math.min(3, count || 0));
+  return '★'.repeat(n) + '☆'.repeat(3 - n);
+}
+
+function canAffordAnyUpgrade() {
+  return CAMP_UPGRADES.some((up) => {
+    const lv = save.upgrades[up.id] || 0;
+    if (lv >= up.maxLevel) return false;
+    const cost = up.baseCost + lv * up.costStep;
+    return save.coins >= cost;
+  });
+}
+
 // DOM 引用
 const stageEl = document.getElementById('game-stage');
 const canvas = document.getElementById('game-canvas');
 const hudLayer = document.getElementById('hud-layer');
 const campScreen = document.getElementById('camp-screen');
+const guideModal = document.getElementById('guide-modal');
+const stagesModal = document.getElementById('stages-modal');
 const levelupModal = document.getElementById('levelup-modal');
 const pauseModal = document.getElementById('pause-modal');
 const downedModal = document.getElementById('downed-modal');
@@ -5583,6 +7031,7 @@ const hudHpText = document.getElementById('hud-hp-text');
 const hudShield = document.getElementById('hud-shield');
 const hudTimer = document.getElementById('hud-timer');
 const hudPhase = document.getElementById('hud-phase');
+const hudMission = document.getElementById('hud-mission');
 const hudCoins = document.getElementById('hud-coins');
 const hudRelics = document.getElementById('hud-relics');
 const hudKills = document.getElementById('hud-kills');
@@ -5595,11 +7044,10 @@ const hudSkills = document.getElementById('hud-skills');
 const dashBtn = document.getElementById('btn-dash');
 const dashCdText = document.getElementById('dash-cd-text');
 const switchModeBtn = document.getElementById('btn-switch-mode');
-const editionPillEl = document.getElementById('edition-pill');
-const controlHintTagEl = document.getElementById('control-hint-tag');
 const toggleAimBtn = document.getElementById('btn-toggle-aim');
 
 let layoutMode = 'mobile';
+let pendingStartAfterGuide = false;
 
 function resolveInitialMode() {
   try {
@@ -5622,7 +7070,7 @@ function showGlobalToast(msg) {
   if (toastTimeout) window.clearTimeout(toastTimeout);
   toastTimeout = window.setTimeout(() => {
     globalToastEl.classList.add('hidden');
-  }, 2400);
+  }, 2500);
 }
 
 let lastResultSummary = null;
@@ -5638,9 +7086,11 @@ const engine = new GameEngine({
   onRunEnd: handleRunEnd,
 });
 
-// 初始化营地背景预览世界
+// 初始化营地动态篝火背景世界（随所选关卡所属林区实时切换画面！）
 function initCampPreview() {
-  const biome = BIOMES.find((b) => b.id === save.selectedBiome) || BIOMES[0];
+  const stage = getSelectedStage();
+  const biome = BIOMES.find((b) => b.id === stage.biomeId) || BIOMES[0];
+  engine.stage = stage;
   engine.biome = biome;
   engine.state = 'idle';
   engine._generateWorld();
@@ -5685,13 +7135,11 @@ function renderHud(data) {
   }
 
   hudTimer.textContent = formatTime(data.time);
-  if (data.boss) {
-    hudPhase.textContent = '👑 领主战';
-  } else if (data.portalOpen) {
-    hudPhase.textContent = '🌸 可撤离';
-  } else {
-    const left = Math.max(0, Math.ceil(data.extractStartTime - data.time));
-    hudPhase.textContent = `花阵 ${left}s`;
+  hudPhase.textContent = data.phaseLabel || `第 ${data.stageCode} 关`;
+
+  if (hudMission && data.missionText) {
+    hudMission.textContent = data.missionText;
+    hudMission.classList.toggle('extract-ready', Boolean(data.missionReady));
   }
 
   hudCoins.textContent = data.coins;
@@ -5786,7 +7234,7 @@ function openLevelUpModal(choices) {
 
 function openDownedModal(summary) {
   const desc = document.getElementById('downed-desc');
-  desc.textContent = `当前行囊含 ${summary.runCoins} 星光币与 ${engine.runRelics.length} 件林间遗物，重燃提灯即可全数保留！`;
+  desc.textContent = `当前行囊含 ${summary.runCoins} 星光币与 ${engine.runRelics.length} 件林间遗物，重燃提灯即可继续冲刺本关！`;
   downedModal.classList.remove('hidden');
 }
 
@@ -5794,14 +7242,37 @@ function handleRunEnd(summary) {
   lastResultSummary = summary;
   doubledResultUsed = false;
 
+  const stage = STAGES.find((s) => s.id === summary.stageId) || STAGES[0];
+  let firstClearBonus = null;
+  let unlockedNextStage = null;
+
   // 写入永久存档
   save.coins += summary.earnedCoins;
   save.shards += summary.earnedShards;
   save.totalRuns += 1;
   save.totalKills += summary.kills;
   if (summary.score > save.bestScore) save.bestScore = summary.score;
-  if (summary.outcome === 'extracted' || summary.outcome === 'victory') {
+
+  if (summary.cleared) {
     save.totalExtractions += 1;
+    const prevStars = save.stageStars[stage.id] || 0;
+    if (prevStars === 0) {
+      save.coins += stage.firstClearCoins;
+      save.shards += stage.firstClearShards;
+      firstClearBonus = { coins: stage.firstClearCoins, shards: stage.firstClearShards };
+    }
+    if (summary.stars > prevStars) {
+      save.stageStars[stage.id] = summary.stars;
+    }
+
+    const next = getNextStage(stage.id);
+    if (next && !save.unlockedStages.includes(next.id)) {
+      save.unlockedStages.push(next.id);
+      if (!save.unlockedBiomes.includes(next.biomeId)) {
+        save.unlockedBiomes.push(next.biomeId);
+      }
+      unlockedNextStage = next;
+    }
   }
 
   const newlyDiscovered = [];
@@ -5812,41 +7283,54 @@ function handleRunEnd(summary) {
     }
   }
 
-  // 击败 Boss 自动解锁下一片林区
-  if (summary.outcome === 'victory') {
-    const idx = BIOMES.findIndex((b) => b.id === summary.biomeId);
-    const nextBiome = BIOMES[idx + 1];
-    if (nextBiome && !save.unlockedBiomes.includes(nextBiome.id)) {
-      save.unlockedBiomes.push(nextBiome.id);
-      showGlobalToast(`🎉 新林区「${nextBiome.name}」已免费解锁！`);
-    }
-  }
-
   persistSave();
-  renderResultModal(summary, newlyDiscovered);
+  renderResultModal(summary, newlyDiscovered, firstClearBonus, unlockedNextStage);
   sdk233.showInterstitialAd('run_end');
 }
 
-function renderResultModal(summary, newlyDiscovered) {
+function renderResultModal(summary, newlyDiscovered, firstClearBonus, unlockedNextStage) {
   const badge = document.getElementById('result-badge');
+  const starsEl = document.getElementById('result-stars');
   const title = document.getElementById('result-title');
   const subtitle = document.getElementById('result-subtitle');
+  const firstClearEl = document.getElementById('result-first-clear');
   const grid = document.getElementById('result-grid');
   const relicsBox = document.getElementById('result-relics');
   const doubleBtn = document.getElementById('btn-double-loot');
+  const nextBtn = document.getElementById('btn-result-next');
+  const nextLabel = document.getElementById('btn-result-next-label');
 
   if (summary.outcome === 'victory') {
-    badge.textContent = '🏆 完美凯旋 · 1.5x';
-    title.textContent = `守护了${summary.biomeName}！`;
-    subtitle.textContent = '击败森林领主，全部星光币与遗物获得 1.5 倍凯旋奖励！';
+    badge.textContent = `🏆 第 ${summary.stageCode} 关 · 领主凯旋`;
+    title.textContent = `${summary.stageName} 通关！`;
+    subtitle.textContent = '成功击败章节领主，全部收获 1.5 倍入库！';
+    starsEl.textContent = formatStars(summary.stars);
+    starsEl.classList.remove('hidden');
   } else if (summary.outcome === 'extracted') {
-    badge.textContent = '🌸 安全撤离 · 1.0x';
-    title.textContent = '见好就收，满载归营！';
-    subtitle.textContent = '成功踏入归途花阵，行囊里的珍宝 100% 安全带回。';
+    badge.textContent = `🌸 第 ${summary.stageCode} 关 · 满载通关`;
+    title.textContent = `${summary.stageName} 通关！`;
+    subtitle.textContent = '达成关卡目标并踏入归途花阵，宝物全部带回！';
+    starsEl.textContent = formatStars(summary.stars);
+    starsEl.classList.remove('hidden');
   } else {
-    badge.textContent = '🍂 迷雾撤退 · 0.35x';
-    title.textContent = '提灯暂歇，下次更强';
-    subtitle.textContent = '已带回 35% 星光币，强化营地天赋或趁早撤离！';
+    badge.textContent = `🍂 第 ${summary.stageCode} 关 · 遗憾撤退`;
+    title.textContent = '差一点就通关了';
+    subtitle.textContent = '已带回 35% 星光币，升级营地天赋再战一次！';
+    starsEl.classList.add('hidden');
+  }
+
+  if (firstClearBonus || unlockedNextStage) {
+    const parts = [];
+    if (firstClearBonus) {
+      parts.push(`🎉 首通奖励 +${firstClearBonus.coins}🪙 +${firstClearBonus.shards}💎`);
+    }
+    if (unlockedNextStage) {
+      parts.push(`🔓 已解锁第 ${unlockedNextStage.code} 关「${unlockedNextStage.name}」`);
+    }
+    firstClearEl.textContent = parts.join(' · ');
+    firstClearEl.classList.remove('hidden');
+  } else {
+    firstClearEl.classList.add('hidden');
   }
 
   grid.innerHTML = `
@@ -5855,12 +7339,12 @@ function renderResultModal(summary, newlyDiscovered) {
       <div class="result-stat-val" id="res-coins-val">+${summary.earnedCoins} 🪙</div>
     </div>
     <div class="result-stat">
-      <div class="result-stat-label">巡林时长 / 等级</div>
+      <div class="result-stat-label">耗时 / 等级</div>
       <div class="result-stat-val">${formatTime(summary.duration)} · Lv.${summary.level}</div>
     </div>
     <div class="result-stat">
-      <div class="result-stat-label">净化暗雾怪</div>
-      <div class="result-stat-val">${summary.kills} 只</div>
+      <div class="result-stat-label">净化怪物 / 开箱</div>
+      <div class="result-stat-val">${summary.kills} 只 · ${summary.chestsOpened} 箱</div>
     </div>
     <div class="result-stat">
       <div class="result-stat-label">本局评分</div>
@@ -5873,7 +7357,7 @@ function renderResultModal(summary, newlyDiscovered) {
       .map((id) => {
         const r = RELICS.find((x) => x.id === id);
         if (!r) return '';
-        const isNew = newlyDiscovered.includes(id) ? '（新图鉴!）' : '';
+        const isNew = newlyDiscovered.includes(id) ? '（新!）' : '';
         return `${r.icon}${r.name}${isNew}`;
       })
       .join(' · ');
@@ -5883,8 +7367,18 @@ function renderResultModal(summary, newlyDiscovered) {
     relicsBox.classList.add('hidden');
   }
 
+  // 通关后如果有下一关，突出显示「下一关」一键连战按钮！
+  const nextStage = getNextStage(summary.stageId);
+  if (summary.cleared && nextStage && save.unlockedStages.includes(nextStage.id)) {
+    nextLabel.textContent = `下一关 · ${nextStage.code} ${nextStage.name}`;
+    nextBtn.dataset.stageId = nextStage.id;
+    nextBtn.classList.remove('hidden');
+  } else {
+    nextBtn.classList.add('hidden');
+  }
+
   doubleBtn.disabled = false;
-  doubleBtn.textContent = `✨ 双倍结算再领 +${summary.earnedCoins} 🪙（233激励）`;
+  doubleBtn.textContent = `✨ 双倍结算再领 +${summary.earnedCoins} 🪙（激励视频）`;
 
   downedModal.classList.add('hidden');
   pauseModal.classList.add('hidden');
@@ -5892,60 +7386,145 @@ function renderResultModal(summary, newlyDiscovered) {
   resultModal.classList.remove('hidden');
 }
 
-// ================= 营地界面渲染 =================
+// ================= 游戏大厅渲染 =================
 
 function renderCamp() {
+  const stage = getSelectedStage();
+  const stageIdx = STAGES.findIndex((s) => s.id === stage.id);
+  const biome = BIOMES.find((b) => b.id === stage.biomeId) || BIOMES[0];
+  const unlocked = save.unlockedStages.includes(stage.id);
+  const stars = save.stageStars[stage.id] || 0;
+
   document.getElementById('camp-coins').textContent = save.coins;
   document.getElementById('camp-shards').textContent = save.shards;
-  document.getElementById('camp-stats-line').textContent =
-    `最高得分 ${save.bestScore} · 成功撤离 ${save.totalExtractions} 次 · 遗物 ${save.discoveredRelics.length}/${RELICS.length}`;
 
-  const bgmBtn = document.getElementById('btn-toggle-bgm');
-  const sfxBtn = document.getElementById('btn-toggle-sfx');
-  bgmBtn.classList.toggle('off', !save.settings.bgm);
-  sfxBtn.classList.toggle('off', !save.settings.sfx);
+  const bestPill = document.getElementById('camp-best-pill');
+  if (save.bestScore > 0) {
+    document.getElementById('camp-best-score').textContent = save.bestScore;
+    bestPill.classList.remove('hidden');
+  } else {
+    bestPill.classList.add('hidden');
+  }
 
-  const biomeList = document.getElementById('biome-list');
-  biomeList.innerHTML = '';
-  for (const b of BIOMES) {
-    const unlocked = save.unlockedBiomes.includes(b.id);
-    const selected = save.selectedBiome === b.id;
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = `biome-card ${selected ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`;
-    card.innerHTML = `
-      <div class="biome-swatch" style="background:linear-gradient(135deg, ${b.palette.groundA} 0%, ${b.palette.treeMid} 100%)"></div>
-      <div class="biome-meta">
-        <div class="biome-name">
-          <span>${b.name}</span>
-          <span class="biome-mult">收益 ${b.lootMultiplier}x</span>
-        </div>
-        <div class="biome-sub">${b.subtitle}</div>
+  document.getElementById('btn-toggle-bgm').classList.toggle('off', !save.settings.bgm);
+  document.getElementById('btn-toggle-sfx').classList.toggle('off', !save.settings.sfx);
+
+  // 关卡轮播卡片
+  const banner = document.getElementById('btn-biome-banner');
+  banner.classList.toggle('locked', !unlocked);
+  document.getElementById('stage-swatch').style.background =
+    `linear-gradient(135deg, ${biome.palette.groundA} 0%, ${biome.palette.treeMid} 100%)`;
+  document.getElementById('stage-name').textContent = `${stage.code} ${stage.name}`;
+  document.getElementById('stage-stars').textContent = unlocked ? formatStars(stars) : '🔒 未解锁';
+  document.getElementById('stage-tag').textContent = stage.tag;
+
+  const prevStage = stageIdx > 0 ? STAGES[stageIdx - 1] : null;
+  document.getElementById('stage-status').textContent = unlocked
+    ? stage.goalText
+    : `通关 ${prevStage ? prevStage.code : '上一关'} 解锁`;
+
+  const dotsWrap = document.getElementById('stage-dots');
+  dotsWrap.innerHTML = STAGES.map(
+    (s, i) => `<span class="stage-dot ${i === stageIdx ? 'active' : ''}"></span>`
+  ).join('');
+
+  // 主开始按钮
+  const startBtn = document.getElementById('btn-start-run');
+  const startLabel = document.getElementById('btn-start-label');
+  if (unlocked) {
+    startBtn.classList.remove('unlock-mode');
+    startLabel.textContent = `开始第 ${stage.code} 关`;
+  } else {
+    startBtn.classList.add('unlock-mode');
+    startLabel.textContent = `前往已解锁关卡`;
+  }
+
+  // 底部功能栏角标
+  document.getElementById('stages-progress-badge').textContent = `${save.unlockedStages.length}/${STAGES.length}`;
+  document.getElementById('codex-badge').textContent = `${save.discoveredRelics.length}/${RELICS.length}`;
+  document.getElementById('upgrade-dot').classList.toggle('hidden', !canAffordAnyUpgrade());
+}
+
+function stepStage(delta) {
+  soundEngine.init();
+  soundEngine.playClick();
+  const curIdx = STAGES.findIndex((s) => s.id === save.selectedStage);
+  const nextIdx = (curIdx + delta + STAGES.length) % STAGES.length;
+  const nextStage = STAGES[nextIdx];
+  save.selectedStage = nextStage.id;
+  save.selectedBiome = nextStage.biomeId;
+  persistSave();
+  initCampPreview();
+  renderCamp();
+}
+
+function renderStagesModal() {
+  const totalStars = Object.values(save.stageStars).reduce((a, b) => a + b, 0);
+  document.getElementById('stages-summary').textContent =
+    `已解锁 ${save.unlockedStages.length} / ${STAGES.length} 关 · 总星数 ${totalStars} / ${STAGES.length * 3} ★`;
+
+  const list = document.getElementById('stages-list');
+  list.innerHTML = '';
+
+  const chapters = [1, 2, 3];
+  for (const ch of chapters) {
+    const chStages = STAGES.filter((s) => s.chapter === ch);
+    const biome = BIOMES.find((b) => b.id === chStages[0].biomeId) || BIOMES[0];
+    const chStars = chStages.reduce((sum, s) => sum + (save.stageStars[s.id] || 0), 0);
+
+    const group = document.createElement('div');
+    group.className = 'chapter-group';
+    group.innerHTML = `
+      <div class="chapter-title">
+        <span>${chStages[0].chapterName}</span>
+        <span>${chStars} / ${chStages.length * 3} ★</span>
       </div>
-      <span class="biome-badge">${unlocked ? (selected ? '已选' : '选择') : `🔒 ${b.unlockCost}🪙`}</span>
     `;
-    card.addEventListener('click', () => {
-      soundEngine.init();
-      soundEngine.playClick();
-      if (unlocked) {
-        save.selectedBiome = b.id;
+
+    for (const st of chStages) {
+      const unlocked = save.unlockedStages.includes(st.id);
+      const selected = save.selectedStage === st.id;
+      const stars = save.stageStars[st.id] || 0;
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = `stage-row ${selected ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`;
+      row.innerHTML = `
+        <div class="stage-row-code" style="background:linear-gradient(135deg, ${biome.palette.groundA} 0%, ${biome.palette.treeMid} 100%)">
+          <span>${unlocked ? st.code : '🔒'}</span>
+        </div>
+        <div class="stage-row-info">
+          <div class="stage-row-top">
+            <span class="stage-row-name">${st.name}</span>
+            <span class="stage-row-tag">${st.tag}</span>
+          </div>
+          <div class="stage-row-goal">${st.goalText} · ${st.modifierDesc}</div>
+        </div>
+        <div class="stage-row-right">
+          <span class="stage-row-stars">${unlocked ? formatStars(stars) : '未解锁'}</span>
+          <span class="stage-row-reward">${stars > 0 ? '已首通' : `首通 +${st.firstClearCoins}🪙`}</span>
+        </div>
+      `;
+      row.addEventListener('click', () => {
+        soundEngine.init();
+        soundEngine.playClick();
+        if (!unlocked) {
+          const idx = STAGES.findIndex((x) => x.id === st.id);
+          const prev = idx > 0 ? STAGES[idx - 1] : null;
+          showGlobalToast(`请先通关第 ${prev ? prev.code : '1-1'} 关「${prev ? prev.name : ''}」！`);
+          return;
+        }
+        save.selectedStage = st.id;
+        save.selectedBiome = st.biomeId;
         persistSave();
+        stagesModal.classList.add('hidden');
         initCampPreview();
         renderCamp();
-      } else if (save.coins >= b.unlockCost) {
-        save.coins -= b.unlockCost;
-        save.unlockedBiomes.push(b.id);
-        save.selectedBiome = b.id;
-        persistSave();
-        soundEngine.playChest();
-        showGlobalToast(`🎉 已解锁「${b.name}」！`);
-        initCampPreview();
-        renderCamp();
-      } else {
-        showGlobalToast(`还差 ${b.unlockCost - save.coins} 星光币，或击败上一林区领主免费解锁！`);
-      }
-    });
-    biomeList.appendChild(card);
+        showGlobalToast(`🗺️ 已选定第 ${st.code} 关「${st.name}」`);
+      });
+      group.appendChild(row);
+    }
+
+    list.appendChild(group);
   }
 }
 
@@ -5998,29 +7577,83 @@ function renderCodexSheet() {
       <div class="codex-ico">${found ? r.icon : '❓'}</div>
       <div class="codex-info">
         <div class="codex-name">${found ? `${r.name} · ${r.rarity}` : '未知林间遗物'}</div>
-        <div class="codex-desc">${found ? `${r.desc}（估值 ${r.value}🪙）` : '开启星露宝箱或击败林区领主后安全撤离即可收录。'}</div>
+        <div class="codex-desc">${found ? `${r.desc}（估值 ${r.value}🪙）` : '开启星露宝箱或击败领主后通关即可收录。'}</div>
       </div>
     `;
     list.appendChild(row);
   }
 }
 
+function openGuideModal(startAfter = false) {
+  pendingStartAfterGuide = startAfter;
+  const moveDesc = document.getElementById('guide-move-desc');
+  if (moveDesc) {
+    moveDesc.textContent =
+      layoutMode === 'pc'
+        ? '用 WASD 或方向键移动，小狐狸会自动瞄准射击（Tab 可切鼠标瞄准）；按 空格 / 右键 可无敌冲刺躲怪！'
+        : '按住屏幕任意位置拖动移动，小狐狸会自动瞄准射击；点右下角【冲刺】可无敌穿怪！';
+  }
+  const btnText = document.getElementById('btn-guide-play-text');
+  if (btnText) {
+    const st = getSelectedStage();
+    btnText.textContent = startAfter ? `明白了，开始第 ${st.code} 关！` : '我知道了';
+  }
+  guideModal.classList.remove('hidden');
+}
+
 // ================= 按钮事件绑定 =================
 
-function startNewRun() {
+function launchSelectedRun(stageIdOverride = null) {
+  if (stageIdOverride) {
+    save.selectedStage = stageIdOverride;
+    const st = getSelectedStage();
+    save.selectedBiome = st.biomeId;
+    persistSave();
+  }
+  const stage = getSelectedStage();
+  if (!save.unlockedStages.includes(stage.id)) {
+    const latestId = save.unlockedStages[save.unlockedStages.length - 1] || '1-1';
+    save.selectedStage = latestId;
+    const latestStage = getSelectedStage();
+    save.selectedBiome = latestStage.biomeId;
+    persistSave();
+    initCampPreview();
+    renderCamp();
+    showGlobalToast(`已为你切到当前最新解锁的第 ${latestStage.code} 关！`);
+    return;
+  }
+
   soundEngine.init();
   soundEngine.setSettings(save.settings);
   soundEngine.startBgm();
   soundEngine.playClick();
 
   campScreen.classList.add('hidden');
+  guideModal.classList.add('hidden');
+  stagesModal.classList.add('hidden');
   resultModal.classList.add('hidden');
   pauseModal.classList.add('hidden');
   downedModal.classList.add('hidden');
   levelupModal.classList.add('hidden');
   hudLayer.classList.remove('hidden');
 
-  engine.startRun(save.selectedBiome, save.upgrades);
+  engine.startRun(stage.id, save.upgrades);
+}
+
+function handleStartButtonClick() {
+  const stage = getSelectedStage();
+  if (!save.unlockedStages.includes(stage.id)) {
+    launchSelectedRun();
+    return;
+  }
+  // 第一次点击开始时，自动弹出 3 秒图解引导，让新手彻底明白怎么玩！
+  if (!save.tutorialSeen) {
+    soundEngine.init();
+    soundEngine.playClick();
+    openGuideModal(true);
+    return;
+  }
+  launchSelectedRun();
 }
 
 function returnToCamp() {
@@ -6029,15 +7662,62 @@ function returnToCamp() {
   pauseModal.classList.add('hidden');
   downedModal.classList.add('hidden');
   levelupModal.classList.add('hidden');
+  guideModal.classList.add('hidden');
+  stagesModal.classList.add('hidden');
   hudLayer.classList.add('hidden');
   campScreen.classList.remove('hidden');
   initCampPreview();
   renderCamp();
 }
 
-document.getElementById('btn-start-run').addEventListener('click', startNewRun);
-document.getElementById('btn-result-again').addEventListener('click', startNewRun);
+document.getElementById('btn-start-run').addEventListener('click', handleStartButtonClick);
+document.getElementById('btn-result-again').addEventListener('click', () => launchSelectedRun());
+document.getElementById('btn-result-next').addEventListener('click', (e) => {
+  const nextId = e.currentTarget.dataset.stageId;
+  if (nextId) launchSelectedRun(nextId);
+});
 document.getElementById('btn-result-camp').addEventListener('click', returnToCamp);
+
+document.getElementById('btn-biome-prev').addEventListener('click', () => stepStage(-1));
+document.getElementById('btn-biome-next').addEventListener('click', () => stepStage(1));
+document.getElementById('btn-biome-banner').addEventListener('click', () => {
+  soundEngine.init();
+  soundEngine.playClick();
+  renderStagesModal();
+  stagesModal.classList.remove('hidden');
+});
+document.getElementById('btn-open-stages').addEventListener('click', () => {
+  soundEngine.init();
+  soundEngine.playClick();
+  renderStagesModal();
+  stagesModal.classList.remove('hidden');
+});
+
+document.getElementById('btn-open-guide-top').addEventListener('click', () => {
+  soundEngine.init();
+  soundEngine.playClick();
+  openGuideModal(false);
+});
+document.getElementById('btn-pause-guide').addEventListener('click', () => {
+  soundEngine.playClick();
+  openGuideModal(false);
+});
+document.getElementById('btn-close-guide').addEventListener('click', () => {
+  soundEngine.playClick();
+  pendingStartAfterGuide = false;
+  guideModal.classList.add('hidden');
+});
+document.getElementById('btn-guide-play').addEventListener('click', () => {
+  soundEngine.init();
+  soundEngine.playClick();
+  save.tutorialSeen = true;
+  persistSave();
+  guideModal.classList.add('hidden');
+  if (pendingStartAfterGuide) {
+    pendingStartAfterGuide = false;
+    launchSelectedRun();
+  }
+});
 
 document.getElementById('btn-pause').addEventListener('click', () => {
   if (engine.state !== 'playing') return;
@@ -6069,11 +7749,11 @@ document.getElementById('btn-reroll-skills').addEventListener('click', async () 
   btn.textContent = '⏳ 正在领取林间风信...';
   const res = await sdk233.showRewardedAd('reroll_skill');
   btn.disabled = false;
-  btn.textContent = '🎲 刷新祝福（233激励点位）';
+  btn.innerHTML = '🎲 免费刷新技能（激励视频）<span class="pc-only"> [R]</span>';
   if (res.rewarded) {
     soundEngine.playPickup(true);
     engine.rerollLevelUpChoices();
-    showGlobalToast('✨ 已为你重新召唤 3 项林间祝福！');
+    showGlobalToast('✨ 已为你重新召唤 3 项林间技能！');
   }
 });
 
@@ -6083,7 +7763,7 @@ document.getElementById('btn-revive').addEventListener('click', async () => {
   btn.textContent = '⏳ 重燃提灯中...';
   const res = await sdk233.showRewardedAd('revive');
   btn.disabled = false;
-  btn.textContent = '✨ 重燃提灯满血复活（233激励）';
+  btn.textContent = '✨ 重燃提灯满血复活（激励视频）';
   if (res.rewarded) {
     downedModal.classList.add('hidden');
     engine.revivePlayer();
@@ -6112,7 +7792,7 @@ document.getElementById('btn-double-loot').addEventListener('click', async () =>
     showGlobalToast(`🎉 额外到账 +${lastResultSummary.earnedCoins} 星光币！`);
   } else {
     btn.disabled = false;
-    btn.textContent = `✨ 双倍结算再领 +${lastResultSummary.earnedCoins} 🪙（233激励）`;
+    btn.textContent = `✨ 双倍结算再领 +${lastResultSummary.earnedCoins} 🪙（激励视频）`;
   }
 });
 
@@ -6178,16 +7858,6 @@ function applyLayoutMode(mode, notify = false) {
   if (switchModeBtn) {
     switchModeBtn.textContent = layoutMode === 'pc' ? '📱 切手机版' : '💻 切电脑版';
   }
-  if (editionPillEl) {
-    editionPillEl.textContent =
-      layoutMode === 'pc'
-        ? '💻 电脑横屏版 · 宽屏键鼠'
-        : '📱 手机竖屏版 · 单手摇杆';
-  }
-  if (controlHintTagEl) {
-    controlHintTagEl.textContent =
-      layoutMode === 'pc' ? 'WASD 移动 · Tab 切鼠瞄' : '单手拖拽 / 触控摇杆';
-  }
   if (layoutMode === 'mobile' && engine.input.aimMode === 'mouse') {
     engine.input.aimMode = 'auto';
   }
@@ -6235,12 +7905,10 @@ canvas.addEventListener('pointerdown', (e) => {
     engine.input.mouseActive = true;
     engine.input.mouseScreenX = px;
     engine.input.mouseScreenY = py;
-    // 右键冲刺
     if (e.button === 2) {
       engine.triggerDash();
       return;
     }
-    // 电脑版处于鼠标精准瞄准时，左键不弹出触屏摇杆，保持桌面射击手感
     if (layoutMode === 'pc' && engine.input.aimMode === 'mouse') {
       return;
     }
@@ -6390,7 +8058,6 @@ function loop(ts) {
   lastTs = ts;
 
   if (engine.state === 'idle' && engine.player) {
-    // 营地待机背景柔和微动
     engine.petalAngle += dt * 1.4;
     engine._updateAmbient(dt);
   } else {

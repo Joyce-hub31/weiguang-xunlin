@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="微光巡林 - 治愈系探索射击 × 轻肉鸽搜打撤小游戏，竖屏单手畅玩，适配233乐园 H5 平台。" />
-  <title>微光巡林 · 治愈系探索射击小游戏</title>
+  <meta name="description" content="微光巡林 - H5 小游戏" />
+  <title>微光巡林</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23DCECC6'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%A6%8A%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./src/styles.css" />
 </head>
@@ -34,7 +34,7 @@
               <div class="hud-bag-row">
                 <span class="bag-chip">🪙 <strong id="hud-coins">0</strong></span>
                 <span class="bag-chip">🎁 <strong id="hud-relics">0</strong></span>
-                <span class="bag-chip">✨ 击败 <strong id="hud-kills">0</strong></span>
+                <span class="bag-chip">✨ <strong id="hud-kills">0</strong></span>
               </div>
             </div>
 
@@ -48,6 +48,9 @@
               <button id="btn-pause" class="icon-btn" type="button" aria-label="暂停游戏">⏸</button>
             </div>
           </div>
+
+          <!-- 实时新手/阶段任务条：一眼明白当前该干嘛 -->
+          <div id="hud-mission" class="hud-mission">🧭 移动躲怪，小狐狸会自动发光射击</div>
 
           <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
             <div class="boss-bar-header">
@@ -68,7 +71,7 @@
             <div class="pc-keyhints pc-only">
               <span><kbd>WASD</kbd> 移动</span>
               <span><kbd>Space</kbd>/<kbd>右键</kbd> 冲刺</span>
-              <span><kbd>Tab</kbd> 切换鼠瞄</span>
+              <span><kbd>Tab</kbd> 切鼠瞄</span>
               <span><kbd>Esc</kbd> 暂停</span>
             </div>
           </div>
@@ -81,14 +84,16 @@
         </div>
       </div>
 
-      <!-- ================= 营地主界面 ================= -->
+      <!-- ================= 游戏大厅主界面 ================= -->
       <div id="camp-screen" class="overlay-screen camp-screen">
         <header class="camp-top-bar">
           <div class="resource-pills">
             <span class="res-pill" title="星光币">🪙 <strong id="camp-coins">60</strong></span>
             <span class="res-pill" title="晨露晶核">💎 <strong id="camp-shards">0</strong></span>
+            <span id="camp-best-pill" class="res-pill best-pill hidden" title="最高分">🏆 <strong id="camp-best-score">0</strong></span>
           </div>
           <div class="top-right-tools">
+            <button id="btn-open-guide-top" class="icon-btn sm guide-top-btn" type="button" title="玩法说明">❓</button>
             <button id="btn-switch-mode" class="mode-switch-btn" type="button" title="切换电脑横屏版 / 手机竖屏版">
               💻 电脑版
             </button>
@@ -99,57 +104,130 @@
           </div>
         </header>
 
+        <!-- 游戏主视觉区域：开放展示画布上的篝火林地与提灯小狐狸 -->
         <div class="camp-body">
-          <div class="camp-col-left">
-            <div class="camp-hero">
-              <div class="fox-emblem" aria-hidden="true">🦊🏮</div>
-              <span id="edition-pill" class="edition-pill">📱 手机竖屏版 · 单手摇杆</span>
-              <h1 class="game-title">微光巡林</h1>
-              <p class="game-subtitle">治愈探索 · 肉鸽射击 · 迷雾搜打撤</p>
-              <p id="camp-stats-line" class="camp-stats-line">最高得分 0 · 成功撤离 0 次</p>
-            </div>
-
-            <div class="pc-guide-card pc-only">
-              <div class="pc-guide-title">⌨️ 电脑版键鼠操控指南</div>
-              <div class="pc-guide-grid">
-                <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键：林间移动</div>
-                <div><kbd>Space</kbd> / <kbd>右键</kbd>：微光无敌冲刺</div>
-                <div><kbd>Tab</kbd>：切换自动 / 鼠标瞄准</div>
-                <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> / <kbd>R</kbd>：快捷选祝福与刷新</div>
+          <div class="camp-stage-left">
+            <div class="game-logo-wrap">
+              <div class="logo-crest" aria-hidden="true">
+                <svg viewBox="0 0 120 34" width="108" height="30" fill="none">
+                  <path d="M18 22 C30 10, 44 10, 56 18" stroke="#4D8A5B" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M102 22 C90 10, 76 10, 64 18" stroke="#4D8A5B" stroke-width="4" stroke-linecap="round"/>
+                  <ellipse cx="32" cy="14" rx="7" ry="4" transform="rotate(-24 32 14)" fill="#88C973" stroke="#3B2B23" stroke-width="2"/>
+                  <ellipse cx="88" cy="14" rx="7" ry="4" transform="rotate(24 88 14)" fill="#88C973" stroke="#3B2B23" stroke-width="2"/>
+                  <circle cx="60" cy="17" r="11" fill="#FFE073" stroke="#3B2B23" stroke-width="2.4"/>
+                  <circle cx="60" cy="17" r="5" fill="#FFFDF0"/>
+                  <circle cx="44" cy="8" r="2.2" fill="#FFE484"/>
+                  <circle cx="77" cy="9" r="2" fill="#FFE484"/>
+                </svg>
               </div>
+              <h1 class="game-title" data-text="微光巡林">微光巡林</h1>
             </div>
+            <!-- 留空舞台窗口：让画布中大号提灯小狐狸完整露出 -->
+            <div class="fox-showcase-spacer" aria-hidden="true"></div>
           </div>
 
-          <div class="camp-col-right">
-            <div class="biome-panel">
-              <div class="section-head">
-                <span>选择巡林区域</span>
-                <span id="control-hint-tag" class="hint-tag">单手拖拽 / 触控摇杆</span>
-              </div>
-              <div id="biome-list" class="biome-list"></div>
-            </div>
-
-            <div class="camp-actions">
-              <button id="btn-start-run" class="btn-primary big" type="button">
-                🏮 出发巡林
+          <div class="camp-stage-right">
+            <!-- 游戏化章节关卡轮播条（点中间展开全部 9 关地图） -->
+            <div class="stage-picker" aria-label="选择关卡">
+              <button id="btn-biome-prev" class="stage-arrow" type="button" aria-label="上一关">◀</button>
+              <button id="btn-biome-banner" class="stage-banner" type="button" title="点击打开全部关卡地图">
+                <div class="stage-banner-main">
+                  <span id="stage-swatch" class="stage-swatch"></span>
+                  <div class="stage-text">
+                    <div class="stage-name-row">
+                      <span id="stage-name" class="stage-name">1-1 晨露初醒</span>
+                      <span id="stage-stars" class="stage-stars">☆☆☆</span>
+                    </div>
+                    <div class="stage-meta-row">
+                      <span id="stage-tag" class="stage-mult">✨ 开局送技能</span>
+                      <span id="stage-status" class="stage-status">开 2 个宝箱 · 击败 20 怪</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="stage-footer-row">
+                  <div id="stage-dots" class="stage-dots"></div>
+                  <span class="stage-map-cue">🗺️ 选关</span>
+                </div>
               </button>
+              <button id="btn-biome-next" class="stage-arrow" type="button" aria-label="下一关">▶</button>
+            </div>
 
-              <div class="camp-dock">
-                <button id="btn-open-upgrades" class="dock-btn" type="button">
-                  <span class="dock-ico">🔥</span>
-                  <span>营地天赋</span>
-                </button>
-                <button id="btn-open-codex" class="dock-btn" type="button">
-                  <span class="dock-ico">📖</span>
-                  <span>遗物图鉴</span>
-                </button>
-                <button id="btn-camp-supply" class="dock-btn accent" type="button">
-                  <span class="dock-ico">🎁</span>
-                  <span>微光补给</span>
-                </button>
+            <!-- 立体主开始按钮 -->
+            <button id="btn-start-run" class="btn-play-hero" type="button">
+              <span class="play-tri" aria-hidden="true">▶</span>
+              <span id="btn-start-label">开始第 1-1 关</span>
+            </button>
+
+            <!-- 底部游戏功能栏 -->
+            <div class="camp-dock">
+              <button id="btn-open-stages" class="dock-btn" type="button">
+                <span id="stages-progress-badge" class="dock-count">1/9</span>
+                <span class="dock-ico">🗺️</span>
+                <span>关卡</span>
+              </button>
+              <button id="btn-open-upgrades" class="dock-btn" type="button">
+                <span id="upgrade-dot" class="dock-dot hidden"></span>
+                <span class="dock-ico">🔥</span>
+                <span>天赋</span>
+              </button>
+              <button id="btn-open-codex" class="dock-btn" type="button">
+                <span id="codex-badge" class="dock-count">0/7</span>
+                <span class="dock-ico">📖</span>
+                <span>图鉴</span>
+              </button>
+              <button id="btn-camp-supply" class="dock-btn accent" type="button">
+                <span class="dock-ico">🎁</span>
+                <span>补给</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 3秒上手图解玩法弹窗 ================= -->
+      <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="玩法指南">
+        <div class="modal-card guide-card">
+          <div class="sheet-header">
+            <div>
+              <span class="badge-warm">🦊 3 秒上手</span>
+              <h2>怎么玩《微光巡林》？</h2>
+            </div>
+            <button id="btn-close-guide" class="icon-btn sm" type="button" aria-label="关闭">✕</button>
+          </div>
+
+          <div class="guide-steps">
+            <div class="guide-step">
+              <div class="guide-step-num">1</div>
+              <div class="guide-step-ico">🕹️</div>
+              <div class="guide-step-body">
+                <div class="guide-step-title">只管走位，自动发光打怪</div>
+                <div id="guide-move-desc" class="guide-step-desc">按住屏幕任意处拖动移动，小狐狸会自动瞄准射击；点右下角【冲刺】可无敌躲怪。</div>
+              </div>
+            </div>
+
+            <div class="guide-step">
+              <div class="guide-step-num">2</div>
+              <div class="guide-step-ico">💎</div>
+              <div class="guide-step-body">
+                <div class="guide-step-title">捡星露升级，按顶部目标行动</div>
+                <div class="guide-step-desc">击退怪物捡星露可三选一强力武器；每关玩法不同（开宝箱 / 点祭坛 / 躲弹幕 / 驱夜雾 / 打领主），跟着顶部任务条和屏幕箭头走！</div>
+              </div>
+            </div>
+
+            <div class="guide-step">
+              <div class="guide-step-num">3</div>
+              <div class="guide-step-ico">🌸</div>
+              <div class="guide-step-body">
+                <div class="guide-step-title">踩「归途花阵」通关解锁下一关</div>
+                <div class="guide-step-desc">达成关卡目标后，林间会绽放绿色「归途花阵」（领主关则是击败 Boss），站进光圈即可带回宝物、拿三星首通奖励并解锁新关卡！</div>
               </div>
             </div>
           </div>
+
+          <button id="btn-guide-play" class="btn-play-hero compact" type="button">
+            <span class="play-tri" aria-hidden="true">▶</span>
+            <span id="btn-guide-play-text">明白了，开始巡林！</span>
+          </button>
         </div>
       </div>
 
@@ -158,12 +236,12 @@
         <div class="modal-card levelup-card">
           <div class="modal-header">
             <span class="badge-warm">✨ 巡林升级</span>
-            <h2>选择一项林间祝福</h2>
+            <h2>选择一项技能强化</h2>
             <p class="modal-sub">满级 Lv.5 主动技能将觉醒【超武蜕变】</p>
           </div>
           <div id="skill-choices" class="skill-choices"></div>
           <button id="btn-reroll-skills" class="btn-secondary full" type="button">
-            🎲 刷新祝福（233激励点位）<span class="pc-only"> [R]</span>
+            🎲 免费刷新技能（激励视频）<span class="pc-only"> [R]</span>
           </button>
         </div>
       </div>
@@ -175,6 +253,7 @@
           <p class="modal-sub">提灯小狐狸正在树荫下稍作休息</p>
           <div class="modal-btn-stack">
             <button id="btn-resume" class="btn-primary" type="button">继续探索</button>
+            <button id="btn-pause-guide" class="btn-secondary" type="button">🧭 查看玩法说明</button>
             <button id="btn-quit-to-camp" class="btn-ghost" type="button">提前结束并结算（保留35%）</button>
           </div>
         </div>
@@ -187,29 +266,49 @@
           <h2>提灯火光即将熄灭</h2>
           <p id="downed-desc" class="modal-sub">行囊里装满了林间收获，现在撤退将遗落 65% 物资！</p>
           <div class="modal-btn-stack">
-            <button id="btn-revive" class="btn-primary" type="button">✨ 重燃提灯满血复活（233激励）</button>
+            <button id="btn-revive" class="btn-primary" type="button">✨ 重燃提灯满血复活（激励视频）</button>
             <button id="btn-give-up" class="btn-ghost" type="button">遗憾撤退（仅带回 35%）</button>
           </div>
         </div>
       </div>
 
-      <!-- ================= 撤离 / 结算弹窗 ================= -->
+      <!-- ================= 撤离 / 通关结算弹窗 ================= -->
       <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="巡林结算">
         <div class="modal-card result-card">
-          <div id="result-badge" class="badge-warm">🌸 安全撤离</div>
-          <h2 id="result-title">满载而归！</h2>
+          <div id="result-badge" class="badge-warm">🌸 关卡通关</div>
+          <div id="result-stars" class="result-stars">⭐⭐⭐</div>
+          <h2 id="result-title">第 1-1 关 通关！</h2>
           <p id="result-subtitle" class="modal-sub">所有收获均已妥善收入树洞营地</p>
+          <div id="result-first-clear" class="result-first-clear hidden"></div>
 
           <div id="result-grid" class="result-grid"></div>
           <div id="result-relics" class="result-relics hidden"></div>
 
           <div class="modal-btn-stack">
-            <button id="btn-double-loot" class="btn-accent" type="button">✨ 双倍星光币结算（233激励）</button>
+            <button id="btn-result-next" class="btn-play-hero compact hidden" type="button">
+              <span class="play-tri" aria-hidden="true">▶</span>
+              <span id="btn-result-next-label">下一关 · 1-2</span>
+            </button>
+            <button id="btn-double-loot" class="btn-accent" type="button">✨ 双倍星光币结算（激励视频）</button>
             <div class="dual-row">
               <button id="btn-result-camp" class="btn-secondary" type="button">🏕️ 返回营地</button>
-              <button id="btn-result-again" class="btn-primary" type="button">🏮 再探一次</button>
+              <button id="btn-result-again" class="btn-primary" type="button">🏮 再玩本关</button>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- ================= 章节关卡地图弹窗 ================= -->
+      <div id="stages-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="选择巡林关卡">
+        <div class="modal-card sheet-card stages-sheet">
+          <div class="sheet-header">
+            <div>
+              <h2>🗺️ 巡林关卡地图</h2>
+              <p id="stages-summary" class="modal-sub">已解锁 1 / 9 关 · 获得 0 / 27 ★</p>
+            </div>
+            <button class="icon-btn sm close-sheet" data-close="stages-modal" type="button" aria-label="关闭">✕</button>
+          </div>
+          <div id="stages-list" class="stages-list"></div>
         </div>
       </div>
 
