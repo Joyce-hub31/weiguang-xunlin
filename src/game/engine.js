@@ -6,6 +6,7 @@
 import {
   BIOMES,
   ENEMY_TYPES,
+  FOX_FORMS,
   RELICS,
   SKILLS,
   STAGES,
@@ -28,7 +29,9 @@ export class GameEngine {
     this.state = 'idle'; // idle | playing | levelup | downed | paused | ended
     this.stage = STAGES[0];
     this.biome = BIOMES[0];
+    this.foxForm = FOX_FORMS[0];
     this.upgrades = { power: 0, vitality: 0, agility: 0, greed: 0, shield: 0 };
+    this.metaBonuses = {};
 
     this.time = 0;
     this.score = 0;
@@ -37,6 +40,9 @@ export class GameEngine {
     this.shrinesLit = 0;
     this.goalCompleted = false;
     this.tutorialMovedDist = 0;
+    this.endlessNextBossTime = 90;
+    this.endlessBossWave = 0;
+    this.metaRegenTimer = 0;
     this.runCoins = 0;
     this.runShards = 0;
     this.runRelics = [];
@@ -111,10 +117,12 @@ export class GameEngine {
     this.pendingLevelUps = 0;
   }
 
-  startRun(stageId, upgrades) {
+  startRun(stageId, upgrades, metaBonuses = {}, foxForm = null) {
     this.stage = STAGES.find((s) => s.id === stageId) || STAGES[0];
     this.biome = BIOMES.find((b) => b.id === this.stage.biomeId) || BIOMES[0];
     this.upgrades = { ...upgrades };
+    this.metaBonuses = { ...metaBonuses };
+    this.foxForm = foxForm || FOX_FORMS[0];
 
     this.state = 'playing';
     this.time = 0;
@@ -124,6 +132,9 @@ export class GameEngine {
     this.shrinesLit = 0;
     this.goalCompleted = false;
     this.tutorialMovedDist = 0;
+    this.endlessNextBossTime = this.stage.goal?.bossInterval || 90;
+    this.endlessBossWave = 0;
+    this.metaRegenTimer = 0;
     this.runCoins = 0;
     this.runShards = 0;
     this.runRelics = [];
@@ -148,13 +159,32 @@ export class GameEngine {
     this.beams = [];
     this.petalHitMap.clear();
 
-    const maxHp = 100 + (this.upgrades.vitality || 0) * 18;
-    const baseSpeed = 180 * (1 + (this.upgrades.agility || 0) * 0.05);
-    const bonusShield = this.stage.modifier === 'shield_duel' ? 1 : 0;
-    const starterSkills = { lumina_bolt: 1 };
-    if (this.stage.modifier === 'starter_skill') {
+    const m = this.metaBonuses;
+    const maxHp = 100 + (this.upgrades.vitality || 0) * 20 + (m.maxHp || 0);
+    const sakuraSpd = this.stage.modifier === 'sakura_breeze' ? 0.18 : 0;
+    const baseSpeed = 180 * (1 + (this.upgrades.agility || 0) * 0.05 + (m.moveSpd || 0) + sakuraSpd);
+    const bonusShield = (this.stage.modifier === 'shield_duel' || this.stage.id === '5-4' ? 1 : 0) + (m.shield || 0);
+
+    const starterSkills = {
+      lumina_bolt: Math.max(1, m.startBoltLv || 1),
+    };
+    if (this.stage.modifier === 'starter_skill' || m.startPetal) {
       starterSkills.petal_orbit = 1;
     }
+    if (m.startWisp) {
+      starterSkills.sun_wisp = 1;
+    }
+    if (this.stage.modifier === 'gale_blessing') {
+      starterSkills.dandelion_gale = 1;
+    }
+    if (this.stage.modifier === 'thunder_blessing') {
+      starterSkills.thunder_acorn = 1;
+    }
+    if (this.stage.modifier === 'frost_blessing') {
+      starterSkills.frost_lotus = 1;
+    }
+
+    const baseDashCd = (this.stage.modifier === 'fast_dash' ? 1.9 : 2.7) * Math.max(0.65, 1 - (m.dashCd || 0));
 
     this.player = {
       x: WORLD_SIZE / 2,
@@ -175,7 +205,7 @@ export class GameEngine {
       hurtFlash: 0,
       walkCycle: 0,
       dashCooldown: 0,
-      dashMaxCooldown: this.stage.modifier === 'fast_dash' ? 1.9 : 2.7,
+      dashMaxCooldown: baseDashCd,
       dashActive: 0,
       dashDirX: 1,
       dashDirY: 0,
@@ -190,20 +220,23 @@ export class GameEngine {
     this.regenTimer = 0;
     this.skillTimers = {
       lumina_bolt: 0.25,
-      thunder_acorn: 1.6,
-      dandelion_gale: 1.2,
-      frost_lotus: 2.2,
-      sun_wisp: 0.9,
+      thunder_acorn: 1.4,
+      dandelion_gale: 1.0,
+      frost_lotus: 1.8,
+      sun_wisp: 0.8,
     };
 
     this._generateWorld();
     this._spawnInitialWave();
     this.showToast(`🏮 ${this.stage.code} ${this.stage.name} · 出发！`, 1.8);
-    sdk233.trackEvent('run_start', { biome: this.biome.id, stage: this.stage.id });
+    sdk233.trackEvent('run_start', { biome: this.biome.id, stage: this.stage.id, form: this.foxForm.id });
 
-    // 第 3-3 关终幕战：直接送 2 次流派三选一构筑
-    if (this.stage.modifier === 'double_starter') {
-      this.pendingLevelUps = 2;
+    // 开局赠送技能三选一（含 3-4 / 4-4 / 5-4 关卡规则 + 集齐 12 遗物全鉴羁绊！）
+    const bonusPicks =
+      (this.stage.modifier === 'double_starter' ? 2 : this.stage.modifier === 'single_starter' ? 1 : 0) +
+      (m.bonusLevelUp || 0);
+    if (bonusPicks > 0) {
+      this.pendingLevelUps = bonusPicks;
       this._openLevelUp();
     }
 
@@ -220,7 +253,7 @@ export class GameEngine {
     const cx = WORLD_SIZE / 2;
     const cy = WORLD_SIZE / 2;
 
-    // 生成柔和林木（避开出生点周围210px）
+    // 生成柔和林木 / 樱花树 / 极光晶塔（避开出生点周围210px）
     for (let i = 0; i < 42; i++) {
       let x = randRange(120, WORLD_SIZE - 120);
       let y = randRange(120, WORLD_SIZE - 120);
@@ -236,7 +269,7 @@ export class GameEngine {
       });
     }
 
-    // 生成花草、蘑菇圈、青石板装饰
+    // 生成花草、蘑菇圈、青石板、星晶装饰
     const decorTypes = ['flower', 'grass', 'stone', 'mushroom', 'clover'];
     for (let i = 0; i < 190; i++) {
       this.decor.push({
@@ -251,7 +284,6 @@ export class GameEngine {
 
     const allGolden = this.stage?.modifier === 'golden_vault';
 
-    // 出生点附近放一个“新手引导星露宝箱”，让玩家几步就能体验开箱爽感！
     const angle0 = -Math.PI * 0.35;
     this.chests.push({
       id: 'chest_starter',
@@ -265,7 +297,6 @@ export class GameEngine {
       bob: 0,
     });
 
-    // 再在林间散布星露宝箱（宝库关 8 个全金箱，常规关 6 个）
     const extraChests = allGolden ? 8 : 6;
     for (let i = 0; i < extraChests; i++) {
       const ang = (i / extraChests) * Math.PI * 2 + randRange(-0.22, 0.22);
@@ -285,7 +316,6 @@ export class GameEngine {
       });
     }
 
-    // 4~5 座萤火祭坛（祭坛关排布略紧凑更顺畅探索）
     const isShrineStage = (this.stage?.goal?.shrines || 0) > 0;
     const shrineCount = isShrineStage ? 5 : 4;
     for (let i = 0; i < shrineCount; i++) {
@@ -302,14 +332,15 @@ export class GameEngine {
       });
     }
 
-    // 漂浮的林间蒲公英/萤火粒子
-    for (let i = 0; i < 48; i++) {
+    // 漂浮蒲公英 / 枫叶 / 萤火 / 樱花瓣 / 极光雪花
+    const moteCount = this.biome.id === 'sakura' || this.biome.id === 'aurora' ? 68 : 48;
+    for (let i = 0; i < moteCount; i++) {
       this.ambientMotes.push({
         x: Math.random() * WORLD_SIZE,
         y: Math.random() * WORLD_SIZE,
-        vx: randRange(-14, 14),
-        vy: randRange(-18, -5),
-        size: randRange(2, 4.5),
+        vx: this.biome.id === 'sakura' ? randRange(-26, -8) : randRange(-14, 14),
+        vy: this.biome.id === 'sakura' || this.biome.id === 'aurora' ? randRange(12, 28) : randRange(-18, -5),
+        size: randRange(2.2, 4.6),
         phase: Math.random() * Math.PI * 2,
       });
     }
@@ -334,8 +365,9 @@ export class GameEngine {
 
     const swiftLv = p.passives.swift_paws || 0;
     const stageDashMult = this.stage?.modifier === 'fast_dash' ? 0.7 : 1.0;
-    const cdFactor = (1 - swiftLv * 0.12) * stageDashMult;
-    p.dashMaxCooldown = Math.max(1.1, 2.7 * cdFactor);
+    const metaDashMult = Math.max(0.65, 1 - (this.metaBonuses.dashCd || 0));
+    const cdFactor = (1 - swiftLv * 0.12) * stageDashMult * metaDashMult;
+    p.dashMaxCooldown = Math.max(0.95, 2.7 * cdFactor);
     p.dashCooldown = p.dashMaxCooldown;
     p.dashActive = 0.2 + swiftLv * 0.025;
     p.invuln = Math.max(p.invuln, p.dashActive + 0.18);
@@ -349,16 +381,17 @@ export class GameEngine {
       p.dashDirY = p.facingY;
     }
 
+    const trailCol = this.foxForm?.palette?.trailColor || '#FFF4C2';
     soundEngine.playDash();
     sdk233.vibrateShort('light');
-    this._spawnBurst(p.x, p.y, '#FFF4C2', 12, 110);
+    this._spawnBurst(p.x, p.y, trailCol, 14, 120);
     this.fxRings.push({
       x: p.x,
       y: p.y,
       r: 12,
       maxR: 62,
-      color: '#F7D275',
-      alpha: 0.75,
+      color: trailCol,
+      alpha: 0.78,
       life: 0.28,
       maxLife: 0.28,
     });
@@ -513,6 +546,7 @@ export class GameEngine {
       m.x += (m.vx + Math.sin(m.phase) * 8) * dt;
       m.y += m.vy * dt;
       if (m.y < 0) m.y = WORLD_SIZE;
+      if (m.y > WORLD_SIZE) m.y = 0;
       if (m.x < 0) m.x = WORLD_SIZE;
       if (m.x > WORLD_SIZE) m.x = 0;
     }
@@ -552,8 +586,20 @@ export class GameEngine {
       }
     }
 
+    // 图鉴/形态永久自动回血（如星穹冰凰羽每 8 秒回血）
+    if ((this.metaBonuses.regen || 0) > 0 && p.hp < p.maxHp) {
+      this.metaRegenTimer += dt;
+      if (this.metaRegenTimer >= 8) {
+        this.metaRegenTimer = 0;
+        const heal = this.metaBonuses.regen;
+        p.hp = Math.min(p.maxHp, p.hp + heal);
+        this._spawnText(p.x, p.y - 28, `+${heal}✨`, '#8EF7DC', false);
+      }
+    }
+
     const swiftLv = p.passives.swift_paws || 0;
     const speed = p.baseSpeed * (1 + swiftLv * 0.12);
+    const trailCol = this.foxForm?.palette?.trailColor || '#FFE58F';
 
     if (p.dashActive > 0) {
       p.dashActive -= dt;
@@ -567,13 +613,12 @@ export class GameEngine {
           vx: -p.dashDirX * 30,
           vy: -p.dashDirY * 30,
           r: randRange(3, 6),
-          color: '#FFE58F',
+          color: trailCol,
           life: 0.28,
           maxLife: 0.28,
         });
       }
       if (p.dashActive <= 0 && swiftLv >= 3) {
-        // 疾风绒靴 Lv.3 冲刺震波
         this.fxRings.push({
           x: p.x,
           y: p.y,
@@ -594,6 +639,19 @@ export class GameEngine {
         p.facingX = mv.x;
         p.facingY = mv.y;
         p.walkCycle += dt * 11;
+        // 二阶及以上进化形态移动时撒落专属华丽粒子拖尾（枫叶/萤火/樱瓣/极光星尘）
+        if ((this.foxForm?.tier || 1) >= 2 && Math.random() < 0.26) {
+          this.particles.push({
+            x: p.x + randRange(-10, 10),
+            y: p.y + randRange(2, 14),
+            vx: -mv.x * 18 + randRange(-12, 12),
+            vy: -mv.y * 18 + randRange(-12, 12),
+            r: randRange(2.2, 4.4),
+            color: trailCol,
+            life: 0.42,
+            maxLife: 0.42,
+          });
+        }
       }
     }
 
@@ -658,10 +716,19 @@ export class GameEngine {
     const g = this.stage?.goal || { type: 'defeat_boss', bossTime: 60 };
     const stageSpawnRate = this.stage?.spawnRate || this.biome.spawnRate;
 
-    // 1. 按当前关卡目标触发「归途花阵」或「章节领主」
-    if (g.type === 'defeat_boss') {
+    // 1. 按当前关卡目标触发「归途花阵」或「章节领主」或「无尽试炼」
+    if (g.type === 'endless') {
+      if (!this.portal && this.time >= (g.extractInterval || 60)) {
+        this._spawnExtractionPortal(240, '🌸 无尽归途花阵开启！随时可踏入带走战利品，或继续冲刺更高记录！');
+      }
+      if ((!this.boss || this.boss.dead) && this.time >= this.endlessNextBossTime) {
+        this.endlessBossWave += 1;
+        this.endlessNextBossTime = this.time + (g.bossInterval || 90);
+        this._spawnBoss(true);
+      }
+    } else if (g.type === 'defeat_boss') {
       if (!this.bossSpawned && this.time >= (g.bossTime || 48)) {
-        this._spawnBoss();
+        this._spawnBoss(false);
       }
     } else {
       if (!this.goalCompleted && this._isStageGoalReady()) {
@@ -675,7 +742,6 @@ export class GameEngine {
           );
         }
       }
-      // 第 3-2 关「星陨宝库」倒计时限时判定
       if (g.type === 'vault_extract' && this.time >= (g.timeLimit || 95)) {
         this.showToast('⏰ 宝库迷雾闭合，未能及时撤离！', 3.0);
         this._finishRun('defeat');
@@ -684,10 +750,10 @@ export class GameEngine {
     }
 
     // 2. 持续刷怪（按关卡刷怪率平滑递增）
-    const maxEnemies = Math.min(60, Math.floor(13 + this.time * 0.25 * stageSpawnRate));
+    const maxEnemies = Math.min(64, Math.floor(13 + this.time * 0.26 * stageSpawnRate));
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0 && this.enemies.length < maxEnemies) {
-      const baseInterval = Math.max(0.32, (1.36 - this.time * 0.005) / stageSpawnRate);
+      const baseInterval = Math.max(0.28, (1.36 - this.time * 0.005) / stageSpawnRate);
       this.spawnTimer = baseInterval;
       const batch = this.time > 60 ? 3 : this.time > 22 ? 2 : 1;
       for (let i = 0; i < batch; i++) {
@@ -822,14 +888,15 @@ export class GameEngine {
       magnetized: false,
     });
 
-    // 掉落遗物进入搜打撤行囊！
-    if (chest.tier === 'rare' || Math.random() < 0.65) {
-      const pool = RELICS.slice(0, 4);
+    // 掉落遗物进入搜打撤行囊（按当前场景匹配可探索遗物！）
+    if (chest.tier === 'rare' || Math.random() < 0.68) {
+      const biomePool = RELICS.filter((r) => !r.bossOnly && (!r.biomes || r.biomes.includes(this.biome.id)));
+      const pool = biomePool.length > 0 ? biomePool : RELICS.filter((r) => !r.bossOnly);
       const relic = pool[Math.floor(Math.random() * pool.length)];
       this.runRelics.push(relic.id);
       this.runCoins += Math.round(relic.value * 0.35 * lootMult);
       this.score += relic.value * 3;
-      this.showToast(`🎁 发现遗物「${relic.icon} ${relic.name}」！`, 2.6);
+      this.showToast(`🎁 发现遗物「${relic.icon} ${relic.name}」(${relic.buffText})！`, 2.8);
       this._spawnText(chest.x, chest.y - 26, `+${relic.name}`, '#F5B841', true);
     } else {
       this._spawnText(chest.x, chest.y - 24, '星露宝箱开启！', '#FFE07A', true);
@@ -855,10 +922,8 @@ export class GameEngine {
       maxLife: 0.55,
     });
 
-    // 点亮祭坛释放净化冲击波击退并重创附近暗雾怪！
     this._damageArea(shrine.x, shrine.y, 240, 68 * this._getDamageMult(), 240, '#7EE8C7');
 
-    // 第 3-1 关夜雾点亮祭坛额外洒出大量经验星露
     if (this.stage?.modifier === 'night_fog') {
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
@@ -874,7 +939,6 @@ export class GameEngine {
       }
     }
 
-    // 全图星露与金币强力吸附！
     for (const item of this.pickups) {
       if (item.type === 'exp' || item.type === 'coin') {
         item.magnetized = true;
@@ -882,20 +946,28 @@ export class GameEngine {
     }
 
     if (this.stage?.modifier === 'night_fog') {
-      this.showToast(`🌙 月光祭坛点亮 (${this.shrinesLit}/${this.stage.goal.shrines})！提灯光圈扩大！`, 2.8);
+      this.showToast(`🌙 祭坛点亮 (${this.shrinesLit}/${this.stage.goal.shrines})！提灯光圈扩大！`, 2.8);
     } else {
       this.showToast('🏮 萤火祭坛点亮！生命恢复 + 净化冲击 + 全图吸星露！', 2.8);
     }
   }
 
   _getDamageMult() {
-    const campBonus = 1 + (this.upgrades.power || 0) * 0.12;
-    return campBonus;
+    return 1 + (this.upgrades.power || 0) * 0.12 + (this.metaBonuses.dmgMult || 0);
+  }
+
+  _getAreaMult() {
+    return 1 + (this.metaBonuses.areaMult || 0);
+  }
+
+  _getAtkSpdMult() {
+    return 1 + (this.metaBonuses.atkSpd || 0);
   }
 
   _rollCrit(baseDmg) {
     const cloverLv = this.player.passives.lucky_clover || 0;
-    const critChance = 0.08 + cloverLv * 0.11;
+    const sakuraCrit = this.stage?.modifier === 'sakura_breeze' ? 0.12 : 0;
+    const critChance = 0.08 + cloverLv * 0.11 + (this.metaBonuses.critRate || 0) + sakuraCrit;
     const critMult = cloverLv >= 2 ? 1.85 : 1.55;
     if (Math.random() < critChance) {
       return { dmg: Math.round(baseDmg * critMult), crit: true };
@@ -953,11 +1025,13 @@ export class GameEngine {
   _updateSkills(dt) {
     const p = this.player;
     const dmgMult = this._getDamageMult();
+    const areaMult = this._getAreaMult();
+    const spdDt = dt * this._getAtkSpdMult();
 
     // 1. 萤火连弹 / 星瀑流光
     const boltLv = p.skills.lumina_bolt || 0;
     if (boltLv > 0) {
-      this.skillTimers.lumina_bolt -= dt;
+      this.skillTimers.lumina_bolt -= spdDt;
       if (this.skillTimers.lumina_bolt <= 0) {
         const evolved = boltLv >= 5;
         const cd = evolved ? 0.24 : Math.max(0.32, 0.56 - (boltLv - 1) * 0.06);
@@ -980,7 +1054,7 @@ export class GameEngine {
             radius: evolved ? 8 : 6,
             dmg,
             pierce: evolved ? 3 : boltLv >= 3 ? 1 : 0,
-            splash: evolved ? 46 : boltLv >= 4 ? 34 : 0,
+            splash: (evolved ? 46 : boltLv >= 4 ? 34 : 0) * areaMult,
             life: 1.25,
             hitIds: new Set(),
             color: evolved ? '#FFD84D' : '#F8C44F',
@@ -995,9 +1069,9 @@ export class GameEngine {
     if (petalLv > 0) {
       const evolved = petalLv >= 5;
       const count = evolved ? 6 : petalLv >= 4 ? 4 : petalLv >= 2 ? 3 : 2;
-      const orbitR = evolved ? 98 : petalLv >= 3 ? 84 : 70;
+      const orbitR = (evolved ? 98 : petalLv >= 3 ? 84 : 70) * areaMult;
       const speed = evolved ? 5.2 : 2.9 + petalLv * 0.42;
-      this.petalAngle += dt * speed;
+      this.petalAngle += spdDt * speed;
       const dmg = (evolved ? 38 : 18 + petalLv * 6) * dmgMult;
 
       for (const [key, t] of this.petalHitMap.entries()) {
@@ -1010,7 +1084,7 @@ export class GameEngine {
         const ang = this.petalAngle + (i / count) * Math.PI * 2;
         const bx = p.x + Math.cos(ang) * orbitR;
         const by = p.y + Math.sin(ang) * orbitR;
-        const bladeR = evolved ? 15 : 12;
+        const bladeR = (evolved ? 15 : 12) * areaMult;
 
         for (const e of targets) {
           if (e.hp <= 0) continue;
@@ -1029,14 +1103,14 @@ export class GameEngine {
     // 3. 落雷松果 / 苍穹雷鸣
     const thunderLv = p.skills.thunder_acorn || 0;
     if (thunderLv > 0) {
-      this.skillTimers.thunder_acorn -= dt;
+      this.skillTimers.thunder_acorn -= spdDt;
       if (this.skillTimers.thunder_acorn <= 0) {
         const evolved = thunderLv >= 5;
         this.skillTimers.thunder_acorn = evolved ? 1.65 : Math.max(1.9, 3.0 - thunderLv * 0.26);
         const strikes = evolved ? 5 : thunderLv >= 4 ? 3 : thunderLv >= 2 ? 2 : 1;
         const targets = this._findNearestEnemies(p.x, p.y, 380, strikes + 3);
         if (targets.length > 0) {
-          const aoer = evolved ? 82 : thunderLv >= 3 ? 68 : 54;
+          const aoer = (evolved ? 82 : thunderLv >= 3 ? 68 : 54) * areaMult;
           const dmg = (evolved ? 64 : 34 + thunderLv * 10) * dmgMult;
           for (let i = 0; i < strikes; i++) {
             const t = targets[i % targets.length];
@@ -1070,7 +1144,7 @@ export class GameEngine {
     // 4. 蒲公英风刃 / 青岚龙卷
     const galeLv = p.skills.dandelion_gale || 0;
     if (galeLv > 0) {
-      this.skillTimers.dandelion_gale -= dt;
+      this.skillTimers.dandelion_gale -= spdDt;
       if (this.skillTimers.dandelion_gale <= 0) {
         const evolved = galeLv >= 5;
         this.skillTimers.dandelion_gale = evolved ? 1.55 : Math.max(1.5, 2.35 - galeLv * 0.2);
@@ -1088,7 +1162,7 @@ export class GameEngine {
             vx: Math.cos(ang) * (evolved ? 380 : 320),
             vy: Math.sin(ang) * (evolved ? 380 : 320),
             angle: ang,
-            radius: evolved ? 26 : galeLv >= 3 ? 21 : 16,
+            radius: (evolved ? 26 : galeLv >= 3 ? 21 : 16) * areaMult,
             dmg,
             pierce: 99,
             slow: 1.4,
@@ -1105,11 +1179,11 @@ export class GameEngine {
     // 5. 霜露法阵 / 极光冰莲
     const frostLv = p.skills.frost_lotus || 0;
     if (frostLv > 0) {
-      this.skillTimers.frost_lotus -= dt;
+      this.skillTimers.frost_lotus -= spdDt;
       if (this.skillTimers.frost_lotus <= 0) {
         const evolved = frostLv >= 5;
         this.skillTimers.frost_lotus = evolved ? 2.4 : Math.max(2.7, 4.1 - frostLv * 0.32);
-        const radius = evolved ? 195 : frostLv >= 2 ? 148 : 118;
+        const radius = (evolved ? 195 : frostLv >= 2 ? 148 : 118) * areaMult;
         const dmg = (evolved ? 56 : 24 + frostLv * 8) * dmgMult;
         const slowTime = evolved ? 3.2 : frostLv >= 3 ? 2.4 : 1.6;
 
@@ -1144,12 +1218,12 @@ export class GameEngine {
     const wispLv = p.skills.sun_wisp || 0;
     if (wispLv > 0) {
       this.wispAngle += dt * 1.9;
-      this.skillTimers.sun_wisp -= dt;
+      this.skillTimers.sun_wisp -= spdDt;
       if (this.skillTimers.sun_wisp <= 0) {
         const evolved = wispLv >= 5;
         this.skillTimers.sun_wisp = evolved ? 0.72 : Math.max(0.82, 1.45 - wispLv * 0.14);
         const wispCount = evolved ? 2 : 1;
-        const targets = this._findNearestEnemies(p.x, p.y, 350, wispCount);
+        const targets = this._findNearestEnemies(p.x, p.y, 350 * Math.max(1, areaMult * 0.95), wispCount);
         const dmg = (evolved ? 42 : 24 + wispLv * 8) * dmgMult;
 
         for (let i = 0; i < wispCount; i++) {
@@ -1295,15 +1369,38 @@ export class GameEngine {
     const lootMult = this.stage?.lootMultiplier || this.biome.lootMultiplier;
 
     if (e.isBoss) {
-      this.bossDefeated = true;
-      this.score += 1200;
-      const relic = RELICS.find((r) => r.id === this.biome.boss.relicId);
+      const isEndless = this.stage?.goal?.type === 'endless';
+      const relicId = e.relicId || this.biome.boss.relicId;
+      const rewardCoins = e.rewardCoins || this.biome.boss.rewardCoins;
+      const rewardShards = e.rewardShards || this.biome.boss.rewardShards;
+      const relic = RELICS.find((r) => r.id === relicId);
       if (relic) this.runRelics.push(relic.id);
-      this.runCoins += Math.round(this.biome.boss.rewardCoins * lootMult);
-      this.runShards += this.biome.boss.rewardShards;
+      this.runCoins += Math.round(rewardCoins * lootMult);
+      this.runShards += rewardShards;
+      this.score += isEndless ? 1000 + this.endlessBossWave * 400 : 1200;
       this._spawnBurst(e.x, e.y, '#FFE47A', 42, 240);
       this._triggerShake(0.35, 10);
       soundEngine.playExtractSuccess();
+
+      if (isEndless) {
+        this.boss = null;
+        this.pickups.push({
+          type: 'berry',
+          x: e.x,
+          y: e.y,
+          vx: 0,
+          vy: 0,
+          value: 45,
+          magnetized: false,
+        });
+        this.showToast(
+          `🏆 击败无尽第 ${this.endlessBossWave} 波领主「${e.name}」！获得 ${relic ? relic.icon + relic.name : '巨额星光币'}！`,
+          3.8
+        );
+        return;
+      }
+
+      this.bossDefeated = true;
       this.showToast(`🏆 击败「${e.name}」！关卡通关！`, 3.2);
       // 稍停0.7秒让玩家看到爆裂动画再进入凯旋结算
       window.setTimeout(() => {
@@ -1407,26 +1504,32 @@ export class GameEngine {
     });
   }
 
-  _spawnBoss() {
+  _spawnBoss(isEndless = false) {
     this.bossSpawned = true;
-    const def = this.biome.boss;
-    const bossHp = Math.round(def.hp * (this.stage?.bossHpScale || 1.0));
+    const def = isEndless
+      ? BIOMES[(Math.max(1, this.endlessBossWave) - 1) % BIOMES.length].boss
+      : this.biome.boss;
+    const waveScale = isEndless ? 1 + (Math.max(1, this.endlessBossWave) - 1) * 0.45 : this.stage?.bossHpScale || 1.0;
+    const bossHp = Math.round(def.hp * waveScale);
     const ang = Math.random() * Math.PI * 2;
     const x = clamp(this.player.x + Math.cos(ang) * 330, 140, WORLD_SIZE - 140);
     const y = clamp(this.player.y + Math.sin(ang) * 330, 140, WORLD_SIZE - 140);
     this.boss = {
-      uid: `boss_${def.id}`,
+      uid: `boss_${def.id}_${this.endlessBossWave}`,
       isBoss: true,
       id: def.id,
       name: def.name,
       title: def.title,
+      relicId: def.relicId,
+      rewardCoins: def.rewardCoins,
+      rewardShards: def.rewardShards,
       x,
       y,
       radius: def.radius,
       hp: bossHp,
       maxHp: bossHp,
       speed: def.speed,
-      damage: 20,
+      damage: isEndless ? Math.round(18 + this.endlessBossWave * 3) : 20,
       color: def.color,
       accent: def.accent,
       knockX: 0,
@@ -1443,7 +1546,12 @@ export class GameEngine {
     };
     soundEngine.playBossWarn();
     this._triggerShake(0.28, 7);
-    this.showToast(`⚠️ 森林领主「${def.name}」苏醒！击败它即可 1.5 倍满载凯旋！`, 4.2);
+    this.showToast(
+      isEndless
+        ? `⚠️ 无尽第 ${this.endlessBossWave} 波领主「${def.name}」降临！击败可获稀有遗物！`
+        : `⚠️ 森林领主「${def.name}」苏醒！击败它即可 1.5 倍满载凯旋！`,
+      4.2
+    );
   }
 
   _updateEnemies(dt) {
@@ -1670,7 +1778,7 @@ export class GameEngine {
   _updatePickups(dt) {
     const p = this.player;
     const magLv = p.passives.magnet_wreath || 0;
-    const pickupR = 94 * (1 + magLv * 0.36);
+    const pickupR = 94 * (1 + magLv * 0.36 + (this.metaBonuses?.magnet || 0));
     const pickupR2 = pickupR * pickupR;
 
     for (let i = this.pickups.length - 1; i >= 0; i--) {
@@ -1695,12 +1803,19 @@ export class GameEngine {
       if (d2 < 24 * 24) {
         this.pickups.splice(i, 1);
         if (it.type === 'exp') {
-          const expBonus = 1 + (magLv >= 4 ? 0.35 : magLv >= 3 ? 0.22 : magLv >= 2 ? 0.12 : 0);
+          const expBonus =
+            1 +
+            (magLv >= 4 ? 0.35 : magLv >= 3 ? 0.22 : magLv >= 2 ? 0.12 : 0) +
+            (this.metaBonuses?.expMult || 0);
           this._gainExp(Math.round(it.value * expBonus));
           soundEngine.playPickup(false);
         } else if (it.type === 'coin') {
           const cloverLv = p.passives.lucky_clover || 0;
-          const greedMult = 1 + (this.upgrades.greed || 0) * 0.12 + cloverLv * 0.14;
+          const greedMult =
+            1 +
+            (this.upgrades.greed || 0) * 0.12 +
+            cloverLv * 0.14 +
+            (this.metaBonuses?.coinMult || 0);
           const amount = Math.max(1, Math.round(it.value * greedMult));
           this.runCoins += amount;
           this.score += amount * 4;
@@ -1856,6 +1971,30 @@ export class GameEngine {
     const g = this.stage?.goal || { type: 'defeat_boss', bossTime: 48 };
     const code = this.stage?.code || '1-1';
 
+    if (g.type === 'endless') {
+      if (this.boss && !this.boss.dead) {
+        return {
+          text: `👑 无尽第 ${this.endlessBossWave} 波领主「${this.boss.name}」来袭！`,
+          ready: true,
+          phaseLabel: `👑 第${this.endlessBossWave}波`,
+        };
+      }
+      if (this.portal) {
+        const nextBossIn = Math.max(0, Math.ceil(this.endlessNextBossTime - this.time));
+        return {
+          text: `∞ 无尽试炼 · 击败 ${this.kills} 只 · 随时可进花阵撤离（下波领主 ${nextBossIn}s）`,
+          ready: true,
+          phaseLabel: '∞ 可撤离',
+        };
+      }
+      const portalIn = Math.max(0, Math.ceil((g.extractInterval || 60) - this.time));
+      return {
+        text: `∞ 星穹无尽试炼 · 击败 ${this.kills} 只 · 归途花阵 ${portalIn}s 后开启`,
+        ready: false,
+        phaseLabel: `花阵 ${portalIn}s`,
+      };
+    }
+
     if (this.portal) {
       return {
         text: `🌸 目标达成！沿边缘箭头站进「归途花阵」即可通关`,
@@ -1937,20 +2076,26 @@ export class GameEngine {
     const rawTotalCoins = Math.round((this.runCoins + relicBonus) * keepRatio);
     const earnedCoins = Math.max(15, rawTotalCoins);
     const keptRelics = outcome === 'defeat' ? [] : [...new Set(this.runRelics)];
+    const isEndless = this.stage?.goal?.type === 'endless';
     const cleared = outcome === 'victory' || outcome === 'extracted';
 
     let stars = 0;
     if (cleared) {
-      stars = 1;
-      const hpRatio = this.player.hp / Math.max(1, this.player.maxHp);
-      if (this.revivesUsed === 0 && hpRatio >= 0.4) stars = 2;
-      const extraChestWin = this.stage?.goal?.type === 'vault_extract' && this.chestsOpened >= (this.stage.goal.chests || 3) + 1;
-      if (this.revivesUsed === 0 && (hpRatio >= 0.68 || extraChestWin)) stars = 3;
+      if (isEndless) {
+        stars = this.time >= 180 ? 3 : this.time >= 120 ? 2 : 1;
+      } else {
+        stars = 1;
+        const hpRatio = this.player.hp / Math.max(1, this.player.maxHp);
+        if (this.revivesUsed === 0 && hpRatio >= 0.4) stars = 2;
+        const extraChestWin = this.stage?.goal?.type === 'vault_extract' && this.chestsOpened >= (this.stage.goal.chests || 3) + 1;
+        if (this.revivesUsed === 0 && (hpRatio >= 0.68 || extraChestWin)) stars = 3;
+      }
     }
 
     return {
       outcome, // victory | extracted | defeat | downed
       cleared,
+      isEndless,
       stars,
       stageId: this.stage.id,
       stageCode: this.stage.code,

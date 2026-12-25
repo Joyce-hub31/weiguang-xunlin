@@ -158,12 +158,18 @@
               <span id="btn-start-label">开始第 1-1 关</span>
             </button>
 
-            <!-- 底部游戏功能栏 -->
+            <!-- 底部 5 格游戏功能栏 -->
             <div class="camp-dock">
               <button id="btn-open-stages" class="dock-btn" type="button">
-                <span id="stages-progress-badge" class="dock-count">1/9</span>
+                <span id="stages-progress-badge" class="dock-count">1/20</span>
                 <span class="dock-ico">🗺️</span>
                 <span>关卡</span>
+              </button>
+              <button id="btn-open-skins" class="dock-btn skins-dock" type="button">
+                <span id="skins-badge" class="dock-count">1阶</span>
+                <span id="skins-dot" class="dock-dot hidden"></span>
+                <span class="dock-ico">🦊</span>
+                <span>幻化</span>
               </button>
               <button id="btn-open-upgrades" class="dock-btn" type="button">
                 <span id="upgrade-dot" class="dock-dot hidden"></span>
@@ -171,7 +177,7 @@
                 <span>天赋</span>
               </button>
               <button id="btn-open-codex" class="dock-btn" type="button">
-                <span id="codex-badge" class="dock-count">0/7</span>
+                <span id="codex-badge" class="dock-count">0/12</span>
                 <span class="dock-ico">📖</span>
                 <span>图鉴</span>
               </button>
@@ -218,8 +224,8 @@
               <div class="guide-step-num">3</div>
               <div class="guide-step-ico">🌸</div>
               <div class="guide-step-body">
-                <div class="guide-step-title">踩「归途花阵」通关解锁下一关</div>
-                <div class="guide-step-desc">达成关卡目标后，林间会绽放绿色「归途花阵」（领主关则是击败 Boss），站进光圈即可带回宝物、拿三星首通奖励并解锁新关卡！</div>
+                <div class="guide-step-title">闯 5 大绝美场景，收图鉴进化九尾狐</div>
+                <div class="guide-step-desc">通关解锁晨露草甸→枫糖秋谷→萤光月湖→绯樱云涧→星穹雪境及无尽模式！收集遗物永久加战力，更能让小狐狸一路进化成双尾花仙、星穹九尾狐神！</div>
               </div>
             </div>
           </div>
@@ -303,12 +309,26 @@
         <div class="modal-card sheet-card stages-sheet">
           <div class="sheet-header">
             <div>
-              <h2>🗺️ 巡林关卡地图</h2>
-              <p id="stages-summary" class="modal-sub">已解锁 1 / 9 关 · 获得 0 / 27 ★</p>
+              <h2>🗺️ 5 大秘境 · 巡林关卡地图</h2>
+              <p id="stages-summary" class="modal-sub">已解锁 1 / 20 关 · 获得 0 / 60 ★</p>
             </div>
             <button class="icon-btn sm close-sheet" data-close="stages-modal" type="button" aria-label="关闭">✕</button>
           </div>
           <div id="stages-list" class="stages-list"></div>
+        </div>
+      </div>
+
+      <!-- ================= 小狐狸 5 阶幻化外观衣橱（实时篝火预览） ================= -->
+      <div id="skins-modal" class="modal-backdrop skins-backdrop hidden" role="dialog" aria-modal="true" aria-label="小狐狸幻化进阶">
+        <div class="modal-card sheet-card skins-sheet">
+          <div class="sheet-header">
+            <div>
+              <h2>🦊 小狐狸幻化进阶</h2>
+              <p id="skins-summary" class="modal-sub">点击任意形态，左侧篝火小狐狸将实时变身预览！</p>
+            </div>
+            <button id="btn-close-skins" class="icon-btn sm" type="button" aria-label="关闭">✕</button>
+          </div>
+          <div id="skins-list" class="skins-list"></div>
         </div>
       </div>
 
@@ -327,16 +347,18 @@
         </div>
       </div>
 
-      <!-- ================= 遗物图鉴抽屉 ================= -->
+      <!-- ================= 遗物图鉴抽屉（含永久战力羁绊） ================= -->
       <div id="codex-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="林间遗物图鉴">
-        <div class="modal-card sheet-card">
+        <div class="modal-card sheet-card codex-sheet">
           <div class="sheet-header">
             <div>
               <h2>📖 林间遗物图鉴</h2>
-              <p id="codex-progress" class="modal-sub">已收集 0 / 7 件珍宝</p>
+              <p id="codex-progress" class="modal-sub">已收集 0 / 12 件珍宝 · 每件永久加属性</p>
             </div>
             <button class="icon-btn sm close-sheet" data-close="codex-modal" type="button" aria-label="关闭">✕</button>
           </div>
+          <div id="codex-buff-summary" class="codex-buff-summary"></div>
+          <div id="codex-milestones" class="codex-milestones"></div>
           <div id="codex-list" class="codex-list"></div>
         </div>
       </div>

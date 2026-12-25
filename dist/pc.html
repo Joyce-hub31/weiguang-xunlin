@@ -826,24 +826,24 @@ button:active:not(:disabled) {
   padding-left: 2px;
 }
 
-/* 底部 4 格游戏功能栏 */
+/* 底部 5 格游戏功能栏 */
 .camp-dock {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
 }
 
 .dock-btn {
   position: relative;
   background: linear-gradient(180deg, #fffaf0 0%, #eedfc0 100%);
-  border: 2.3px solid var(--ink);
-  border-radius: 15px;
-  padding: 9px 4px 8px;
+  border: 2.2px solid var(--ink);
+  border-radius: 14px;
+  padding: 9px 2px 7px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 900;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.82), 0 4px 0 rgba(56, 38, 29, 0.34);
 }
@@ -852,12 +852,16 @@ button:active:not(:disabled) {
   filter: brightness(1.04);
 }
 
+.dock-btn.skins-dock {
+  background: linear-gradient(180deg, #fff4f8 0%, #f7d6e3 100%);
+}
+
 .dock-btn.accent {
   background: linear-gradient(180deg, #fff3c7 0%, #f9d578 100%);
 }
 
 .dock-ico {
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.1;
 }
 
@@ -1161,12 +1165,21 @@ button:active:not(:disabled) {
 }
 
 /* 抽屉式天赋与图鉴 */
+.sheet-card {
+  padding-top: 0;
+}
+
 .sheet-header {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--paper);
+  padding: 15px 0 8px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 
 .sheet-header h2 {
@@ -1258,21 +1271,27 @@ button:active:not(:disabled) {
 
 .global-toast {
   position: absolute;
-  top: calc(58px + env(safe-area-inset-top));
+  top: calc(56px + env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
-  max-width: 88%;
+  width: max-content;
+  max-width: min(90%, 520px);
   background: rgba(52, 35, 25, 0.94);
   color: #fff8e4;
   font-size: 12.5px;
   font-weight: 800;
+  line-height: 1.38;
   padding: 8px 15px;
-  border-radius: 999px;
+  border-radius: 18px;
   border: 1.5px solid rgba(255, 228, 132, 0.55);
   z-index: 50;
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
   box-shadow: 0 8px 24px rgba(32, 22, 14, 0.32);
+}
+
+body[data-mode="pc"] .global-toast {
+  top: 15px;
 }
 
 /* ================= 双端适配：手机竖屏版 vs 电脑横屏版 ================= */
@@ -1742,6 +1761,285 @@ body[data-mode="pc"] .stages-sheet {
   color: #9e5a16;
 }
 
+/* ================= v3.0：5大场景标记、幻化衣橱（实时篝火预览）、图鉴永久战力 ================= */
+
+.world-pip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+  background: rgba(56, 38, 29, 0.1);
+  color: var(--ink-muted);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.world-pip.active {
+  background: #ffe08a;
+  border: 1.4px solid var(--ink);
+  color: var(--ink);
+  transform: scale(1.08);
+}
+
+.chapter-group.endless .chapter-title {
+  background: linear-gradient(90deg, rgba(40, 74, 126, 0.16) 0%, rgba(114, 72, 168, 0.14) 100%);
+  border-radius: 10px;
+  padding: 5px 8px;
+  color: #283f73;
+}
+
+.stage-row.endless-row {
+  background: linear-gradient(135deg, #f3f7ff 0%, #ede7ff 100%);
+  border-color: #46619c;
+}
+
+.stage-row.endless-row.selected {
+  background: linear-gradient(135deg, #e8f3ff 0%, #f4e6ff 100%);
+  border-color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+/* 小狐狸 5 阶幻化衣橱（透明轻遮罩，让篝火小狐狸实时变身展示不被遮挡！） */
+.skins-backdrop {
+  background: rgba(24, 16, 10, 0.16);
+  backdrop-filter: none;
+  align-items: flex-end;
+  padding: 10px;
+}
+
+.skins-sheet {
+  max-height: 45%;
+  padding: 0 13px 14px;
+}
+
+body[data-mode="pc"] .skins-backdrop {
+  align-items: center;
+  justify-content: flex-end;
+  padding: 18px 26px;
+}
+
+body[data-mode="pc"] .skins-sheet {
+  max-width: 470px;
+  max-height: 86%;
+  padding: 0 16px 16px;
+}
+
+.skins-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skin-card {
+  width: 100%;
+  text-align: left;
+  background: var(--paper-soft);
+  border: 2.2px solid rgba(56, 38, 29, 0.28);
+  border-radius: 15px;
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.skin-card:hover {
+  transform: translateY(-1px);
+  background: #fffdf5;
+}
+
+.skin-card.previewing {
+  border-color: #d96c8e;
+  background: #fff7fa;
+  box-shadow: 0 3px 0 rgba(217, 108, 142, 0.45);
+}
+
+.skin-card.equipped {
+  border-color: var(--ink);
+  background: linear-gradient(135deg, #fff9e2 0%, #ffefc2 100%);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.skin-card.locked {
+  background: #f0e7d5;
+}
+
+.skin-card.locked.previewing {
+  background: #fff6f9;
+  border-color: #b45a8c;
+}
+
+.skin-orb {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 2.2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.48);
+}
+
+.skin-tier-pill {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff8dc;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.skin-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.skin-head-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.skin-name {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.skin-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(224, 103, 146, 0.16);
+  color: #9e355c;
+}
+
+.skin-perk {
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #2c7342;
+}
+
+.skin-unlock {
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.skin-action-pill {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 5px 9px;
+  border-radius: 10px;
+  border: 1.8px solid var(--ink);
+  background: #fff9e8;
+  color: var(--ink);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.skin-action-pill.is-equipped {
+  background: #67be79;
+  color: #fffef7;
+}
+
+.skin-action-pill.is-preview {
+  background: #ffe1ef;
+  color: #8c2853;
+  border-color: #b45a8c;
+}
+
+.skin-action-pill.is-locked {
+  background: #e2d8c5;
+  color: #77685b;
+  border-color: rgba(56, 38, 29, 0.35);
+}
+
+/* 图鉴永久战力汇总 + 4阶里程碑羁绊 */
+.codex-sheet {
+  max-width: 520px;
+}
+
+body[data-mode="pc"] .codex-sheet {
+  max-width: 600px;
+}
+
+.codex-buff-summary {
+  background: linear-gradient(135deg, #eef9e8 0%, #fff4cf 100%);
+  border: 2px solid #488a55;
+  border-radius: 13px;
+  padding: 9px 11px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #245732;
+  margin-bottom: 9px;
+  line-height: 1.45;
+}
+
+.codex-milestones {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.milestone-chip {
+  background: var(--paper-soft);
+  border: 1.8px solid rgba(56, 38, 29, 0.24);
+  border-radius: 11px;
+  padding: 6px 8px;
+  font-size: 11px;
+  line-height: 1.32;
+  color: var(--ink-muted);
+}
+
+.milestone-chip.reached {
+  background: linear-gradient(135deg, #fff5cb 0%, #e7f8dc 100%);
+  border-color: #468a53;
+  color: var(--ink);
+}
+
+.milestone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 900;
+  margin-bottom: 2px;
+}
+
+.codex-buff-tag {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(59, 140, 81, 0.16);
+  color: #236939;
+}
+
+.codex-item.unknown .codex-buff-tag {
+  background: rgba(56, 38, 29, 0.1);
+  color: #77685c;
+}
+
+
 
 </style>
 </head>
@@ -1895,12 +2193,18 @@ body[data-mode="pc"] .stages-sheet {
               <span id="btn-start-label">开始第 1-1 关</span>
             </button>
 
-            <!-- 底部游戏功能栏 -->
+            <!-- 底部 5 格游戏功能栏 -->
             <div class="camp-dock">
               <button id="btn-open-stages" class="dock-btn" type="button">
-                <span id="stages-progress-badge" class="dock-count">1/9</span>
+                <span id="stages-progress-badge" class="dock-count">1/20</span>
                 <span class="dock-ico">🗺️</span>
                 <span>关卡</span>
+              </button>
+              <button id="btn-open-skins" class="dock-btn skins-dock" type="button">
+                <span id="skins-badge" class="dock-count">1阶</span>
+                <span id="skins-dot" class="dock-dot hidden"></span>
+                <span class="dock-ico">🦊</span>
+                <span>幻化</span>
               </button>
               <button id="btn-open-upgrades" class="dock-btn" type="button">
                 <span id="upgrade-dot" class="dock-dot hidden"></span>
@@ -1908,7 +2212,7 @@ body[data-mode="pc"] .stages-sheet {
                 <span>天赋</span>
               </button>
               <button id="btn-open-codex" class="dock-btn" type="button">
-                <span id="codex-badge" class="dock-count">0/7</span>
+                <span id="codex-badge" class="dock-count">0/12</span>
                 <span class="dock-ico">📖</span>
                 <span>图鉴</span>
               </button>
@@ -1955,8 +2259,8 @@ body[data-mode="pc"] .stages-sheet {
               <div class="guide-step-num">3</div>
               <div class="guide-step-ico">🌸</div>
               <div class="guide-step-body">
-                <div class="guide-step-title">踩「归途花阵」通关解锁下一关</div>
-                <div class="guide-step-desc">达成关卡目标后，林间会绽放绿色「归途花阵」（领主关则是击败 Boss），站进光圈即可带回宝物、拿三星首通奖励并解锁新关卡！</div>
+                <div class="guide-step-title">闯 5 大绝美场景，收图鉴进化九尾狐</div>
+                <div class="guide-step-desc">通关解锁晨露草甸→枫糖秋谷→萤光月湖→绯樱云涧→星穹雪境及无尽模式！收集遗物永久加战力，更能让小狐狸一路进化成双尾花仙、星穹九尾狐神！</div>
               </div>
             </div>
           </div>
@@ -2040,12 +2344,26 @@ body[data-mode="pc"] .stages-sheet {
         <div class="modal-card sheet-card stages-sheet">
           <div class="sheet-header">
             <div>
-              <h2>🗺️ 巡林关卡地图</h2>
-              <p id="stages-summary" class="modal-sub">已解锁 1 / 9 关 · 获得 0 / 27 ★</p>
+              <h2>🗺️ 5 大秘境 · 巡林关卡地图</h2>
+              <p id="stages-summary" class="modal-sub">已解锁 1 / 20 关 · 获得 0 / 60 ★</p>
             </div>
             <button class="icon-btn sm close-sheet" data-close="stages-modal" type="button" aria-label="关闭">✕</button>
           </div>
           <div id="stages-list" class="stages-list"></div>
+        </div>
+      </div>
+
+      <!-- ================= 小狐狸 5 阶幻化外观衣橱（实时篝火预览） ================= -->
+      <div id="skins-modal" class="modal-backdrop skins-backdrop hidden" role="dialog" aria-modal="true" aria-label="小狐狸幻化进阶">
+        <div class="modal-card sheet-card skins-sheet">
+          <div class="sheet-header">
+            <div>
+              <h2>🦊 小狐狸幻化进阶</h2>
+              <p id="skins-summary" class="modal-sub">点击任意形态，左侧篝火小狐狸将实时变身预览！</p>
+            </div>
+            <button id="btn-close-skins" class="icon-btn sm" type="button" aria-label="关闭">✕</button>
+          </div>
+          <div id="skins-list" class="skins-list"></div>
         </div>
       </div>
 
@@ -2064,16 +2382,18 @@ body[data-mode="pc"] .stages-sheet {
         </div>
       </div>
 
-      <!-- ================= 遗物图鉴抽屉 ================= -->
+      <!-- ================= 遗物图鉴抽屉（含永久战力羁绊） ================= -->
       <div id="codex-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="林间遗物图鉴">
-        <div class="modal-card sheet-card">
+        <div class="modal-card sheet-card codex-sheet">
           <div class="sheet-header">
             <div>
               <h2>📖 林间遗物图鉴</h2>
-              <p id="codex-progress" class="modal-sub">已收集 0 / 7 件珍宝</p>
+              <p id="codex-progress" class="modal-sub">已收集 0 / 12 件珍宝 · 每件永久加属性</p>
             </div>
             <button class="icon-btn sm close-sheet" data-close="codex-modal" type="button" aria-label="关闭">✕</button>
           </div>
+          <div id="codex-buff-summary" class="codex-buff-summary"></div>
+          <div id="codex-milestones" class="codex-milestones"></div>
           <div id="codex-list" class="codex-list"></div>
         </div>
       </div>
@@ -2259,18 +2579,23 @@ const sdk233 = new Platform233Adapter();
 
 /* ===== src/data/gameData.js ===== */
 /**
- * 《微光巡林》游戏配置数据表
- * 涵盖：3大治愈林区、6大主动技能与超武进化、4大被动祝福、敌人与Boss、林间遗物图鉴、营地永久天赋
+ * 《微光巡林》v3.0 核心游戏配置数据表
+ * 涵盖：
+ * - 5 大递进绝美场景（晨露草甸 / 枫糖秋谷 / 萤光月湖 / 绯樱云涧 / 星穹雪境）
+ * - 20 个差异化主线关卡（1-1 ~ 5-4）+ ∞ 星穹无尽试炼
+ * - 12 件带永久属性加成的图鉴遗物 + 4 档收集里程碑羁绊
+ * - 5 阶小狐狸视觉外观进化与专属被动特效
+ * - 6 大主动超武技能 + 4 大被动祝福 + 5 项营地永久天赋
  */
 const WORLD_SIZE = 1800;
 const BIOMES = [
   {
     id: 'meadow',
     name: '晨露草甸',
-    subtitle: '阳光与蒲公英初醒的温柔林地',
+    subtitle: '阳光与蒲公英初醒的林地',
     unlockCost: 0,
-    bossTime: 135, // 2分15秒刷出领主，单局2.5~3分钟黄金节奏
-    extractStartTime: 48, // 48秒后开放首个撤离花阵，随时可“见好就收”
+    bossTime: 45,
+    extractStartTime: 48,
     lootMultiplier: 1.0,
     enemyHpScale: 1.0,
     enemySpdScale: 1.0,
@@ -2292,7 +2617,7 @@ const BIOMES = [
     boss: {
       id: 'moss_golem',
       name: '青苔古树灵',
-      title: '迷雾草甸守卫',
+      title: '晨露草甸守卫',
       hp: 1550,
       speed: 74,
       radius: 46,
@@ -2306,13 +2631,13 @@ const BIOMES = [
   {
     id: 'maple',
     name: '枫糖秋谷',
-    subtitle: '落叶如蜜糖般飘舞的琥珀山谷',
+    subtitle: '红枫如蜜糖般飘舞的琥珀山谷',
     unlockCost: 220,
-    bossTime: 150,
+    bossTime: 48,
     extractStartTime: 52,
     lootMultiplier: 1.5,
-    enemyHpScale: 1.48,
-    enemySpdScale: 1.12,
+    enemyHpScale: 1.42,
+    enemySpdScale: 1.1,
     spawnRate: 1.16,
     palette: {
       groundA: '#F3DFC1',
@@ -2332,27 +2657,27 @@ const BIOMES = [
       id: 'amber_stag',
       name: '琥珀棘冠兽',
       title: '秋谷深处旧神',
-      hp: 2450,
-      speed: 88,
+      hp: 2350,
+      speed: 86,
       radius: 48,
       color: '#C75E38',
       accent: '#FFD06B',
-      rewardCoins: 300,
-      rewardShards: 5,
+      rewardCoins: 280,
+      rewardShards: 4,
       relicId: 'maple_bell',
     },
   },
   {
     id: 'moonlake',
     name: '萤光月湖',
-    subtitle: '青翠月色下萤火轻舞的秘境畔',
+    subtitle: '青翠月色下萤火轻舞的湖畔',
     unlockCost: 520,
-    bossTime: 165,
+    bossTime: 50,
     extractStartTime: 56,
-    lootMultiplier: 2.15,
-    enemyHpScale: 2.05,
-    enemySpdScale: 1.22,
-    spawnRate: 1.32,
+    lootMultiplier: 2.0,
+    enemyHpScale: 1.85,
+    enemySpdScale: 1.18,
+    spawnRate: 1.28,
     palette: {
       groundA: '#244A47',
       groundB: '#1E3F3D',
@@ -2370,15 +2695,93 @@ const BIOMES = [
     boss: {
       id: 'lunar_wisp_king',
       name: '月影星骸枭',
-      title: '秘境迷雾之主',
-      hp: 3600,
-      speed: 96,
+      title: '月湖迷雾之主',
+      hp: 3400,
+      speed: 94,
       radius: 50,
       color: '#2B6E6B',
       accent: '#8CFCE3',
-      rewardCoins: 460,
-      rewardShards: 8,
+      rewardCoins: 420,
+      rewardShards: 6,
       relicId: 'lunar_lantern',
+    },
+  },
+  {
+    id: 'sakura',
+    name: '绯樱云涧',
+    subtitle: '漫天花雨与粉霞翻涌的云端樱林',
+    unlockCost: 900,
+    bossTime: 52,
+    extractStartTime: 54,
+    lootMultiplier: 2.6,
+    enemyHpScale: 2.3,
+    enemySpdScale: 1.24,
+    spawnRate: 1.38,
+    palette: {
+      groundA: '#FBE8EE',
+      groundB: '#F5D6E1',
+      patch: '#EDC2D2',
+      path: '#FFF6F8',
+      treeDark: '#D96B90',
+      treeMid: '#F196B4',
+      treeLight: '#FFD2E2',
+      trunk: '#6E454E',
+      ambientTint: 'rgba(255, 186, 210, 0.11)',
+      particleColor: '#FFAAC6',
+      accent: '#F06292',
+    },
+    enemies: ['acorn_imp', 'mist_owl', 'sakura_spirit', 'petal_golem'],
+    boss: {
+      id: 'sakura_empress',
+      name: '绯樱花神蝶',
+      title: '云涧花雨女皇',
+      hp: 4600,
+      speed: 102,
+      radius: 52,
+      color: '#E66795',
+      accent: '#FFE599',
+      rewardCoins: 580,
+      rewardShards: 8,
+      relicId: 'sakura_fan',
+    },
+  },
+  {
+    id: 'aurora',
+    name: '星穹雪境',
+    subtitle: '流动极光与星辉晶塔闪耀的梦境冰原',
+    unlockCost: 1400,
+    bossTime: 54,
+    extractStartTime: 56,
+    lootMultiplier: 3.3,
+    enemyHpScale: 2.85,
+    enemySpdScale: 1.3,
+    spawnRate: 1.48,
+    palette: {
+      groundA: '#1B2D4E',
+      groundB: '#162644',
+      patch: '#243C66',
+      path: '#314F82',
+      treeDark: '#23597E',
+      treeMid: '#4697C4',
+      treeLight: '#A8EBFF',
+      trunk: '#3B486B',
+      ambientTint: 'rgba(130, 224, 255, 0.09)',
+      particleColor: '#D6F6FF',
+      accent: '#7CEEFF',
+    },
+    enemies: ['mist_owl', 'sakura_spirit', 'frost_wisp', 'star_knight'],
+    boss: {
+      id: 'celestial_phoenix',
+      name: '星穹冰凰',
+      title: '极光星海至尊',
+      hp: 6200,
+      speed: 108,
+      radius: 54,
+      color: '#3B82C4',
+      accent: '#A9F9FF',
+      rewardCoins: 820,
+      rewardShards: 12,
+      relicId: 'star_crown',
     },
   },
 ];
@@ -2415,7 +2818,7 @@ const SKILLS = {
       '环刃数量增至 3 枚，旋转加快',
       '伤害大幅提升，环绕半径扩大',
       '环刃增至 4 枚，命中附带柔风击退',
-      '【超武蜕变】绯樱飓风：6 枚炙热绯樱疾速狂旋，近身者皆散！',
+      '【超武蜕变】绯樱飓风：6 枚巨型绯樱风暴高速护体清场！',
     ],
   },
   thunder_acorn: {
@@ -2423,16 +2826,16 @@ const SKILLS = {
     type: 'active',
     name: '落雷松果',
     evolvedName: '苍穹雷鸣',
-    tag: '范围天雷',
-    color: '#52C498',
+    tag: '天降范围',
+    color: '#E5B82E',
     icon: '⚡',
     maxLevel: 5,
     desc: [
-      '召唤翠金天雷劈向随机敌群，造成范围爆裂',
-      '每次额外劈落 +1 道天雷',
-      '落雷范围扩大 28%，冷却缩短',
-      '每次劈落 3 道天雷，伤害显著增强',
-      '【超武蜕变】苍穹雷鸣：连续 5 道星雷轰鸣，附带麻痹减速！',
+      '每隔数秒召唤金色闪电劈落随机敌人造成范围伤害',
+      '落雷次数增至 2 道，伤害提升',
+      '冷却缩短，闪电余波扩大',
+      '落雷增至 3 道，高频轰击敌群',
+      '【超武蜕变】苍穹雷鸣：连续 5 道翡翠星雷轰击并麻痹减速！',
     ],
   },
   dandelion_gale: {
@@ -2440,16 +2843,16 @@ const SKILLS = {
     type: 'active',
     name: '蒲公英风刃',
     evolvedName: '青岚龙卷',
-    tag: '穿透减速',
-    color: '#73C86B',
+    tag: '穿透波浪',
+    color: '#73C26E',
     icon: '🍃',
     maxLevel: 5,
     desc: [
-      '朝敌群挥出穿透新月风刃，轻柔吹退并减速敌人',
-      '双发风刃夹角齐射，覆盖更宽',
-      '风刃体积与穿透伤害大幅提升',
-      '三连风刃扇形横扫，冷却缩短',
-      '【超武蜕变】青岚龙卷：巨型回旋风刃往返收割全屏！',
+      '沿面朝或最近敌人方向吹出穿透风刃，击退路径怪群',
+      '一次吹出 2 道交错风刃',
+      '风刃体积与射程大幅提升，附带微风减速',
+      '一次吹出 3 道扇形飓风刃',
+      '【超武蜕变】青岚龙卷：巨型贯穿青岚龙卷席卷整条防线！',
     ],
   },
   frost_lotus: {
@@ -2457,16 +2860,16 @@ const SKILLS = {
     type: 'active',
     name: '霜露法阵',
     evolvedName: '极光冰莲',
-    tag: '范围冰冻',
-    color: '#5AC4D8',
+    tag: '控场减速',
+    color: '#5EC2D6',
     icon: '❄️',
     maxLevel: 5,
     desc: [
-      '周身定期绽放霜露光环，冻结减速周围敌人',
-      '法阵扩散范围扩大 25%，伤害提高',
-      '触发间隔缩短，冰缓持续时间延长',
-      '冻结瞬间触发二次霜晶碎裂伤害',
-      '【超武蜕变】极光冰莲：大范围双环极光霜爆，控场清屏兼备！',
+      '以自身为中心绽放霜露光环，冰缓并伤害周围怪物',
+      '法阵半径扩大 25%，伤害提升',
+      '冰缓时长延长，冷却缩短',
+      '范围伤害显著提升，轻松拉扯怪潮',
+      '【超武蜕变】极光冰莲：双重极光冲击波冻结全屏近敌！',
     ],
   },
   sun_wisp: {
@@ -2474,135 +2877,131 @@ const SKILLS = {
     type: 'active',
     name: '暖阳星灵',
     evolvedName: '双子星灵',
-    tag: '浮游射线',
-    color: '#FF9E4F',
+    tag: '随行浮游',
+    color: '#F28E43',
     icon: '☀️',
     maxLevel: 5,
     desc: [
-      '唤醒一只环绕跟随的暖阳星灵，周期发射炙热光束',
-      '射线伤害提升 35%，锁定频率加快',
-      '光束宽度增加并贯穿直线上的敌人',
-      '触发高频连射，额外附带灼烧余烬',
-      '【超武蜕变】双子星灵：召唤第二只星灵同步交叉扫射！',
+      '召唤 1 只暖阳小星灵伴飞，自动用光束点射近敌',
+      '星灵射速提升 22%，伤害提高',
+      '光束附带灼烧溅射范围',
+      '大幅提升星灵单发威力与射程',
+      '【超武蜕变】双子星灵：两只太阳星灵同步发射炽热双束！',
     ],
   },
 
-  // === 4 大被动祝福 ===
+  // === 4 大被动林间祝福 ===
   swift_paws: {
     id: 'swift_paws',
     type: 'passive',
     name: '疾风绒靴',
-    tag: '敏捷移速',
-    color: '#7BB661',
+    tag: '移速冲刺',
+    color: '#6BB87B',
     icon: '🐾',
     maxLevel: 4,
     desc: [
-      '移动速度 +14%，微光冲刺冷却缩短 12%',
-      '移动速度再 +12%，冲刺距离更远',
-      '移动速度再 +12%，冲刺结束产生震波',
-      '身轻如燕：总移速 +48%，冲刺冷却极短',
+      '移动速度 +12%，微光冲刺冷却缩短 12%',
+      '移动速度 +24%，冲刺冷却缩短 24%',
+      '移动速度 +36%，冲刺结束释放小范围震波',
+      '移动速度 +48%，林间踏风如履平地！',
     ],
   },
   magnet_wreath: {
     id: 'magnet_wreath',
     type: 'passive',
-    name: '磁石花环',
-    tag: '拾取范围',
-    color: '#E7A93B',
-    icon: '🌼',
+    name: '星露花环',
+    tag: '拾取经验',
+    color: '#5AC4A8',
+    icon: '🌿',
     maxLevel: 4,
     desc: [
-      '星露与金币吸附范围 +40%',
-      '吸附范围再 +35%，经验获取 +12%',
-      '吸附范围再 +35%，经验获取 +22%',
-      '全图引力：超大吸附范围且经验获取 +35%',
+      '星露与金币吸附范围 +35%',
+      '吸附范围 +70%，经验获取 +12%',
+      '吸附范围 +110%，经验获取 +22%',
+      '超大范围吸附，经验获取 +35%！',
     ],
   },
   honey_heart: {
     id: 'honey_heart',
     type: 'passive',
     name: '蜜露心果',
-    tag: '回复生存',
-    color: '#E86E7A',
+    tag: '续航回血',
+    color: '#E66E78',
     icon: '🍓',
     maxLevel: 4,
     desc: [
-      '最大生命 +25，立即回复 35 点生命',
-      '最大生命 +25，每 6 秒缓慢回复 4 点生命',
-      '最大生命 +30，每 5 秒回复 6 点生命',
-      '生机满溢：高额生命上限与持续再生',
+      '生命上限 +25 并立刻恢复 35 生命',
+      '生命上限 +50，每 6 秒自动回复 4 点生命',
+      '生命上限 +80，每 5 秒回复 6 点生命',
+      '生命上限 +115，强效续航无惧持久战！',
     ],
   },
   lucky_clover: {
     id: 'lucky_clover',
     type: 'passive',
-    name: '幸运四叶草',
+    name: '四叶幸运草',
     tag: '暴击寻宝',
-    color: '#4CA97D',
+    color: '#F2B84B',
     icon: '🍀',
     maxLevel: 4,
     desc: [
-      '暴击率 +12%，星光币掉落 +15%',
-      '暴击率 +10%，暴击伤害升至 1.85 倍',
-      '暴击率 +10%，星光币掉落 +30%',
-      '林间锦鲤：超高暴击率与丰厚寻宝收益',
+      '全技能暴击率 +11%，星光币掉落 +14%',
+      '暴击率 +22%，暴击伤害提升至 1.85 倍',
+      '暴击率 +33%，星光币掉落 +42%',
+      '暴击率 +44%，满屏金字暴击与丰厚收益！',
     ],
   },
 };
 const ENEMY_TYPES = {
   slime: {
     id: 'slime',
-    name: '绒雾史莱姆',
+    name: '雾苔团子',
     hp: 34,
     speed: 62,
-    damage: 10,
-    radius: 16,
-    exp: 10,
+    damage: 9,
+    radius: 15,
+    exp: 12,
     coins: 2,
-    color: '#6C8A78',
-    belly: '#A8C7B2',
-    desc: '在草丛里慢悠悠蹦跳的软萌小雾团。',
+    color: '#637C73',
+    belly: '#A8C7B4',
   },
   puff: {
     id: 'puff',
-    name: '迷糊孢子球',
-    hp: 24,
-    speed: 98,
-    damage: 9,
+    name: '绒球孢子',
+    hp: 26,
+    speed: 102,
+    damage: 11,
     radius: 13,
-    exp: 12,
+    exp: 14,
     coins: 3,
-    color: '#B9786C',
-    belly: '#F0BFB0',
-    desc: '轻飘飘的迅捷小孢子，最喜欢成群结队。',
+    color: '#8E6C88',
+    belly: '#E3C2DB',
   },
   beetle: {
     id: 'beetle',
-    name: '荆棘壳甲虫',
+    name: '松果甲虫',
     hp: 78,
     speed: 52,
     damage: 15,
     radius: 20,
-    exp: 22,
+    exp: 24,
     coins: 5,
-    color: '#5B6270',
-    belly: '#9EA8B8',
-    desc: '背着厚厚松果壳的稳重家伙，血量较厚。',
+    color: '#735340',
+    belly: '#C79B74',
   },
   acorn_imp: {
     id: 'acorn_imp',
-    name: '调皮橡果灵',
-    hp: 56,
-    speed: 82,
+    name: '橡果小鬼',
+    hp: 54,
+    speed: 74,
     damage: 13,
     radius: 16,
-    exp: 24,
-    coins: 6,
+    exp: 22,
+    coins: 5,
     ranged: true,
-    shootInterval: 3.1,
-    color: '#A96B3D',
-    belly: '#E3B079',
-    desc: '会停在远处投掷小橡果弹的捣蛋鬼。',
+    shootInterval: 2.9,
+    color: '#A15E3B',
+    belly: '#F0C08B',
   },
   mist_owl: {
     id: 'mist_owl',
@@ -2617,9 +3016,62 @@ const ENEMY_TYPES = {
     shootInterval: 2.5,
     color: '#3E6A75',
     belly: '#94CFD4',
-    desc: '穿梭于月湖迷雾中的敏捷精灵，会发射雾羽弹。',
+  },
+  sakura_spirit: {
+    id: 'sakura_spirit',
+    name: '绯樱灵蝶',
+    hp: 108,
+    speed: 112,
+    damage: 18,
+    radius: 16,
+    exp: 38,
+    coins: 10,
+    ranged: true,
+    shootInterval: 2.4,
+    color: '#E06B98',
+    belly: '#FFD6E6',
+  },
+  petal_golem: {
+    id: 'petal_golem',
+    name: '云岫花傀',
+    hp: 165,
+    speed: 62,
+    damage: 21,
+    radius: 22,
+    exp: 46,
+    coins: 12,
+    color: '#B56384',
+    belly: '#F8D4E2',
+  },
+  frost_wisp: {
+    id: 'frost_wisp',
+    name: '星霜雪灵',
+    hp: 132,
+    speed: 98,
+    damage: 21,
+    radius: 17,
+    exp: 48,
+    coins: 13,
+    ranged: true,
+    shootInterval: 2.25,
+    color: '#46A4D4',
+    belly: '#D4F6FF',
+  },
+  star_knight: {
+    id: 'star_knight',
+    name: '星穹晶卫',
+    hp: 220,
+    speed: 68,
+    damage: 24,
+    radius: 23,
+    exp: 58,
+    coins: 16,
+    color: '#365894',
+    belly: '#9EE9FF',
   },
 };
+
+// === 12 件带永久战力加成的林间遗物图鉴 ===
 const RELICS = [
   {
     id: 'dew_bottle',
@@ -2627,7 +3079,10 @@ const RELICS = [
     icon: '🫧',
     rarity: '普通',
     value: 35,
-    desc: '盛着清晨第一滴林间露水，晃动时会发出风铃般的微响。',
+    biomes: ['meadow', 'maple', 'moonlake', 'sakura', 'aurora'],
+    buffText: '经验获取 +10%',
+    buff: { expMult: 0.1 },
+    desc: '盛着清晨第一滴林间露水，摇晃时会发出风铃般的微响。',
   },
   {
     id: 'honey_comb',
@@ -2635,7 +3090,10 @@ const RELICS = [
     icon: '🍯',
     rarity: '稀有',
     value: 60,
-    desc: '小熊偷偷藏在树洞里的暖香花蜜，闻起来就能恢复元气。',
+    biomes: ['meadow', 'maple', 'moonlake', 'sakura', 'aurora'],
+    buffText: '生命上限 +20',
+    buff: { maxHp: 20 },
+    desc: '小熊偷偷藏在树洞里的暖香花蜜，常伴身旁元气满满。',
   },
   {
     id: 'leaf_ocarina',
@@ -2643,6 +3101,9 @@ const RELICS = [
     icon: '🎵',
     rarity: '稀有',
     value: 75,
+    biomes: ['meadow', 'maple', 'moonlake', 'sakura', 'aurora'],
+    buffText: '移动速度 +6%',
+    buff: { moveSpd: 0.06 },
     desc: '轻吹一口便能召来林间微风的旧时乐器。',
   },
   {
@@ -2651,7 +3112,43 @@ const RELICS = [
     icon: '🧭',
     rarity: '珍稀',
     value: 110,
+    biomes: ['meadow', 'maple', 'moonlake', 'sakura', 'aurora'],
+    buffText: '拾取吸铁范围 +22%',
+    buff: { magnet: 0.22 },
     desc: '指针永远指向温暖营地的黄铜罗盘，迷雾里绝不迷路。',
+  },
+  {
+    id: 'maple_brooch',
+    name: '枫糖叶扣',
+    icon: '🍁',
+    rarity: '稀有',
+    value: 95,
+    biomes: ['maple', 'moonlake', 'sakura', 'aurora'],
+    buffText: '星光币收益 +12%',
+    buff: { coinMult: 0.12 },
+    desc: '用秋谷第一片落枫封存的琥珀胸针，招来满满财运。',
+  },
+  {
+    id: 'sakura_hairpin',
+    name: '绯樱玉簪',
+    icon: '🌺',
+    rarity: '珍稀',
+    value: 145,
+    biomes: ['moonlake', 'sakura', 'aurora'],
+    buffText: '冲刺冷却 -10%',
+    buff: { dashCd: 0.1 },
+    desc: '云涧花雨凝结而成的绯红发簪，令步履轻盈如燕。',
+  },
+  {
+    id: 'aurora_prism',
+    name: '极光棱镜',
+    icon: '🔮',
+    rarity: '珍稀',
+    value: 190,
+    biomes: ['sakura', 'aurora'],
+    buffText: '技能攻击范围 +12%',
+    buff: { areaMult: 0.12 },
+    desc: '折射星穹七彩极光的水晶棱镜，放大所有星光法术。',
   },
   {
     id: 'sun_amber',
@@ -2659,6 +3156,9 @@ const RELICS = [
     icon: '🔶',
     rarity: '传说',
     value: 160,
+    bossOnly: true,
+    buffText: '全技能伤害 +12%',
+    buff: { dmgMult: 0.12 },
     desc: '击败青苔古树灵获得的珍宝，封印着一缕千年晨光。',
   },
   {
@@ -2667,15 +3167,200 @@ const RELICS = [
     icon: '🔔',
     rarity: '传说',
     value: 220,
+    bossOnly: true,
+    buffText: '全技能暴击率 +8%',
+    buff: { critRate: 0.08 },
     desc: '秋谷旧神的信物，微风拂过时会落下温暖星火。',
   },
   {
     id: 'lunar_lantern',
     name: '月湖琉璃灯',
     icon: '🏮',
-    rarity: '神话',
-    value: 320,
+    rarity: '传说',
+    value: 300,
+    bossOnly: true,
+    buffText: '开局护盾 +1',
+    buff: { shield: 1 },
     desc: '月影星骸枭守护的永恒灯火，能驱散一切迷雾。',
+  },
+  {
+    id: 'sakura_fan',
+    name: '绯樱云扇',
+    icon: '🪭',
+    rarity: '神话',
+    value: 380,
+    bossOnly: true,
+    buffText: '全技能攻速 +10%',
+    buff: { atkSpd: 0.1 },
+    desc: '绯樱花神蝶留下的仙扇，轻挥即唤来漫天绯色疾风。',
+  },
+  {
+    id: 'star_crown',
+    name: '星穹冰凰羽',
+    icon: '👑',
+    rarity: '神话',
+    value: 520,
+    bossOnly: true,
+    buffText: '全伤害 +18% · 自动回血 +6/8s',
+    buff: { dmgMult: 0.18, regen: 6 },
+    desc: '星穹冰凰赐予的至高羽冠，辉映永夜星海。',
+  },
+];
+
+// === 图鉴收集里程碑羁绊（越收越牛 + 解锁高阶外观） ===
+const CODEX_MILESTONES = [
+  {
+    count: 3,
+    name: '林野共鸣',
+    desc: '全技能伤害 +8% · 解锁【枫林游侠狐】',
+    buff: { dmgMult: 0.08 },
+  },
+  {
+    count: 6,
+    name: '月华庇佑',
+    desc: '生命 +35 · 经验 +12% · 解锁【月华灵狐】',
+    buff: { maxHp: 35, expMult: 0.12 },
+  },
+  {
+    count: 9,
+    name: '绯樱仙韵',
+    desc: '暴击率 +10% · 移速 +8% · 解锁【绯樱双尾仙狐】',
+    buff: { critRate: 0.1, moveSpd: 0.08 },
+  },
+  {
+    count: 12,
+    name: '星穹全鉴',
+    desc: '全伤害 +20% · 开局多 1 技能 · 解锁【星穹九尾狐神】',
+    buff: { dmgMult: 0.2, bonusLevelUp: 1 },
+  },
+];
+
+// === 5 阶小狐狸视觉外观进化 + 专属被动 ===
+const FOX_FORMS = [
+  {
+    id: 'ranger',
+    tier: 1,
+    name: '见习巡林狐',
+    title: '一阶 · 初入林野',
+    badge: '初始形态',
+    unlockText: '初始解锁',
+    perkText: '轻盈均衡的森林提灯使者',
+    palette: {
+      furMain: '#F28C3C',
+      furDark: '#D96A24',
+      furTip: '#FFF6E6',
+      earTip: '#3B2A22',
+      cloak: '#3F8A5A',
+      scarf: '#F7C84E',
+      lantern: '#FFE47A',
+      glow: 'rgba(255, 232, 148, 0.36)',
+      trailColor: '#FFE58F',
+    },
+    tails: 1,
+    headgear: 'none',
+    halo: false,
+    buff: {},
+    isUnlocked: () => true,
+  },
+  {
+    id: 'maple_ranger',
+    tier: 2,
+    name: '枫林游侠狐',
+    title: '二阶 · 绯红游侠',
+    badge: '🍁 落叶拖尾',
+    unlockText: '通关 1-4 或收集 3 件遗物解锁',
+    perkText: '全伤害 +10% · 移速 +6%',
+    palette: {
+      furMain: '#F58235',
+      furDark: '#C84C1E',
+      furTip: '#FFF3DA',
+      earTip: '#4A2014',
+      cloak: '#C84B31',
+      scarf: '#FFD166',
+      lantern: '#FFBC47',
+      glow: 'rgba(255, 196, 102, 0.42)',
+      trailColor: '#FF984F',
+    },
+    tails: 1,
+    headgear: 'maple_leaf',
+    halo: false,
+    buff: { dmgMult: 0.1, moveSpd: 0.06 },
+    isUnlocked: (save) => (save.stageStars['1-4'] || 0) > 0 || save.discoveredRelics.length >= 3,
+  },
+  {
+    id: 'lunar_spirit',
+    tier: 3,
+    name: '月华灵狐',
+    title: '三阶 · 萤月守望',
+    badge: '🌙 弯月额纹',
+    unlockText: '通关 2-4 或收集 6 件遗物解锁',
+    perkText: '生命 +30 · 技能范围 +12% · 护盾 +1',
+    palette: {
+      furMain: '#E8A87C',
+      furDark: '#B87A56',
+      furTip: '#F2FFFF',
+      earTip: '#244A5C',
+      cloak: '#2B6E82',
+      scarf: '#9CFCE4',
+      lantern: '#8CFCE3',
+      glow: 'rgba(130, 248, 224, 0.46)',
+      trailColor: '#8CFCE3',
+    },
+    tails: 1,
+    headgear: 'crescent',
+    halo: false,
+    buff: { maxHp: 30, areaMult: 0.12, shield: 1 },
+    isUnlocked: (save) => (save.stageStars['2-4'] || 0) > 0 || save.discoveredRelics.length >= 6,
+  },
+  {
+    id: 'sakura_twin',
+    tier: 4,
+    name: '绯樱双尾仙狐',
+    title: '四阶 · 双尾花仙',
+    badge: '🌸 蓬松双尾',
+    unlockText: '通关 3-4 或收集 9 件遗物解锁',
+    perkText: '攻速 +12% · 暴击 +10% · 自带花瓣护身',
+    palette: {
+      furMain: '#F8A1B4',
+      furDark: '#D96B8C',
+      furTip: '#FFF7FA',
+      earTip: '#8A3352',
+      cloak: '#E06792',
+      scarf: '#FFE499',
+      lantern: '#FFB5D0',
+      glow: 'rgba(255, 174, 206, 0.5)',
+      trailColor: '#FFA6C6',
+    },
+    tails: 2,
+    headgear: 'sakura_crown',
+    halo: false,
+    buff: { atkSpd: 0.12, critRate: 0.1, startPetal: 1 },
+    isUnlocked: (save) => (save.stageStars['3-4'] || 0) > 0 || save.discoveredRelics.length >= 9,
+  },
+  {
+    id: 'celestial_kitsune',
+    tier: 5,
+    name: '星穹九尾狐神',
+    title: '五阶 · 极光至尊',
+    badge: '🌌 星辉光冕',
+    unlockText: '通关 5-4 或集齐 12 件遗物解锁',
+    perkText: '全伤害 +22% · 暴击 +12% · 开局萤火Lv2 + 星灵',
+    palette: {
+      furMain: '#FFF4E8',
+      furDark: '#D6E4FF',
+      furTip: '#A2F3FF',
+      earTip: '#4A6FA5',
+      cloak: '#3B5998',
+      scarf: '#FFE27A',
+      lantern: '#9EF7FF',
+      glow: 'rgba(158, 240, 255, 0.56)',
+      trailColor: '#A4F4FF',
+    },
+    tails: 5,
+    headgear: 'star_halo',
+    halo: true,
+    buff: { dmgMult: 0.22, critRate: 0.12, startBoltLv: 2, startWisp: 1 },
+    isUnlocked: (save) => (save.stageStars['5-4'] || 0) > 0 || save.discoveredRelics.length >= 12,
   },
 ];
 const CAMP_UPGRADES = [
@@ -2683,7 +3368,7 @@ const CAMP_UPGRADES = [
     id: 'power',
     name: '提灯灵力',
     icon: '🔥',
-    maxLevel: 8,
+    maxLevel: 10,
     baseCost: 45,
     costStep: 38,
     bonusText: (lv) => `全技能伤害 +${lv * 12}%`,
@@ -2692,16 +3377,16 @@ const CAMP_UPGRADES = [
     id: 'vitality',
     name: '暖巢体魄',
     icon: '💚',
-    maxLevel: 8,
+    maxLevel: 10,
     baseCost: 40,
     costStep: 34,
-    bonusText: (lv) => `初始生命上限 +${lv * 18}`,
+    bonusText: (lv) => `初始生命上限 +${lv * 20}`,
   },
   {
     id: 'agility',
     name: '林间轻步',
     icon: '👟',
-    maxLevel: 6,
+    maxLevel: 8,
     baseCost: 50,
     costStep: 42,
     bonusText: (lv) => `基础移动速度 +${lv * 5}%`,
@@ -2710,7 +3395,7 @@ const CAMP_UPGRADES = [
     id: 'greed',
     name: '拾荒行囊',
     icon: '🎒',
-    maxLevel: 6,
+    maxLevel: 8,
     baseCost: 55,
     costStep: 48,
     bonusText: (lv) => `星光币与撤离收益 +${lv * 12}%`,
@@ -2725,7 +3410,10 @@ const CAMP_UPGRADES = [
     bonusText: (lv) => `每局开局自带 ${lv} 层免伤护盾`,
   },
 ];
+
+// === 5 大章节 × 4 关 = 20 个差异化主线关卡 + ∞ 星穹无尽试炼 ===
 const STAGES = [
+  // ---- 第一章：晨露草甸 ----
   {
     id: '1-1',
     code: '1-1',
@@ -2739,7 +3427,7 @@ const STAGES = [
     modifier: 'starter_skill',
     modifierDesc: '开局自带【花瓣环刃】护身，轻松上手',
     enemyPool: ['slime', 'puff'],
-    enemyHpScale: 0.86,
+    enemyHpScale: 0.85,
     enemySpdScale: 0.94,
     spawnRate: 0.95,
     lootMultiplier: 1.0,
@@ -2759,9 +3447,9 @@ const STAGES = [
     modifier: 'fast_dash',
     modifierDesc: '冲刺冷却缩短 30%，点亮祭坛爆发净化光波',
     enemyPool: ['slime', 'puff', 'beetle'],
-    enemyHpScale: 1.04,
+    enemyHpScale: 1.0,
     enemySpdScale: 1.0,
-    spawnRate: 1.05,
+    spawnRate: 1.04,
     lootMultiplier: 1.15,
     firstClearCoins: 110,
     firstClearShards: 1,
@@ -2772,21 +3460,43 @@ const STAGES = [
     chapter: 1,
     chapterName: '第一章 · 晨露草甸',
     biomeId: 'meadow',
+    name: '蒲公英狂风',
+    tag: '🍃 附赠风刃',
+    goalText: '坚持 60 秒 · 击败 32 怪',
+    goal: { type: 'survive_horde', duration: 60, kills: 32 },
+    modifier: 'gale_blessing',
+    modifierDesc: '开局附赠【蒲公英风刃】，迎击草甸怪潮',
+    enemyPool: ['slime', 'puff', 'beetle'],
+    enemyHpScale: 1.1,
+    enemySpdScale: 1.03,
+    spawnRate: 1.16,
+    lootMultiplier: 1.25,
+    firstClearCoins: 130,
+    firstClearShards: 2,
+  },
+  {
+    id: '1-4',
+    code: '1-4',
+    chapter: 1,
+    chapterName: '第一章 · 晨露草甸',
+    biomeId: 'meadow',
     name: '古树守卫',
-    tag: '👑 章节领主',
+    tag: '👑 第一章领主',
     goalText: '击败领主「青苔古树灵」',
     goal: { type: 'defeat_boss', bossTime: 42 },
     modifier: 'boss_duel',
-    modifierDesc: '42 秒后青苔古树灵降临，击败解锁第二章',
+    modifierDesc: '42 秒领主降临，通关解锁枫糖秋谷、无尽试炼与二阶形态！',
     enemyPool: ['slime', 'puff', 'beetle'],
     enemyHpScale: 1.18,
-    enemySpdScale: 1.04,
-    spawnRate: 1.12,
+    enemySpdScale: 1.05,
+    spawnRate: 1.14,
     bossHpScale: 0.88,
-    lootMultiplier: 1.35,
-    firstClearCoins: 160,
+    lootMultiplier: 1.4,
+    firstClearCoins: 180,
     firstClearShards: 2,
   },
+
+  // ---- 第二章：枫糖秋谷 ----
   {
     id: '2-1',
     code: '2-1',
@@ -2794,17 +3504,17 @@ const STAGES = [
     chapterName: '第二章 · 枫糖秋谷',
     biomeId: 'maple',
     name: '枫叶急袭',
-    tag: '🍂 狂潮割草',
-    goalText: '坚持 70 秒 · 击败 45 怪',
-    goal: { type: 'survive_horde', duration: 70, kills: 45 },
+    tag: '🍂 经验狂潮',
+    goalText: '坚持 68 秒 · 击败 45 怪',
+    goal: { type: 'survive_horde', duration: 68, kills: 45 },
     modifier: 'xp_rush',
     modifierDesc: '经验获取 +45%、怪潮密集，爽快超武割草',
     enemyPool: ['slime', 'puff', 'beetle', 'acorn_imp'],
     enemyHpScale: 1.3,
     enemySpdScale: 1.08,
-    spawnRate: 1.34,
-    lootMultiplier: 1.5,
-    firstClearCoins: 150,
+    spawnRate: 1.32,
+    lootMultiplier: 1.55,
+    firstClearCoins: 160,
     firstClearShards: 2,
   },
   {
@@ -2820,10 +3530,10 @@ const STAGES = [
     modifier: 'bullet_bounty',
     modifierDesc: '远程橡果小鬼成群出没，击杀金币翻倍',
     enemyPool: ['acorn_imp', 'acorn_imp', 'beetle', 'puff'],
-    enemyHpScale: 1.44,
+    enemyHpScale: 1.42,
     enemySpdScale: 1.12,
     spawnRate: 1.18,
-    lootMultiplier: 1.75,
+    lootMultiplier: 1.7,
     firstClearCoins: 190,
     firstClearShards: 2,
   },
@@ -2833,21 +3543,43 @@ const STAGES = [
     chapter: 2,
     chapterName: '第二章 · 枫糖秋谷',
     biomeId: 'maple',
-    name: '琥珀棘冠',
-    tag: '👑 章节领主',
-    goalText: '击败领主「琥珀棘冠兽」',
-    goal: { type: 'defeat_boss', bossTime: 48 },
-    modifier: 'shield_duel',
-    modifierDesc: '开局额外获赠 1 层护盾，48 秒迎战秋谷领主',
+    name: '蜜糖寻踪',
+    tag: '🍯 限时金箱',
+    goalText: '85 秒内开 3 金箱并撤离',
+    goal: { type: 'vault_extract', chests: 3, timeLimit: 85 },
+    modifier: 'golden_vault',
+    modifierDesc: '全图均为秋谷金箱，赶在倒计时前满载撤离',
     enemyPool: ['puff', 'beetle', 'acorn_imp'],
-    enemyHpScale: 1.58,
+    enemyHpScale: 1.5,
+    enemySpdScale: 1.14,
+    spawnRate: 1.24,
+    lootMultiplier: 1.85,
+    firstClearCoins: 220,
+    firstClearShards: 3,
+  },
+  {
+    id: '2-4',
+    code: '2-4',
+    chapter: 2,
+    chapterName: '第二章 · 枫糖秋谷',
+    biomeId: 'maple',
+    name: '琥珀棘冠',
+    tag: '👑 第二章领主',
+    goalText: '击败领主「琥珀棘冠兽」',
+    goal: { type: 'defeat_boss', bossTime: 46 },
+    modifier: 'shield_duel',
+    modifierDesc: '开局赠 1 层护盾，击败解锁萤光月湖与三阶【月华灵狐】！',
+    enemyPool: ['puff', 'beetle', 'acorn_imp'],
+    enemyHpScale: 1.6,
     enemySpdScale: 1.15,
     spawnRate: 1.24,
     bossHpScale: 0.94,
-    lootMultiplier: 1.9,
+    lootMultiplier: 2.0,
     firstClearCoins: 260,
     firstClearShards: 3,
   },
+
+  // ---- 第三章：萤光月湖 ----
   {
     id: '3-1',
     code: '3-1',
@@ -2856,16 +3588,16 @@ const STAGES = [
     biomeId: 'moonlake',
     name: '月夜点灯',
     tag: '🌙 提灯驱雾',
-    goalText: '点亮 3 座祭坛 · 击败 45 怪',
-    goal: { type: 'light_shrines', shrines: 3, kills: 45 },
+    goalText: '点亮 3 座祭坛 · 击败 42 怪',
+    goal: { type: 'light_shrines', shrines: 3, kills: 42 },
     modifier: 'night_fog',
-    modifierDesc: '夜雾笼罩月湖，每点亮一座祭坛即永久扩大光圈',
+    modifierDesc: '月夜迷雾笼罩，每点亮一座祭坛即永久扩大视野光圈',
     enemyPool: ['puff', 'beetle', 'acorn_imp', 'mist_owl'],
-    enemyHpScale: 1.82,
+    enemyHpScale: 1.78,
     enemySpdScale: 1.18,
     spawnRate: 1.26,
-    lootMultiplier: 2.1,
-    firstClearCoins: 240,
+    lootMultiplier: 2.15,
+    firstClearCoins: 250,
     firstClearShards: 3,
   },
   {
@@ -2874,19 +3606,19 @@ const STAGES = [
     chapter: 3,
     chapterName: '第三章 · 萤光月湖',
     biomeId: 'moonlake',
-    name: '星陨宝库',
-    tag: '💎 全金箱搜打撤',
-    goalText: '95 秒内开 3 金箱并撤离',
-    goal: { type: 'vault_extract', chests: 3, timeLimit: 95 },
-    modifier: 'golden_vault',
-    modifierDesc: '全图均为珍稀金箱、25 秒开启花阵，限时带宝撤离',
-    enemyPool: ['beetle', 'acorn_imp', 'mist_owl'],
-    enemyHpScale: 1.98,
-    enemySpdScale: 1.22,
-    spawnRate: 1.32,
-    lootMultiplier: 2.45,
-    firstClearCoins: 300,
-    firstClearShards: 4,
+    name: '雾枭夜袭',
+    tag: '⚡ 落雷加护',
+    goalText: '坚持 75 秒 · 击败 55 怪',
+    goal: { type: 'survive_horde', duration: 75, kills: 55 },
+    modifier: 'thunder_blessing',
+    modifierDesc: '开局附赠【落雷松果】，轰击夜雾小枭群',
+    enemyPool: ['mist_owl', 'acorn_imp', 'beetle', 'puff'],
+    enemyHpScale: 1.9,
+    enemySpdScale: 1.2,
+    spawnRate: 1.34,
+    lootMultiplier: 2.3,
+    firstClearCoins: 280,
+    firstClearShards: 3,
   },
   {
     id: '3-3',
@@ -2894,26 +3626,292 @@ const STAGES = [
     chapter: 3,
     chapterName: '第三章 · 萤光月湖',
     biomeId: 'moonlake',
-    name: '终幕星骸',
-    tag: '✨ 双技能决战',
-    goalText: '击败终幕领主「月影星骸枭」',
-    goal: { type: 'defeat_boss', bossTime: 52 },
-    modifier: 'double_starter',
-    modifierDesc: '开局连选 2 项技能构筑流派，52 秒终极领主降临',
+    name: '星陨宝库',
+    tag: '💎 全金箱搜打撤',
+    goalText: '95 秒内开 3 金箱并撤离',
+    goal: { type: 'vault_extract', chests: 3, timeLimit: 95 },
+    modifier: 'golden_vault',
+    modifierDesc: '高风险全金箱宝库，倒计时前带走海量珍宝',
+    enemyPool: ['beetle', 'acorn_imp', 'mist_owl'],
+    enemyHpScale: 2.0,
+    enemySpdScale: 1.22,
+    spawnRate: 1.32,
+    lootMultiplier: 2.45,
+    firstClearCoins: 310,
+    firstClearShards: 4,
+  },
+  {
+    id: '3-4',
+    code: '3-4',
+    chapter: 3,
+    chapterName: '第三章 · 萤光月湖',
+    biomeId: 'moonlake',
+    name: '月影星骸',
+    tag: '👑 第三章领主',
+    goalText: '击败领主「月影星骸枭」',
+    goal: { type: 'defeat_boss', bossTime: 50 },
+    modifier: 'single_starter',
+    modifierDesc: '开局三选一构筑，击败解锁绝美【绯樱云涧】与双尾仙狐！',
     enemyPool: ['puff', 'beetle', 'acorn_imp', 'mist_owl'],
     enemyHpScale: 2.12,
-    enemySpdScale: 1.25,
+    enemySpdScale: 1.24,
+    spawnRate: 1.36,
+    bossHpScale: 0.96,
+    lootMultiplier: 2.6,
+    firstClearCoins: 360,
+    firstClearShards: 5,
+  },
+
+  // ---- 第四章：绯樱云涧（绝美新场景） ----
+  {
+    id: '4-1',
+    code: '4-1',
+    chapter: 4,
+    chapterName: '第四章 · 绯樱云涧',
+    biomeId: 'sakura',
+    name: '落樱初霁',
+    tag: '🌸 樱风暴击',
+    goalText: '开 3 个宝箱 · 击败 50 怪',
+    goal: { type: 'treasure_hunt', chests: 3, kills: 50 },
+    modifier: 'sakura_breeze',
+    modifierDesc: '花雨加持：移速 +18% 且全技能暴击率 +12%',
+    enemyPool: ['acorn_imp', 'mist_owl', 'sakura_spirit', 'petal_golem'],
+    enemyHpScale: 2.26,
+    enemySpdScale: 1.24,
     spawnRate: 1.38,
-    bossHpScale: 1.0,
     lootMultiplier: 2.8,
-    firstClearCoins: 450,
+    firstClearCoins: 360,
+    firstClearShards: 5,
+  },
+  {
+    id: '4-2',
+    code: '4-2',
+    chapter: 4,
+    chapterName: '第四章 · 绯樱云涧',
+    biomeId: 'sakura',
+    name: '云涧祈灯',
+    tag: '⚡ 疾风祈愿',
+    goalText: '点亮 4 座祭坛 · 击败 55 怪',
+    goal: { type: 'light_shrines', shrines: 4, kills: 55 },
+    modifier: 'fast_dash',
+    modifierDesc: '冲刺冷却 -30%，在漫天花瓣雨中点亮云涧祈愿灯',
+    enemyPool: ['sakura_spirit', 'petal_golem', 'mist_owl'],
+    enemyHpScale: 2.4,
+    enemySpdScale: 1.26,
+    spawnRate: 1.4,
+    lootMultiplier: 2.95,
+    firstClearCoins: 400,
+    firstClearShards: 5,
+  },
+  {
+    id: '4-3',
+    code: '4-3',
+    chapter: 4,
+    chapterName: '第四章 · 绯樱云涧',
+    biomeId: 'sakura',
+    name: '绯樱乱舞',
+    tag: '✨ 超武狂潮',
+    goalText: '坚持 80 秒 · 击败 70 怪',
+    goal: { type: 'survive_horde', duration: 80, kills: 70 },
+    modifier: 'xp_rush',
+    modifierDesc: '经验 +45%，满屏绯樱灵蝶狂潮中极速合成超武！',
+    enemyPool: ['sakura_spirit', 'sakura_spirit', 'petal_golem', 'mist_owl'],
+    enemyHpScale: 2.52,
+    enemySpdScale: 1.28,
+    spawnRate: 1.5,
+    lootMultiplier: 3.1,
+    firstClearCoins: 430,
     firstClearShards: 6,
   },
+  {
+    id: '4-4',
+    code: '4-4',
+    chapter: 4,
+    chapterName: '第四章 · 绯樱云涧',
+    biomeId: 'sakura',
+    name: '樱神降世',
+    tag: '👑 第四章领主',
+    goalText: '击败领主「绯樱花神蝶」',
+    goal: { type: 'defeat_boss', bossTime: 50 },
+    modifier: 'double_starter',
+    modifierDesc: '开局连选 2 项技能，击败解锁最终梦境【星穹雪境】！',
+    enemyPool: ['sakura_spirit', 'petal_golem', 'mist_owl'],
+    enemyHpScale: 2.65,
+    enemySpdScale: 1.28,
+    spawnRate: 1.44,
+    bossHpScale: 0.96,
+    lootMultiplier: 3.3,
+    firstClearCoins: 520,
+    firstClearShards: 7,
+  },
+
+  // ---- 第五章：星穹雪境（极光终章） ----
+  {
+    id: '5-1',
+    code: '5-1',
+    chapter: 5,
+    chapterName: '第五章 · 星穹雪境',
+    biomeId: 'aurora',
+    name: '极光初现',
+    tag: '❄️ 霜莲加护',
+    goalText: '开 3 个宝箱 · 击败 60 怪',
+    goal: { type: 'treasure_hunt', chests: 3, kills: 60 },
+    modifier: 'frost_blessing',
+    modifierDesc: '开局自带【霜露法阵】，在流动极光下探索星晶雪原',
+    enemyPool: ['frost_wisp', 'star_knight', 'sakura_spirit', 'mist_owl'],
+    enemyHpScale: 2.8,
+    enemySpdScale: 1.3,
+    spawnRate: 1.46,
+    lootMultiplier: 3.5,
+    firstClearCoins: 500,
+    firstClearShards: 7,
+  },
+  {
+    id: '5-2',
+    code: '5-2',
+    chapter: 5,
+    chapterName: '第五章 · 星穹雪境',
+    biomeId: 'aurora',
+    name: '星坛破夜',
+    tag: '🌌 极光驱雾',
+    goalText: '点亮 4 座星坛 · 击败 65 怪',
+    goal: { type: 'light_shrines', shrines: 4, kills: 65 },
+    modifier: 'night_fog',
+    modifierDesc: '极夜雪雾笼罩，每点亮星坛释放极光并大幅扩张视野',
+    enemyPool: ['frost_wisp', 'star_knight', 'mist_owl'],
+    enemyHpScale: 2.95,
+    enemySpdScale: 1.32,
+    spawnRate: 1.48,
+    lootMultiplier: 3.7,
+    firstClearCoins: 550,
+    firstClearShards: 8,
+  },
+  {
+    id: '5-3',
+    code: '5-3',
+    chapter: 5,
+    chapterName: '第五章 · 星穹雪境',
+    biomeId: 'aurora',
+    name: '冰晶宝库',
+    tag: '💎 终极搜打撤',
+    goalText: '100 秒内开 4 金箱并撤离',
+    goal: { type: 'vault_extract', chests: 4, timeLimit: 100 },
+    modifier: 'golden_vault',
+    modifierDesc: '满图星晶金箱，4 倍收益极限夺宝！',
+    enemyPool: ['frost_wisp', 'star_knight', 'sakura_spirit'],
+    enemyHpScale: 3.1,
+    enemySpdScale: 1.34,
+    spawnRate: 1.52,
+    lootMultiplier: 4.0,
+    firstClearCoins: 620,
+    firstClearShards: 9,
+  },
+  {
+    id: '5-4',
+    code: '5-4',
+    chapter: 5,
+    chapterName: '第五章 · 星穹雪境',
+    biomeId: 'aurora',
+    name: '星穹终章',
+    tag: '👑 终极领主',
+    goalText: '击败终极领主「星穹冰凰」',
+    goal: { type: 'defeat_boss', bossTime: 52 },
+    modifier: 'double_starter',
+    modifierDesc: '开局双技能 + 护盾，击败即解锁五阶【星穹九尾狐神】！',
+    enemyPool: ['frost_wisp', 'star_knight', 'sakura_spirit', 'mist_owl'],
+    enemyHpScale: 3.25,
+    enemySpdScale: 1.35,
+    spawnRate: 1.55,
+    bossHpScale: 1.0,
+    lootMultiplier: 4.5,
+    firstClearCoins: 880,
+    firstClearShards: 12,
+  },
+
+  // ---- ∞ 特别模式：星穹无尽试炼（通关第1章 1-4 即解锁） ----
+  {
+    id: 'endless',
+    code: '∞',
+    chapter: 6,
+    chapterName: '特别试炼 · 无尽巡林',
+    biomeId: 'aurora',
+    name: '星穹无尽试炼',
+    tag: '∞ 无限割草刷分',
+    goalText: '每 60 秒可撤离 · 每 90 秒降临领主',
+    goal: { type: 'endless', extractInterval: 60, bossInterval: 90 },
+    modifier: 'xp_rush',
+    modifierDesc: '无限递增怪潮 + 轮番领主 + 随时踩花阵带走战利品，通关 1-4 解锁！',
+    enemyPool: ['slime', 'puff', 'beetle', 'acorn_imp', 'mist_owl', 'sakura_spirit', 'frost_wisp', 'star_knight'],
+    enemyHpScale: 1.35,
+    enemySpdScale: 1.08,
+    spawnRate: 1.35,
+    lootMultiplier: 2.5,
+    firstClearCoins: 300,
+    firstClearShards: 5,
+    unlockAfterStage: '1-4',
+  },
 ];
+
+// 计算图鉴遗物 + 图鉴里程碑 + 当前穿戴小狐狸形态的总永久加成
+function computeMetaBonuses(save) {
+  const bonuses = {
+    dmgMult: 0,
+    maxHp: 0,
+    moveSpd: 0,
+    coinMult: 0,
+    expMult: 0,
+    critRate: 0,
+    magnet: 0,
+    dashCd: 0,
+    areaMult: 0,
+    atkSpd: 0,
+    shield: 0,
+    regen: 0,
+    bonusLevelUp: 0,
+    startPetal: 0,
+    startBoltLv: 1,
+    startWisp: 0,
+  };
+
+  const mergeBuff = (b) => {
+    if (!b) return;
+    for (const [k, v] of Object.entries(b)) {
+      if (k === 'startBoltLv') {
+        bonuses.startBoltLv = Math.max(bonuses.startBoltLv, v);
+      } else if (typeof bonuses[k] === 'number') {
+        bonuses[k] += v;
+      }
+    }
+  };
+
+  // 1. 每一件已收集遗物的永久属性
+  const found = Array.isArray(save.discoveredRelics) ? save.discoveredRelics : [];
+  for (const r of RELICS) {
+    if (found.includes(r.id)) {
+      mergeBuff(r.buff);
+    }
+  }
+
+  // 2. 图鉴收集里程碑羁绊
+  for (const ms of CODEX_MILESTONES) {
+    if (found.length >= ms.count) {
+      mergeBuff(ms.buff);
+    }
+  }
+
+  // 3. 当前穿戴的小狐狸进化形态专属加成
+  const form = FOX_FORMS.find((f) => f.id === save.selectedForm) || FOX_FORMS[0];
+  if (form && form.isUnlocked(save)) {
+    mergeBuff(form.buff);
+  }
+
+  return bonuses;
+}
 const DEFAULT_SAVE = {
   coins: 60,
   shards: 0,
   bestScore: 0,
+  bestEndlessTime: 0,
   totalRuns: 0,
   totalExtractions: 0,
   totalKills: 0,
@@ -2922,6 +3920,7 @@ const DEFAULT_SAVE = {
   unlockedStages: ['1-1'],
   selectedStage: '1-1',
   stageStars: {},
+  selectedForm: 'ranger',
   tutorialSeen: false,
   upgrades: {
     power: 0,
@@ -3164,7 +4163,9 @@ class GameEngine {
     this.state = 'idle'; // idle | playing | levelup | downed | paused | ended
     this.stage = STAGES[0];
     this.biome = BIOMES[0];
+    this.foxForm = FOX_FORMS[0];
     this.upgrades = { power: 0, vitality: 0, agility: 0, greed: 0, shield: 0 };
+    this.metaBonuses = {};
 
     this.time = 0;
     this.score = 0;
@@ -3173,6 +4174,9 @@ class GameEngine {
     this.shrinesLit = 0;
     this.goalCompleted = false;
     this.tutorialMovedDist = 0;
+    this.endlessNextBossTime = 90;
+    this.endlessBossWave = 0;
+    this.metaRegenTimer = 0;
     this.runCoins = 0;
     this.runShards = 0;
     this.runRelics = [];
@@ -3247,10 +4251,12 @@ class GameEngine {
     this.pendingLevelUps = 0;
   }
 
-  startRun(stageId, upgrades) {
+  startRun(stageId, upgrades, metaBonuses = {}, foxForm = null) {
     this.stage = STAGES.find((s) => s.id === stageId) || STAGES[0];
     this.biome = BIOMES.find((b) => b.id === this.stage.biomeId) || BIOMES[0];
     this.upgrades = { ...upgrades };
+    this.metaBonuses = { ...metaBonuses };
+    this.foxForm = foxForm || FOX_FORMS[0];
 
     this.state = 'playing';
     this.time = 0;
@@ -3260,6 +4266,9 @@ class GameEngine {
     this.shrinesLit = 0;
     this.goalCompleted = false;
     this.tutorialMovedDist = 0;
+    this.endlessNextBossTime = this.stage.goal?.bossInterval || 90;
+    this.endlessBossWave = 0;
+    this.metaRegenTimer = 0;
     this.runCoins = 0;
     this.runShards = 0;
     this.runRelics = [];
@@ -3284,13 +4293,32 @@ class GameEngine {
     this.beams = [];
     this.petalHitMap.clear();
 
-    const maxHp = 100 + (this.upgrades.vitality || 0) * 18;
-    const baseSpeed = 180 * (1 + (this.upgrades.agility || 0) * 0.05);
-    const bonusShield = this.stage.modifier === 'shield_duel' ? 1 : 0;
-    const starterSkills = { lumina_bolt: 1 };
-    if (this.stage.modifier === 'starter_skill') {
+    const m = this.metaBonuses;
+    const maxHp = 100 + (this.upgrades.vitality || 0) * 20 + (m.maxHp || 0);
+    const sakuraSpd = this.stage.modifier === 'sakura_breeze' ? 0.18 : 0;
+    const baseSpeed = 180 * (1 + (this.upgrades.agility || 0) * 0.05 + (m.moveSpd || 0) + sakuraSpd);
+    const bonusShield = (this.stage.modifier === 'shield_duel' || this.stage.id === '5-4' ? 1 : 0) + (m.shield || 0);
+
+    const starterSkills = {
+      lumina_bolt: Math.max(1, m.startBoltLv || 1),
+    };
+    if (this.stage.modifier === 'starter_skill' || m.startPetal) {
       starterSkills.petal_orbit = 1;
     }
+    if (m.startWisp) {
+      starterSkills.sun_wisp = 1;
+    }
+    if (this.stage.modifier === 'gale_blessing') {
+      starterSkills.dandelion_gale = 1;
+    }
+    if (this.stage.modifier === 'thunder_blessing') {
+      starterSkills.thunder_acorn = 1;
+    }
+    if (this.stage.modifier === 'frost_blessing') {
+      starterSkills.frost_lotus = 1;
+    }
+
+    const baseDashCd = (this.stage.modifier === 'fast_dash' ? 1.9 : 2.7) * Math.max(0.65, 1 - (m.dashCd || 0));
 
     this.player = {
       x: WORLD_SIZE / 2,
@@ -3311,7 +4339,7 @@ class GameEngine {
       hurtFlash: 0,
       walkCycle: 0,
       dashCooldown: 0,
-      dashMaxCooldown: this.stage.modifier === 'fast_dash' ? 1.9 : 2.7,
+      dashMaxCooldown: baseDashCd,
       dashActive: 0,
       dashDirX: 1,
       dashDirY: 0,
@@ -3326,20 +4354,23 @@ class GameEngine {
     this.regenTimer = 0;
     this.skillTimers = {
       lumina_bolt: 0.25,
-      thunder_acorn: 1.6,
-      dandelion_gale: 1.2,
-      frost_lotus: 2.2,
-      sun_wisp: 0.9,
+      thunder_acorn: 1.4,
+      dandelion_gale: 1.0,
+      frost_lotus: 1.8,
+      sun_wisp: 0.8,
     };
 
     this._generateWorld();
     this._spawnInitialWave();
     this.showToast(`🏮 ${this.stage.code} ${this.stage.name} · 出发！`, 1.8);
-    sdk233.trackEvent('run_start', { biome: this.biome.id, stage: this.stage.id });
+    sdk233.trackEvent('run_start', { biome: this.biome.id, stage: this.stage.id, form: this.foxForm.id });
 
-    // 第 3-3 关终幕战：直接送 2 次流派三选一构筑
-    if (this.stage.modifier === 'double_starter') {
-      this.pendingLevelUps = 2;
+    // 开局赠送技能三选一（含 3-4 / 4-4 / 5-4 关卡规则 + 集齐 12 遗物全鉴羁绊！）
+    const bonusPicks =
+      (this.stage.modifier === 'double_starter' ? 2 : this.stage.modifier === 'single_starter' ? 1 : 0) +
+      (m.bonusLevelUp || 0);
+    if (bonusPicks > 0) {
+      this.pendingLevelUps = bonusPicks;
       this._openLevelUp();
     }
 
@@ -3356,7 +4387,7 @@ class GameEngine {
     const cx = WORLD_SIZE / 2;
     const cy = WORLD_SIZE / 2;
 
-    // 生成柔和林木（避开出生点周围210px）
+    // 生成柔和林木 / 樱花树 / 极光晶塔（避开出生点周围210px）
     for (let i = 0; i < 42; i++) {
       let x = randRange(120, WORLD_SIZE - 120);
       let y = randRange(120, WORLD_SIZE - 120);
@@ -3372,7 +4403,7 @@ class GameEngine {
       });
     }
 
-    // 生成花草、蘑菇圈、青石板装饰
+    // 生成花草、蘑菇圈、青石板、星晶装饰
     const decorTypes = ['flower', 'grass', 'stone', 'mushroom', 'clover'];
     for (let i = 0; i < 190; i++) {
       this.decor.push({
@@ -3387,7 +4418,6 @@ class GameEngine {
 
     const allGolden = this.stage?.modifier === 'golden_vault';
 
-    // 出生点附近放一个“新手引导星露宝箱”，让玩家几步就能体验开箱爽感！
     const angle0 = -Math.PI * 0.35;
     this.chests.push({
       id: 'chest_starter',
@@ -3401,7 +4431,6 @@ class GameEngine {
       bob: 0,
     });
 
-    // 再在林间散布星露宝箱（宝库关 8 个全金箱，常规关 6 个）
     const extraChests = allGolden ? 8 : 6;
     for (let i = 0; i < extraChests; i++) {
       const ang = (i / extraChests) * Math.PI * 2 + randRange(-0.22, 0.22);
@@ -3421,7 +4450,6 @@ class GameEngine {
       });
     }
 
-    // 4~5 座萤火祭坛（祭坛关排布略紧凑更顺畅探索）
     const isShrineStage = (this.stage?.goal?.shrines || 0) > 0;
     const shrineCount = isShrineStage ? 5 : 4;
     for (let i = 0; i < shrineCount; i++) {
@@ -3438,14 +4466,15 @@ class GameEngine {
       });
     }
 
-    // 漂浮的林间蒲公英/萤火粒子
-    for (let i = 0; i < 48; i++) {
+    // 漂浮蒲公英 / 枫叶 / 萤火 / 樱花瓣 / 极光雪花
+    const moteCount = this.biome.id === 'sakura' || this.biome.id === 'aurora' ? 68 : 48;
+    for (let i = 0; i < moteCount; i++) {
       this.ambientMotes.push({
         x: Math.random() * WORLD_SIZE,
         y: Math.random() * WORLD_SIZE,
-        vx: randRange(-14, 14),
-        vy: randRange(-18, -5),
-        size: randRange(2, 4.5),
+        vx: this.biome.id === 'sakura' ? randRange(-26, -8) : randRange(-14, 14),
+        vy: this.biome.id === 'sakura' || this.biome.id === 'aurora' ? randRange(12, 28) : randRange(-18, -5),
+        size: randRange(2.2, 4.6),
         phase: Math.random() * Math.PI * 2,
       });
     }
@@ -3470,8 +4499,9 @@ class GameEngine {
 
     const swiftLv = p.passives.swift_paws || 0;
     const stageDashMult = this.stage?.modifier === 'fast_dash' ? 0.7 : 1.0;
-    const cdFactor = (1 - swiftLv * 0.12) * stageDashMult;
-    p.dashMaxCooldown = Math.max(1.1, 2.7 * cdFactor);
+    const metaDashMult = Math.max(0.65, 1 - (this.metaBonuses.dashCd || 0));
+    const cdFactor = (1 - swiftLv * 0.12) * stageDashMult * metaDashMult;
+    p.dashMaxCooldown = Math.max(0.95, 2.7 * cdFactor);
     p.dashCooldown = p.dashMaxCooldown;
     p.dashActive = 0.2 + swiftLv * 0.025;
     p.invuln = Math.max(p.invuln, p.dashActive + 0.18);
@@ -3485,16 +4515,17 @@ class GameEngine {
       p.dashDirY = p.facingY;
     }
 
+    const trailCol = this.foxForm?.palette?.trailColor || '#FFF4C2';
     soundEngine.playDash();
     sdk233.vibrateShort('light');
-    this._spawnBurst(p.x, p.y, '#FFF4C2', 12, 110);
+    this._spawnBurst(p.x, p.y, trailCol, 14, 120);
     this.fxRings.push({
       x: p.x,
       y: p.y,
       r: 12,
       maxR: 62,
-      color: '#F7D275',
-      alpha: 0.75,
+      color: trailCol,
+      alpha: 0.78,
       life: 0.28,
       maxLife: 0.28,
     });
@@ -3649,6 +4680,7 @@ class GameEngine {
       m.x += (m.vx + Math.sin(m.phase) * 8) * dt;
       m.y += m.vy * dt;
       if (m.y < 0) m.y = WORLD_SIZE;
+      if (m.y > WORLD_SIZE) m.y = 0;
       if (m.x < 0) m.x = WORLD_SIZE;
       if (m.x > WORLD_SIZE) m.x = 0;
     }
@@ -3688,8 +4720,20 @@ class GameEngine {
       }
     }
 
+    // 图鉴/形态永久自动回血（如星穹冰凰羽每 8 秒回血）
+    if ((this.metaBonuses.regen || 0) > 0 && p.hp < p.maxHp) {
+      this.metaRegenTimer += dt;
+      if (this.metaRegenTimer >= 8) {
+        this.metaRegenTimer = 0;
+        const heal = this.metaBonuses.regen;
+        p.hp = Math.min(p.maxHp, p.hp + heal);
+        this._spawnText(p.x, p.y - 28, `+${heal}✨`, '#8EF7DC', false);
+      }
+    }
+
     const swiftLv = p.passives.swift_paws || 0;
     const speed = p.baseSpeed * (1 + swiftLv * 0.12);
+    const trailCol = this.foxForm?.palette?.trailColor || '#FFE58F';
 
     if (p.dashActive > 0) {
       p.dashActive -= dt;
@@ -3703,13 +4747,12 @@ class GameEngine {
           vx: -p.dashDirX * 30,
           vy: -p.dashDirY * 30,
           r: randRange(3, 6),
-          color: '#FFE58F',
+          color: trailCol,
           life: 0.28,
           maxLife: 0.28,
         });
       }
       if (p.dashActive <= 0 && swiftLv >= 3) {
-        // 疾风绒靴 Lv.3 冲刺震波
         this.fxRings.push({
           x: p.x,
           y: p.y,
@@ -3730,6 +4773,19 @@ class GameEngine {
         p.facingX = mv.x;
         p.facingY = mv.y;
         p.walkCycle += dt * 11;
+        // 二阶及以上进化形态移动时撒落专属华丽粒子拖尾（枫叶/萤火/樱瓣/极光星尘）
+        if ((this.foxForm?.tier || 1) >= 2 && Math.random() < 0.26) {
+          this.particles.push({
+            x: p.x + randRange(-10, 10),
+            y: p.y + randRange(2, 14),
+            vx: -mv.x * 18 + randRange(-12, 12),
+            vy: -mv.y * 18 + randRange(-12, 12),
+            r: randRange(2.2, 4.4),
+            color: trailCol,
+            life: 0.42,
+            maxLife: 0.42,
+          });
+        }
       }
     }
 
@@ -3794,10 +4850,19 @@ class GameEngine {
     const g = this.stage?.goal || { type: 'defeat_boss', bossTime: 60 };
     const stageSpawnRate = this.stage?.spawnRate || this.biome.spawnRate;
 
-    // 1. 按当前关卡目标触发「归途花阵」或「章节领主」
-    if (g.type === 'defeat_boss') {
+    // 1. 按当前关卡目标触发「归途花阵」或「章节领主」或「无尽试炼」
+    if (g.type === 'endless') {
+      if (!this.portal && this.time >= (g.extractInterval || 60)) {
+        this._spawnExtractionPortal(240, '🌸 无尽归途花阵开启！随时可踏入带走战利品，或继续冲刺更高记录！');
+      }
+      if ((!this.boss || this.boss.dead) && this.time >= this.endlessNextBossTime) {
+        this.endlessBossWave += 1;
+        this.endlessNextBossTime = this.time + (g.bossInterval || 90);
+        this._spawnBoss(true);
+      }
+    } else if (g.type === 'defeat_boss') {
       if (!this.bossSpawned && this.time >= (g.bossTime || 48)) {
-        this._spawnBoss();
+        this._spawnBoss(false);
       }
     } else {
       if (!this.goalCompleted && this._isStageGoalReady()) {
@@ -3811,7 +4876,6 @@ class GameEngine {
           );
         }
       }
-      // 第 3-2 关「星陨宝库」倒计时限时判定
       if (g.type === 'vault_extract' && this.time >= (g.timeLimit || 95)) {
         this.showToast('⏰ 宝库迷雾闭合，未能及时撤离！', 3.0);
         this._finishRun('defeat');
@@ -3820,10 +4884,10 @@ class GameEngine {
     }
 
     // 2. 持续刷怪（按关卡刷怪率平滑递增）
-    const maxEnemies = Math.min(60, Math.floor(13 + this.time * 0.25 * stageSpawnRate));
+    const maxEnemies = Math.min(64, Math.floor(13 + this.time * 0.26 * stageSpawnRate));
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0 && this.enemies.length < maxEnemies) {
-      const baseInterval = Math.max(0.32, (1.36 - this.time * 0.005) / stageSpawnRate);
+      const baseInterval = Math.max(0.28, (1.36 - this.time * 0.005) / stageSpawnRate);
       this.spawnTimer = baseInterval;
       const batch = this.time > 60 ? 3 : this.time > 22 ? 2 : 1;
       for (let i = 0; i < batch; i++) {
@@ -3958,14 +5022,15 @@ class GameEngine {
       magnetized: false,
     });
 
-    // 掉落遗物进入搜打撤行囊！
-    if (chest.tier === 'rare' || Math.random() < 0.65) {
-      const pool = RELICS.slice(0, 4);
+    // 掉落遗物进入搜打撤行囊（按当前场景匹配可探索遗物！）
+    if (chest.tier === 'rare' || Math.random() < 0.68) {
+      const biomePool = RELICS.filter((r) => !r.bossOnly && (!r.biomes || r.biomes.includes(this.biome.id)));
+      const pool = biomePool.length > 0 ? biomePool : RELICS.filter((r) => !r.bossOnly);
       const relic = pool[Math.floor(Math.random() * pool.length)];
       this.runRelics.push(relic.id);
       this.runCoins += Math.round(relic.value * 0.35 * lootMult);
       this.score += relic.value * 3;
-      this.showToast(`🎁 发现遗物「${relic.icon} ${relic.name}」！`, 2.6);
+      this.showToast(`🎁 发现遗物「${relic.icon} ${relic.name}」(${relic.buffText})！`, 2.8);
       this._spawnText(chest.x, chest.y - 26, `+${relic.name}`, '#F5B841', true);
     } else {
       this._spawnText(chest.x, chest.y - 24, '星露宝箱开启！', '#FFE07A', true);
@@ -3991,10 +5056,8 @@ class GameEngine {
       maxLife: 0.55,
     });
 
-    // 点亮祭坛释放净化冲击波击退并重创附近暗雾怪！
     this._damageArea(shrine.x, shrine.y, 240, 68 * this._getDamageMult(), 240, '#7EE8C7');
 
-    // 第 3-1 关夜雾点亮祭坛额外洒出大量经验星露
     if (this.stage?.modifier === 'night_fog') {
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
@@ -4010,7 +5073,6 @@ class GameEngine {
       }
     }
 
-    // 全图星露与金币强力吸附！
     for (const item of this.pickups) {
       if (item.type === 'exp' || item.type === 'coin') {
         item.magnetized = true;
@@ -4018,20 +5080,28 @@ class GameEngine {
     }
 
     if (this.stage?.modifier === 'night_fog') {
-      this.showToast(`🌙 月光祭坛点亮 (${this.shrinesLit}/${this.stage.goal.shrines})！提灯光圈扩大！`, 2.8);
+      this.showToast(`🌙 祭坛点亮 (${this.shrinesLit}/${this.stage.goal.shrines})！提灯光圈扩大！`, 2.8);
     } else {
       this.showToast('🏮 萤火祭坛点亮！生命恢复 + 净化冲击 + 全图吸星露！', 2.8);
     }
   }
 
   _getDamageMult() {
-    const campBonus = 1 + (this.upgrades.power || 0) * 0.12;
-    return campBonus;
+    return 1 + (this.upgrades.power || 0) * 0.12 + (this.metaBonuses.dmgMult || 0);
+  }
+
+  _getAreaMult() {
+    return 1 + (this.metaBonuses.areaMult || 0);
+  }
+
+  _getAtkSpdMult() {
+    return 1 + (this.metaBonuses.atkSpd || 0);
   }
 
   _rollCrit(baseDmg) {
     const cloverLv = this.player.passives.lucky_clover || 0;
-    const critChance = 0.08 + cloverLv * 0.11;
+    const sakuraCrit = this.stage?.modifier === 'sakura_breeze' ? 0.12 : 0;
+    const critChance = 0.08 + cloverLv * 0.11 + (this.metaBonuses.critRate || 0) + sakuraCrit;
     const critMult = cloverLv >= 2 ? 1.85 : 1.55;
     if (Math.random() < critChance) {
       return { dmg: Math.round(baseDmg * critMult), crit: true };
@@ -4089,11 +5159,13 @@ class GameEngine {
   _updateSkills(dt) {
     const p = this.player;
     const dmgMult = this._getDamageMult();
+    const areaMult = this._getAreaMult();
+    const spdDt = dt * this._getAtkSpdMult();
 
     // 1. 萤火连弹 / 星瀑流光
     const boltLv = p.skills.lumina_bolt || 0;
     if (boltLv > 0) {
-      this.skillTimers.lumina_bolt -= dt;
+      this.skillTimers.lumina_bolt -= spdDt;
       if (this.skillTimers.lumina_bolt <= 0) {
         const evolved = boltLv >= 5;
         const cd = evolved ? 0.24 : Math.max(0.32, 0.56 - (boltLv - 1) * 0.06);
@@ -4116,7 +5188,7 @@ class GameEngine {
             radius: evolved ? 8 : 6,
             dmg,
             pierce: evolved ? 3 : boltLv >= 3 ? 1 : 0,
-            splash: evolved ? 46 : boltLv >= 4 ? 34 : 0,
+            splash: (evolved ? 46 : boltLv >= 4 ? 34 : 0) * areaMult,
             life: 1.25,
             hitIds: new Set(),
             color: evolved ? '#FFD84D' : '#F8C44F',
@@ -4131,9 +5203,9 @@ class GameEngine {
     if (petalLv > 0) {
       const evolved = petalLv >= 5;
       const count = evolved ? 6 : petalLv >= 4 ? 4 : petalLv >= 2 ? 3 : 2;
-      const orbitR = evolved ? 98 : petalLv >= 3 ? 84 : 70;
+      const orbitR = (evolved ? 98 : petalLv >= 3 ? 84 : 70) * areaMult;
       const speed = evolved ? 5.2 : 2.9 + petalLv * 0.42;
-      this.petalAngle += dt * speed;
+      this.petalAngle += spdDt * speed;
       const dmg = (evolved ? 38 : 18 + petalLv * 6) * dmgMult;
 
       for (const [key, t] of this.petalHitMap.entries()) {
@@ -4146,7 +5218,7 @@ class GameEngine {
         const ang = this.petalAngle + (i / count) * Math.PI * 2;
         const bx = p.x + Math.cos(ang) * orbitR;
         const by = p.y + Math.sin(ang) * orbitR;
-        const bladeR = evolved ? 15 : 12;
+        const bladeR = (evolved ? 15 : 12) * areaMult;
 
         for (const e of targets) {
           if (e.hp <= 0) continue;
@@ -4165,14 +5237,14 @@ class GameEngine {
     // 3. 落雷松果 / 苍穹雷鸣
     const thunderLv = p.skills.thunder_acorn || 0;
     if (thunderLv > 0) {
-      this.skillTimers.thunder_acorn -= dt;
+      this.skillTimers.thunder_acorn -= spdDt;
       if (this.skillTimers.thunder_acorn <= 0) {
         const evolved = thunderLv >= 5;
         this.skillTimers.thunder_acorn = evolved ? 1.65 : Math.max(1.9, 3.0 - thunderLv * 0.26);
         const strikes = evolved ? 5 : thunderLv >= 4 ? 3 : thunderLv >= 2 ? 2 : 1;
         const targets = this._findNearestEnemies(p.x, p.y, 380, strikes + 3);
         if (targets.length > 0) {
-          const aoer = evolved ? 82 : thunderLv >= 3 ? 68 : 54;
+          const aoer = (evolved ? 82 : thunderLv >= 3 ? 68 : 54) * areaMult;
           const dmg = (evolved ? 64 : 34 + thunderLv * 10) * dmgMult;
           for (let i = 0; i < strikes; i++) {
             const t = targets[i % targets.length];
@@ -4206,7 +5278,7 @@ class GameEngine {
     // 4. 蒲公英风刃 / 青岚龙卷
     const galeLv = p.skills.dandelion_gale || 0;
     if (galeLv > 0) {
-      this.skillTimers.dandelion_gale -= dt;
+      this.skillTimers.dandelion_gale -= spdDt;
       if (this.skillTimers.dandelion_gale <= 0) {
         const evolved = galeLv >= 5;
         this.skillTimers.dandelion_gale = evolved ? 1.55 : Math.max(1.5, 2.35 - galeLv * 0.2);
@@ -4224,7 +5296,7 @@ class GameEngine {
             vx: Math.cos(ang) * (evolved ? 380 : 320),
             vy: Math.sin(ang) * (evolved ? 380 : 320),
             angle: ang,
-            radius: evolved ? 26 : galeLv >= 3 ? 21 : 16,
+            radius: (evolved ? 26 : galeLv >= 3 ? 21 : 16) * areaMult,
             dmg,
             pierce: 99,
             slow: 1.4,
@@ -4241,11 +5313,11 @@ class GameEngine {
     // 5. 霜露法阵 / 极光冰莲
     const frostLv = p.skills.frost_lotus || 0;
     if (frostLv > 0) {
-      this.skillTimers.frost_lotus -= dt;
+      this.skillTimers.frost_lotus -= spdDt;
       if (this.skillTimers.frost_lotus <= 0) {
         const evolved = frostLv >= 5;
         this.skillTimers.frost_lotus = evolved ? 2.4 : Math.max(2.7, 4.1 - frostLv * 0.32);
-        const radius = evolved ? 195 : frostLv >= 2 ? 148 : 118;
+        const radius = (evolved ? 195 : frostLv >= 2 ? 148 : 118) * areaMult;
         const dmg = (evolved ? 56 : 24 + frostLv * 8) * dmgMult;
         const slowTime = evolved ? 3.2 : frostLv >= 3 ? 2.4 : 1.6;
 
@@ -4280,12 +5352,12 @@ class GameEngine {
     const wispLv = p.skills.sun_wisp || 0;
     if (wispLv > 0) {
       this.wispAngle += dt * 1.9;
-      this.skillTimers.sun_wisp -= dt;
+      this.skillTimers.sun_wisp -= spdDt;
       if (this.skillTimers.sun_wisp <= 0) {
         const evolved = wispLv >= 5;
         this.skillTimers.sun_wisp = evolved ? 0.72 : Math.max(0.82, 1.45 - wispLv * 0.14);
         const wispCount = evolved ? 2 : 1;
-        const targets = this._findNearestEnemies(p.x, p.y, 350, wispCount);
+        const targets = this._findNearestEnemies(p.x, p.y, 350 * Math.max(1, areaMult * 0.95), wispCount);
         const dmg = (evolved ? 42 : 24 + wispLv * 8) * dmgMult;
 
         for (let i = 0; i < wispCount; i++) {
@@ -4431,15 +5503,38 @@ class GameEngine {
     const lootMult = this.stage?.lootMultiplier || this.biome.lootMultiplier;
 
     if (e.isBoss) {
-      this.bossDefeated = true;
-      this.score += 1200;
-      const relic = RELICS.find((r) => r.id === this.biome.boss.relicId);
+      const isEndless = this.stage?.goal?.type === 'endless';
+      const relicId = e.relicId || this.biome.boss.relicId;
+      const rewardCoins = e.rewardCoins || this.biome.boss.rewardCoins;
+      const rewardShards = e.rewardShards || this.biome.boss.rewardShards;
+      const relic = RELICS.find((r) => r.id === relicId);
       if (relic) this.runRelics.push(relic.id);
-      this.runCoins += Math.round(this.biome.boss.rewardCoins * lootMult);
-      this.runShards += this.biome.boss.rewardShards;
+      this.runCoins += Math.round(rewardCoins * lootMult);
+      this.runShards += rewardShards;
+      this.score += isEndless ? 1000 + this.endlessBossWave * 400 : 1200;
       this._spawnBurst(e.x, e.y, '#FFE47A', 42, 240);
       this._triggerShake(0.35, 10);
       soundEngine.playExtractSuccess();
+
+      if (isEndless) {
+        this.boss = null;
+        this.pickups.push({
+          type: 'berry',
+          x: e.x,
+          y: e.y,
+          vx: 0,
+          vy: 0,
+          value: 45,
+          magnetized: false,
+        });
+        this.showToast(
+          `🏆 击败无尽第 ${this.endlessBossWave} 波领主「${e.name}」！获得 ${relic ? relic.icon + relic.name : '巨额星光币'}！`,
+          3.8
+        );
+        return;
+      }
+
+      this.bossDefeated = true;
       this.showToast(`🏆 击败「${e.name}」！关卡通关！`, 3.2);
       // 稍停0.7秒让玩家看到爆裂动画再进入凯旋结算
       window.setTimeout(() => {
@@ -4543,26 +5638,32 @@ class GameEngine {
     });
   }
 
-  _spawnBoss() {
+  _spawnBoss(isEndless = false) {
     this.bossSpawned = true;
-    const def = this.biome.boss;
-    const bossHp = Math.round(def.hp * (this.stage?.bossHpScale || 1.0));
+    const def = isEndless
+      ? BIOMES[(Math.max(1, this.endlessBossWave) - 1) % BIOMES.length].boss
+      : this.biome.boss;
+    const waveScale = isEndless ? 1 + (Math.max(1, this.endlessBossWave) - 1) * 0.45 : this.stage?.bossHpScale || 1.0;
+    const bossHp = Math.round(def.hp * waveScale);
     const ang = Math.random() * Math.PI * 2;
     const x = clamp(this.player.x + Math.cos(ang) * 330, 140, WORLD_SIZE - 140);
     const y = clamp(this.player.y + Math.sin(ang) * 330, 140, WORLD_SIZE - 140);
     this.boss = {
-      uid: `boss_${def.id}`,
+      uid: `boss_${def.id}_${this.endlessBossWave}`,
       isBoss: true,
       id: def.id,
       name: def.name,
       title: def.title,
+      relicId: def.relicId,
+      rewardCoins: def.rewardCoins,
+      rewardShards: def.rewardShards,
       x,
       y,
       radius: def.radius,
       hp: bossHp,
       maxHp: bossHp,
       speed: def.speed,
-      damage: 20,
+      damage: isEndless ? Math.round(18 + this.endlessBossWave * 3) : 20,
       color: def.color,
       accent: def.accent,
       knockX: 0,
@@ -4579,7 +5680,12 @@ class GameEngine {
     };
     soundEngine.playBossWarn();
     this._triggerShake(0.28, 7);
-    this.showToast(`⚠️ 森林领主「${def.name}」苏醒！击败它即可 1.5 倍满载凯旋！`, 4.2);
+    this.showToast(
+      isEndless
+        ? `⚠️ 无尽第 ${this.endlessBossWave} 波领主「${def.name}」降临！击败可获稀有遗物！`
+        : `⚠️ 森林领主「${def.name}」苏醒！击败它即可 1.5 倍满载凯旋！`,
+      4.2
+    );
   }
 
   _updateEnemies(dt) {
@@ -4806,7 +5912,7 @@ class GameEngine {
   _updatePickups(dt) {
     const p = this.player;
     const magLv = p.passives.magnet_wreath || 0;
-    const pickupR = 94 * (1 + magLv * 0.36);
+    const pickupR = 94 * (1 + magLv * 0.36 + (this.metaBonuses?.magnet || 0));
     const pickupR2 = pickupR * pickupR;
 
     for (let i = this.pickups.length - 1; i >= 0; i--) {
@@ -4831,12 +5937,19 @@ class GameEngine {
       if (d2 < 24 * 24) {
         this.pickups.splice(i, 1);
         if (it.type === 'exp') {
-          const expBonus = 1 + (magLv >= 4 ? 0.35 : magLv >= 3 ? 0.22 : magLv >= 2 ? 0.12 : 0);
+          const expBonus =
+            1 +
+            (magLv >= 4 ? 0.35 : magLv >= 3 ? 0.22 : magLv >= 2 ? 0.12 : 0) +
+            (this.metaBonuses?.expMult || 0);
           this._gainExp(Math.round(it.value * expBonus));
           soundEngine.playPickup(false);
         } else if (it.type === 'coin') {
           const cloverLv = p.passives.lucky_clover || 0;
-          const greedMult = 1 + (this.upgrades.greed || 0) * 0.12 + cloverLv * 0.14;
+          const greedMult =
+            1 +
+            (this.upgrades.greed || 0) * 0.12 +
+            cloverLv * 0.14 +
+            (this.metaBonuses?.coinMult || 0);
           const amount = Math.max(1, Math.round(it.value * greedMult));
           this.runCoins += amount;
           this.score += amount * 4;
@@ -4992,6 +6105,30 @@ class GameEngine {
     const g = this.stage?.goal || { type: 'defeat_boss', bossTime: 48 };
     const code = this.stage?.code || '1-1';
 
+    if (g.type === 'endless') {
+      if (this.boss && !this.boss.dead) {
+        return {
+          text: `👑 无尽第 ${this.endlessBossWave} 波领主「${this.boss.name}」来袭！`,
+          ready: true,
+          phaseLabel: `👑 第${this.endlessBossWave}波`,
+        };
+      }
+      if (this.portal) {
+        const nextBossIn = Math.max(0, Math.ceil(this.endlessNextBossTime - this.time));
+        return {
+          text: `∞ 无尽试炼 · 击败 ${this.kills} 只 · 随时可进花阵撤离（下波领主 ${nextBossIn}s）`,
+          ready: true,
+          phaseLabel: '∞ 可撤离',
+        };
+      }
+      const portalIn = Math.max(0, Math.ceil((g.extractInterval || 60) - this.time));
+      return {
+        text: `∞ 星穹无尽试炼 · 击败 ${this.kills} 只 · 归途花阵 ${portalIn}s 后开启`,
+        ready: false,
+        phaseLabel: `花阵 ${portalIn}s`,
+      };
+    }
+
     if (this.portal) {
       return {
         text: `🌸 目标达成！沿边缘箭头站进「归途花阵」即可通关`,
@@ -5073,20 +6210,26 @@ class GameEngine {
     const rawTotalCoins = Math.round((this.runCoins + relicBonus) * keepRatio);
     const earnedCoins = Math.max(15, rawTotalCoins);
     const keptRelics = outcome === 'defeat' ? [] : [...new Set(this.runRelics)];
+    const isEndless = this.stage?.goal?.type === 'endless';
     const cleared = outcome === 'victory' || outcome === 'extracted';
 
     let stars = 0;
     if (cleared) {
-      stars = 1;
-      const hpRatio = this.player.hp / Math.max(1, this.player.maxHp);
-      if (this.revivesUsed === 0 && hpRatio >= 0.4) stars = 2;
-      const extraChestWin = this.stage?.goal?.type === 'vault_extract' && this.chestsOpened >= (this.stage.goal.chests || 3) + 1;
-      if (this.revivesUsed === 0 && (hpRatio >= 0.68 || extraChestWin)) stars = 3;
+      if (isEndless) {
+        stars = this.time >= 180 ? 3 : this.time >= 120 ? 2 : 1;
+      } else {
+        stars = 1;
+        const hpRatio = this.player.hp / Math.max(1, this.player.maxHp);
+        if (this.revivesUsed === 0 && hpRatio >= 0.4) stars = 2;
+        const extraChestWin = this.stage?.goal?.type === 'vault_extract' && this.chestsOpened >= (this.stage.goal.chests || 3) + 1;
+        if (this.revivesUsed === 0 && (hpRatio >= 0.68 || extraChestWin)) stars = 3;
+      }
     }
 
     return {
       outcome, // victory | extracted | defeat | downed
       cleared,
+      isEndless,
       stars,
       stageId: this.stage.id,
       stageCode: this.stage.code,
@@ -5197,6 +6340,7 @@ class GameRenderer {
   render(engine, nowSec) {
     const ctx = this.ctx;
     const pal = engine.biome.palette;
+    const biomeId = engine.biome.id;
     const w = this.width;
     const h = this.height;
     const isCamp = engine.state === 'idle';
@@ -5214,13 +6358,11 @@ class GameRenderer {
     let focusY = engine.camera.y;
     if (isCamp) {
       if (isWide) {
-        // 电脑横屏：把小狐狸与篝火放在左侧约 30% 处，与右侧关卡/开始按钮形成电影感构图
         focusX = engine.camera.x + w * 0.21;
         focusY = engine.camera.y - h * 0.05;
       } else {
-        // 手机竖屏：把小狐狸与篝火居中略偏上，正好处于标题与底部按钮之间的开放窗口里
         focusX = engine.camera.x;
-        focusY = engine.camera.y + h * 0.055;
+        focusY = engine.camera.y + h * (0.055 + (engine.campFoxLift || 0));
       }
     }
 
@@ -5235,10 +6377,10 @@ class GameRenderer {
     ctx.translate(-camX, -camY);
 
     this._drawGround(ctx, pal, camX, camY, w, h, nowSec);
-    this._drawDecor(ctx, engine.decor, pal, camX, camY, w, h, nowSec);
+    this._drawDecor(ctx, engine.decor, pal, camX, camY, w, h, nowSec, biomeId);
     this._drawWorldBorder(ctx, pal);
 
-    // 营地待机专属：林间温暖石环篝火与木牌、花丛底座
+    // 营地待机专属：林间温暖石环篝火与木桩底座
     if (isCamp && engine.player) {
       this._drawCampSiteProps(ctx, engine.player.x, engine.player.y, pal, nowSec);
     }
@@ -5269,7 +6411,7 @@ class GameRenderer {
     // 4. 掉落物（星露经验珠、星光币、蜜果）
     this._drawPickups(ctx, engine.pickups, camX, camY, w, h, nowSec);
 
-    // 5. 自动瞄准锁定提示光环（让新手立刻明白小狐狸会自动瞄准射击！）
+    // 5. 自动瞄准锁定提示光环
     if (!isCamp && engine.player && engine.input.aimMode === 'auto') {
       this._drawAutoAimTarget(ctx, engine, nowSec);
     }
@@ -5277,17 +6419,18 @@ class GameRenderer {
     // 6. 敌人与 Boss
     for (const e of engine.enemies) {
       if (this._inView(e.x, e.y, 60, camX, camY, w, h)) {
-        this._drawEnemy(ctx, e);
+        this._drawEnemy(ctx, e, nowSec);
       }
     }
     if (engine.boss && !engine.boss.dead) {
       this._drawBoss(ctx, engine.boss, nowSec);
     }
 
-    // 7. 主角（提灯小狐狸）与环绕技能（营地待机大号精致展示）
+    // 7. 主角（5 阶进化提灯小狐狸）与环绕技能
     if (engine.player) {
       const foxScale = isCamp ? (isWide ? 2.25 : 2.05) : 1.16;
-      this._drawPlayer(ctx, engine.player, nowSec, foxScale, isCamp);
+      const foxForm = engine.foxForm || FOX_FORMS[0];
+      this._drawPlayer(ctx, engine.player, nowSec, foxScale, isCamp, foxForm);
       if (!isCamp) {
         this._drawOrbitingSkills(ctx, engine, nowSec);
       }
@@ -5300,15 +6443,15 @@ class GameRenderer {
     this._drawLightning(ctx, engine.lightningBolts);
     this._drawParticles(ctx, engine.particles);
 
-    // 9. 林木（绘制在角色上方呈现轻遮挡层次感）
+    // 9. 林木 / 樱花树 / 极光星晶塔
     for (const t of engine.trees) {
       if (this._inView(t.x, t.y, 95, camX, camY, w, h)) {
-        this._drawTree(ctx, t, pal, nowSec);
+        this._drawTree(ctx, t, pal, nowSec, biomeId);
       }
     }
 
-    // 10. 漂浮蒲公英/枫叶/萤火氛围粒子
-    this._drawAmbientMotes(ctx, engine.ambientMotes, pal, camX, camY, w, h, nowSec);
+    // 10. 漂浮蒲公英 / 枫叶 / 萤火 / 樱花瓣 / 极光雪花
+    this._drawAmbientMotes(ctx, engine.ambientMotes, pal, camX, camY, w, h, nowSec, biomeId);
 
     // 11. 伤害与拾取飘字
     this._drawFloatingTexts(ctx, engine.floatingTexts);
@@ -5395,17 +6538,85 @@ class GameRenderer {
     ctx.globalAlpha = 1;
   }
 
-  _drawDecor(ctx, decor, pal, camX, camY, w, h, nowSec) {
-    const flowerColors = ['#FFF4CC', '#F8A9B4', '#FFD166', '#B3E5FC'];
+  _drawDecor(ctx, decor, pal, camX, camY, w, h, nowSec, biomeId = 'meadow') {
+    const flowerColors =
+      biomeId === 'sakura'
+        ? ['#FFB6CE', '#FFF0F5', '#FF85B3', '#FFE0A3']
+        : biomeId === 'aurora'
+        ? ['#9EF7FF', '#C4B5FD', '#E0F7FF', '#7CF5D4']
+        : ['#FFF4CC', '#F8A9B4', '#FFD166', '#B3E5FC'];
+
     for (const d of decor) {
-      if (!this._inView(d.x, d.y, 30, camX, camY, w, h)) continue;
+      if (!this._inView(d.x, d.y, 34, camX, camY, w, h)) continue;
       const sway = Math.sin(nowSec * 2.2 + d.phase) * 2.2;
       ctx.save();
       ctx.translate(d.x, d.y);
       ctx.scale(d.scale, d.scale);
 
+      // 星穹雪境：发光冰晶簇与星光雪堆
+      if (biomeId === 'aurora' && (d.type === 'mushroom' || d.type === 'flower')) {
+        const pulse = 0.7 + Math.sin(nowSec * 3.5 + d.phase) * 0.25;
+        ctx.fillStyle = `rgba(126, 238, 255, ${0.2 * pulse})`;
+        ctx.beginPath();
+        ctx.arc(0, -4, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = d.tint % 2 === 0 ? '#7CEEFF' : '#B9A6FF';
+        ctx.strokeStyle = '#193556';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.lineTo(5, -3);
+        ctx.lineTo(0, 3);
+        ctx.lineTo(-5, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#E8FCFF';
+        ctx.beginPath();
+        ctx.moveTo(-4, -9);
+        ctx.lineTo(-8, -1);
+        ctx.lineTo(-3, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        continue;
+      }
+
+      // 绯樱云涧：地面散落樱花瓣与微光云花
+      if (biomeId === 'sakura' && d.type === 'clover') {
+        ctx.fillStyle = d.tint % 2 === 0 ? '#FFA8C5' : '#FFD8E6';
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2 + d.phase;
+          ctx.beginPath();
+          ctx.ellipse(Math.cos(a) * 6, Math.sin(a) * 4, 4.2, 2.2, a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        continue;
+      }
+
+      // 萤光月湖：水面发光睡莲叶
+      if (biomeId === 'moonlake' && d.type === 'stone') {
+        ctx.fillStyle = 'rgba(104, 224, 198, 0.2)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 12, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3A8277';
+        ctx.beginPath();
+        ctx.arc(0, 0, 8, 0.25, Math.PI * 2 - 0.25);
+        ctx.lineTo(0, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#C9FFF1';
+        ctx.beginPath();
+        ctx.arc(1, -2, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        continue;
+      }
+
       if (d.type === 'grass') {
-        ctx.strokeStyle = pal.treeMid;
+        ctx.strokeStyle = biomeId === 'aurora' ? '#6CC9E8' : pal.treeMid;
         ctx.lineWidth = 2;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -5443,7 +6654,7 @@ class GameRenderer {
       } else if (d.type === 'mushroom') {
         ctx.fillStyle = '#F6EAD5';
         ctx.fillRect(-2.5, -5, 5, 7);
-        ctx.fillStyle = d.tint % 2 === 0 ? '#E37A6C' : '#E8B458';
+        ctx.fillStyle = biomeId === 'sakura' ? '#F27EA8' : d.tint % 2 === 0 ? '#E37A6C' : '#E8B458';
         ctx.beginPath();
         ctx.arc(0, -5, 6.5, Math.PI, 0);
         ctx.fill();
@@ -5473,16 +6684,90 @@ class GameRenderer {
     ctx.globalAlpha = 1;
   }
 
-  _drawTree(ctx, t, pal, nowSec) {
+  _drawTree(ctx, t, pal, nowSec, biomeId = 'meadow') {
     const sway = Math.sin(nowSec * 1.5 + t.swayOffset) * 2.5;
     ctx.save();
     ctx.translate(t.x, t.y);
 
     // 树荫投影
-    ctx.fillStyle = 'rgba(42, 48, 38, 0.16)';
+    ctx.fillStyle = biomeId === 'aurora' ? 'rgba(10, 20, 42, 0.34)' : 'rgba(42, 48, 38, 0.16)';
     ctx.beginPath();
     ctx.ellipse(5, 9, t.canopyR * 0.85, t.canopyR * 0.46, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // 星穹雪境：发光极光晶塔与霜雪星松！
+    if (biomeId === 'aurora') {
+      const r = t.canopyR;
+      const glow = ctx.createRadialGradient(0, -24, 4, 0, -24, r * 1.35);
+      glow.addColorStop(0, 'rgba(124, 238, 255, 0.28)');
+      glow.addColorStop(1, 'rgba(124, 238, 255, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, -24, r * 1.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (t.variant === 0) {
+        // 晶莹棱面极光水晶柱
+        ctx.fillStyle = '#4397C7';
+        ctx.strokeStyle = '#162844';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.42, 6);
+        ctx.lineTo(-r * 0.24, -r * 1.25);
+        ctx.lineTo(0, -r * 1.58);
+        ctx.lineTo(r * 0.26, -r * 1.22);
+        ctx.lineTo(r * 0.42, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#A8F2FF';
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.58);
+        ctx.lineTo(-r * 0.24, -r * 1.25);
+        ctx.lineTo(-r * 0.04, 5);
+        ctx.lineTo(r * 0.16, -r * 0.9);
+        ctx.closePath();
+        ctx.fill();
+
+        // 侧边伴生紫晶
+        ctx.fillStyle = '#9D8EF2';
+        ctx.beginPath();
+        ctx.moveTo(r * 0.22, 6);
+        ctx.lineTo(r * 0.44, -r * 0.72);
+        ctx.lineTo(r * 0.62, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // 覆雪松树（多层锥形 + 冰蓝积雪边）
+        ctx.fillStyle = pal.trunk;
+        ctx.strokeStyle = '#182844';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-t.trunkR * 0.48, -14, t.trunkR * 0.96, 22, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        const layers = [
+          { y: -12, w: r * 0.92, h: r * 0.78, col: pal.treeDark },
+          { y: -30, w: r * 0.74, h: r * 0.72, col: pal.treeMid },
+          { y: -48, w: r * 0.52, h: r * 0.62, col: pal.treeLight },
+        ];
+        for (const l of layers) {
+          ctx.fillStyle = l.col;
+          ctx.beginPath();
+          ctx.moveTo(sway * 0.4, l.y - l.h);
+          ctx.lineTo(l.w + sway * 0.2, l.y);
+          ctx.quadraticCurveTo(0, l.y + 8, -l.w + sway * 0.2, l.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      return;
+    }
 
     // 树干
     ctx.fillStyle = pal.trunk;
@@ -5512,6 +6797,23 @@ class GameRenderer {
     ctx.arc(-r * 0.16 + sway, -46, r * 0.36, 0, Math.PI * 2);
     ctx.arc(r * 0.2 + sway, -40, r * 0.26, 0, Math.PI * 2);
     ctx.fill();
+
+    // 绯樱云涧专属：树冠闪烁花簇 + 树下樱瓣点缀
+    if (biomeId === 'sakura') {
+      ctx.fillStyle = '#FFF5F8';
+      ctx.beginPath();
+      ctx.arc(-r * 0.32 + sway, -38, 4.5, 0, Math.PI * 2);
+      ctx.arc(r * 0.18 + sway, -50, 3.8, 0, Math.PI * 2);
+      ctx.arc(r * 0.36 + sway, -28, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (biomeId === 'moonlake') {
+      // 萤光月湖树冠萤光露珠
+      ctx.fillStyle = 'rgba(164, 255, 232, 0.72)';
+      ctx.beginPath();
+      ctx.arc(-r * 0.22 + sway, -36, 3.2, 0, Math.PI * 2);
+      ctx.arc(r * 0.24 + sway, -42, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore();
   }
@@ -5917,14 +7219,17 @@ class GameRenderer {
     }
   }
 
-  _drawPlayer(ctx, p, nowSec, scale = 1, isCamp = false) {
+  _drawPlayer(ctx, p, nowSec, scale = 1, isCamp = false, foxForm = null) {
+    const form = foxForm || FOX_FORMS[0];
+    const fp = form.palette;
+
     ctx.save();
     ctx.translate(p.x, p.y);
 
-    // 提灯柔光光环
-    const glowR = isCamp ? 80 : 100;
+    // 提灯柔光光环（高阶形态光环更璀璨）
+    const glowR = (isCamp ? 84 : 104) + (form.tier - 1) * 8;
     const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, glowR * Math.max(1, scale * 0.8));
-    glow.addColorStop(0, 'rgba(255, 232, 148, 0.36)');
+    glow.addColorStop(0, fp.glow || 'rgba(255, 232, 148, 0.36)');
     glow.addColorStop(1, 'rgba(255, 232, 148, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
@@ -5932,6 +7237,22 @@ class GameRenderer {
     ctx.fill();
 
     ctx.scale(scale, scale);
+
+    // 五阶星穹狐神专属：脚下旋转微光星阵
+    if (form.halo) {
+      ctx.save();
+      ctx.translate(0, 15);
+      ctx.scale(1, 0.45);
+      ctx.rotate(nowSec * 0.9);
+      ctx.strokeStyle = 'rgba(154, 244, 255, 0.72)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
 
     // 脚底阴影
     ctx.fillStyle = 'rgba(42, 32, 24, 0.24)';
@@ -5952,40 +7273,60 @@ class GameRenderer {
     ctx.scale(dirSign, 1);
 
     const hurt = p.hurtFlash > 0;
-    const furMain = hurt ? '#FFD4CC' : '#F28C3C';
-    const furDark = hurt ? '#F5B4A8' : '#D96A24';
-    const cream = '#FFF6E6';
+    const furMain = hurt ? '#FFD4CC' : fp.furMain;
+    const furDark = hurt ? '#F5B4A8' : fp.furDark;
+    const cream = fp.furTip || '#FFF6E6';
 
-    // ===== 1. 大蓬松渐层尾巴（身后，带白色尾尖） =====
-    const tailSway = Math.sin(nowSec * (isCamp ? 2.4 : 6.5) + p.walkCycle * 0.5) * (isCamp ? 0.16 : 0.24);
-    ctx.save();
-    ctx.translate(-9, 8);
-    ctx.rotate(-0.75 + tailSway);
-    const tailGrad = ctx.createLinearGradient(0, 0, -30, 0);
-    tailGrad.addColorStop(0, furDark);
-    tailGrad.addColorStop(0.6, furMain);
-    tailGrad.addColorStop(1, '#F7A85E');
-    ctx.fillStyle = tailGrad;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(2, 2);
-    ctx.bezierCurveTo(-8, 12, -30, 12, -36, 0);
-    ctx.bezierCurveTo(-32, -12, -10, -14, 2, -4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    // 白色尾尖
-    ctx.fillStyle = cream;
-    ctx.beginPath();
-    ctx.moveTo(-26, 7.5);
-    ctx.bezierCurveTo(-31, 7, -36, 4, -36, 0);
-    ctx.bezierCurveTo(-35, -5, -31, -8, -26, -8.5);
-    ctx.quadraticCurveTo(-22, 0, -26, 7.5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    // ===== 1. 进化蓬松尾巴（1阶~3阶单尾 / 4阶双尾 / 5阶星辉五尾扇！） =====
+    const tailCount = form.tails || 1;
+    const baseSway = Math.sin(nowSec * (isCamp ? 2.4 : 6.5) + p.walkCycle * 0.5) * (isCamp ? 0.14 : 0.22);
+    const drawSingleTail = (ox, oy, rot, s = 1, alpha = 1) => {
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.translate(ox, oy);
+      ctx.rotate(rot);
+      ctx.scale(s, s);
+      const tailGrad = ctx.createLinearGradient(0, 0, -32, 0);
+      tailGrad.addColorStop(0, furDark);
+      tailGrad.addColorStop(0.6, furMain);
+      tailGrad.addColorStop(1, cream);
+      ctx.fillStyle = tailGrad;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(2, 2);
+      ctx.bezierCurveTo(-8, 12, -30, 12, -36, 0);
+      ctx.bezierCurveTo(-32, -12, -10, -14, 2, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // 尾尖绒毛
+      ctx.fillStyle = cream;
+      ctx.beginPath();
+      ctx.moveTo(-26, 7.5);
+      ctx.bezierCurveTo(-31, 7, -36, 4, -36, 0);
+      ctx.bezierCurveTo(-35, -5, -31, -8, -26, -8.5);
+      ctx.quadraticCurveTo(-22, 0, -26, 7.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    if (tailCount >= 5) {
+      // 五阶星穹狐神：背后灿烂展开的五道星辉幻尾！
+      const fanAngles = [-1.85, -1.25, -0.68, -2.35, -0.15];
+      fanAngles.forEach((a, idx) => {
+        const wv = Math.sin(nowSec * 3.1 + idx * 1.1) * 0.1;
+        drawSingleTail(-5, 6, a + wv, idx < 3 ? 0.96 : 0.85, idx >= 3 ? 0.86 : 1);
+      });
+    } else if (tailCount === 2) {
+      // 四阶绯樱双尾仙狐：蓬松双尾优雅分叉摇曳！
+      drawSingleTail(-9, 6, -1.28 + baseSway * 0.9, 0.94, 0.96);
+      drawSingleTail(-8, 9, -0.45 + baseSway * 1.1, 1.0, 1);
+    } else {
+      drawSingleTail(-9, 8, -0.75 + baseSway, 1.0, 1);
+    }
 
     // ===== 2. 小短腿（走路时交替） =====
     const legSwing = moving ? Math.sin(p.walkCycle) * 3 : 0;
@@ -6001,10 +7342,10 @@ class GameRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // ===== 3. 森林巡林斗篷（带兜帽边与金扣） =====
+    // ===== 3. 森林巡林斗篷 / 仙袍（随阶位换色与鎏金滚边） =====
     ctx.save();
     ctx.scale(1, breathe);
-    ctx.fillStyle = hurt ? '#FFB8B0' : '#3F8A5A';
+    ctx.fillStyle = hurt ? '#FFB8B0' : fp.cloak;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -6016,8 +7357,17 @@ class GameRenderer {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    // 高阶斗篷底部鎏金饰边
+    if (form.tier >= 2) {
+      ctx.strokeStyle = fp.scarf;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-10, 11.5);
+      ctx.quadraticCurveTo(0, 14.2, 10, 11.5);
+      ctx.stroke();
+    }
     // 斗篷高光
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
     ctx.beginPath();
     ctx.moveTo(-9, 10);
     ctx.quadraticCurveTo(-10, 2, -5, -1);
@@ -6026,15 +7376,15 @@ class GameRenderer {
     ctx.closePath();
     ctx.fill();
     // 奶油色肚皮
-    ctx.fillStyle = cream;
+    ctx.fillStyle = '#FFF6E6';
     ctx.beginPath();
     ctx.ellipse(1, 7, 5, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // ===== 4. 金色围巾（带随风飘动的围巾尾巴） =====
+    // ===== 4. 围巾（随风飘动） =====
     const scarfWave = Math.sin(nowSec * 7) * 1.8;
-    ctx.fillStyle = '#F7C84E';
+    ctx.fillStyle = fp.scarf;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -6054,7 +7404,7 @@ class GameRenderer {
     ctx.arc(5, -1.5, 1.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // ===== 5. 黑尖大狐耳 =====
+    // ===== 5. 大狐耳（随阶位配色耳尖） =====
     const earTwitch = Math.sin(nowSec * 1.3) > 0.96 ? -0.15 : 0;
     const drawEar = (side) => {
       ctx.save();
@@ -6070,8 +7420,8 @@ class GameRenderer {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // 深色耳尖
-      ctx.fillStyle = '#3B2A22';
+      // 深色/星蓝耳尖
+      ctx.fillStyle = fp.earTip || '#3B2A22';
       ctx.beginPath();
       ctx.moveTo(-2.6, -9);
       ctx.quadraticCurveTo(0, -11.5, 2.6, -9);
@@ -6079,7 +7429,7 @@ class GameRenderer {
       ctx.closePath();
       ctx.fill();
       // 粉色内耳
-      ctx.fillStyle = '#FFCDB5';
+      ctx.fillStyle = form.tier === 5 ? '#CBEFFF' : '#FFCDB5';
       ctx.beginPath();
       ctx.moveTo(-3, 2);
       ctx.quadraticCurveTo(-2.5, -5, 0, -8);
@@ -6099,7 +7449,6 @@ class GameRenderer {
     ctx.moveTo(-14, -10);
     ctx.quadraticCurveTo(-15, -22, 0, -23);
     ctx.quadraticCurveTo(15, -22, 14, -10);
-    // 右侧蓬松脸颊绒毛
     ctx.lineTo(17, -6);
     ctx.lineTo(12, -4.5);
     ctx.quadraticCurveTo(6, 0, 0, 0);
@@ -6110,13 +7459,13 @@ class GameRenderer {
     ctx.stroke();
 
     // 额头高光
-    ctx.fillStyle = 'rgba(255, 220, 170, 0.55)';
+    ctx.fillStyle = 'rgba(255, 232, 200, 0.5)';
     ctx.beginPath();
     ctx.ellipse(-3, -18, 5, 2.4, -0.2, 0, Math.PI * 2);
     ctx.fill();
 
     // 奶油白口鼻面罩
-    ctx.fillStyle = cream;
+    ctx.fillStyle = '#FFF7EA';
     ctx.beginPath();
     ctx.moveTo(-11, -6);
     ctx.quadraticCurveTo(-6, -13, 0, -9.5);
@@ -6145,8 +7494,9 @@ class GameRenderer {
       ctx.ellipse(-5.5, -12.5, 2.9, 3.5, 0, 0, Math.PI * 2);
       ctx.ellipse(6, -12.5, 2.9, 3.5, 0, 0, Math.PI * 2);
       ctx.fill();
-      // 琥珀色虹膜反光
-      ctx.fillStyle = '#8A4A1E';
+      // 虹膜反光（随高阶形态呈现琥珀/月青/樱粉/星蓝美瞳！）
+      ctx.fillStyle =
+        form.tier === 5 ? '#58C4F6' : form.tier === 4 ? '#E66795' : form.tier === 3 ? '#4AC6B7' : '#8A4A1E';
       ctx.beginPath();
       ctx.ellipse(-5.5, -11.4, 1.8, 1.4, 0, 0, Math.PI * 2);
       ctx.ellipse(6, -11.4, 1.8, 1.4, 0, 0, Math.PI * 2);
@@ -6184,12 +7534,98 @@ class GameRenderer {
     ctx.quadraticCurveTo(1.6, -3, 2.8, -4.2);
     ctx.stroke();
 
-    // ===== 8. 手中摇曳的微光提灯 =====
+    // ===== 8. 进阶头饰 / 额纹 / 星环光冕（越进化越华丽！） =====
+    if (form.headgear === 'maple_leaf') {
+      // 二阶：耳侧红金枫叶饰
+      ctx.save();
+      ctx.translate(8.5, -21);
+      ctx.rotate(0.4);
+      ctx.fillStyle = '#E85D32';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(0, -6);
+      ctx.lineTo(4.5, -1);
+      ctx.lineTo(2, 3);
+      ctx.lineTo(0, 1);
+      ctx.lineTo(-2, 3);
+      ctx.lineTo(-4.5, -1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    } else if (form.headgear === 'crescent') {
+      // 三阶：额间发光弯月印记
+      ctx.save();
+      ctx.translate(0.5, -17.5);
+      ctx.fillStyle = '#9CFCE4';
+      ctx.strokeStyle = '#1E5B5A';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.2, 0.3, Math.PI * 1.7);
+      ctx.quadraticCurveTo(-1.2, 0, 2.9, 0.9);
+      ctx.fill();
+      ctx.restore();
+    } else if (form.headgear === 'sakura_crown') {
+      // 四阶：三朵精致绯樱花冠
+      const drawBlossom = (bx, by, br) => {
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.fillStyle = '#FF9EC0';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * br, Math.sin(a) * br, br * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#FFF2A6';
+        ctx.beginPath();
+        ctx.arc(0, 0, br * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+      drawBlossom(-5.5, -22, 2.5);
+      drawBlossom(5.5, -22, 2.5);
+      drawBlossom(0, -24, 3.1);
+    } else if (form.headgear === 'star_halo') {
+      // 五阶：悬浮旋转金色星环光冕 + 璀璨星芒！
+      const floatY = Math.sin(nowSec * 3.4) * 1.8;
+      ctx.save();
+      ctx.translate(0, -34 + floatY);
+      ctx.strokeStyle = '#FFE47A';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 12, 3.6, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#9EF7FF';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 14.5, 4.6, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      // 额前悬浮小星芒
+      ctx.fillStyle = '#FFF8CC';
+      ctx.beginPath();
+      ctx.moveTo(0, -6.5);
+      ctx.lineTo(1.8, -1.5);
+      ctx.lineTo(6.5, 0);
+      ctx.lineTo(1.8, 1.5);
+      ctx.lineTo(0, 6.5);
+      ctx.lineTo(-1.8, 1.5);
+      ctx.lineTo(-6.5, 0);
+      ctx.lineTo(-1.8, -1.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // ===== 9. 手中摇曳的微光提灯（颜色随进化阶位变化） =====
     const lanternSwing = Math.sin(nowSec * (isCamp ? 2.2 : 4.5)) * 0.22;
     ctx.save();
     ctx.translate(11, 2);
     ctx.rotate(lanternSwing);
-    // 提杆
     ctx.strokeStyle = '#6E4B32';
     ctx.lineWidth = 2.2;
     ctx.lineCap = 'round';
@@ -6197,45 +7633,54 @@ class GameRenderer {
     ctx.moveTo(0, 0);
     ctx.lineTo(8, -4);
     ctx.stroke();
-    // 灯光晕
-    const lg = ctx.createRadialGradient(9, 6, 1, 9, 6, 16);
-    lg.addColorStop(0, 'rgba(255, 240, 160, 0.85)');
+    const lg = ctx.createRadialGradient(9, 6, 1, 9, 6, 18);
+    lg.addColorStop(0, fp.glow || 'rgba(255, 240, 160, 0.85)');
     lg.addColorStop(1, 'rgba(255, 220, 120, 0)');
     ctx.fillStyle = lg;
     ctx.beginPath();
-    ctx.arc(9, 6, 16, 0, Math.PI * 2);
+    ctx.arc(9, 6, 18, 0, Math.PI * 2);
     ctx.fill();
-    // 提环
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(9, -1.5, 2.2, Math.PI, 0);
     ctx.stroke();
-    // 灯顶
-    ctx.fillStyle = '#7A4E2E';
+    ctx.fillStyle = form.tier >= 5 ? '#4A6FA5' : '#7A4E2E';
     ctx.beginPath();
     ctx.roundRect(5, -0.5, 8, 2.8, 1.2);
     ctx.fill();
     ctx.stroke();
-    // 灯身
-    ctx.fillStyle = '#FFE47A';
+    ctx.fillStyle = fp.lantern || '#FFE47A';
     ctx.beginPath();
     ctx.roundRect(5.5, 2, 7, 9, 3);
     ctx.fill();
     ctx.stroke();
-    // 灯芯
     const flick = 1 + Math.sin(nowSec * 12) * 0.12;
     ctx.fillStyle = '#FFFDF0';
     ctx.beginPath();
     ctx.ellipse(9, 6.5, 1.8 * flick, 2.6 * flick, 0, 0, Math.PI * 2);
     ctx.fill();
-    // 灯底
-    ctx.fillStyle = '#7A4E2E';
+    ctx.fillStyle = form.tier >= 5 ? '#4A6FA5' : '#7A4E2E';
     ctx.beginPath();
     ctx.roundRect(5, 10.5, 8, 2.4, 1.2);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
+
+    // 高阶形态专属：周身环绕微光星尘 / 樱花瓣
+    if (form.tier >= 3) {
+      for (let i = 0; i < (form.tier >= 5 ? 5 : 3); i++) {
+        const a = nowSec * 1.9 + (i / (form.tier >= 5 ? 5 : 3)) * Math.PI * 2;
+        const rx = Math.cos(a) * 24;
+        const ry = Math.sin(a) * 14 - 8;
+        ctx.fillStyle = fp.trailColor;
+        ctx.globalAlpha = 0.78;
+        ctx.beginPath();
+        ctx.arc(rx, ry, form.tier >= 5 ? 2.1 : 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
 
     ctx.restore();
 
@@ -6380,7 +7825,7 @@ class GameRenderer {
     }
   }
 
-  _drawEnemy(ctx, e) {
+  _drawEnemy(ctx, e, nowSec = 0) {
     ctx.save();
     ctx.translate(e.x, e.y);
 
@@ -6409,7 +7854,6 @@ class GameRenderer {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // 头顶嫩芽
       ctx.strokeStyle = '#6BAE5D';
       ctx.beginPath();
       ctx.moveTo(0, -e.radius + 2);
@@ -6440,10 +7884,75 @@ class GameRenderer {
       ctx.arc(0, 2, e.radius * 0.9, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      // 橡果帽
       ctx.fillStyle = '#6E462C';
       ctx.beginPath();
       ctx.arc(0, -3, e.radius * 1.02, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (e.typeId === 'sakura_spirit') {
+      // 绯樱灵蝶：扇动粉樱蝶翼
+      const flap = Math.sin(nowSec * 14 + e.hopPhase) * 0.3;
+      ctx.fillStyle = e.hitFlash > 0 ? '#FFF' : e.belly;
+      ctx.save();
+      ctx.rotate(-0.2 + flap);
+      ctx.beginPath();
+      ctx.ellipse(-e.radius * 0.85, -3, 11, 7, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.rotate(0.2 - flap);
+      ctx.beginPath();
+      ctx.ellipse(e.radius * 0.85, -3, 11, 7, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = fillCol;
+      ctx.beginPath();
+      ctx.arc(0, 0, e.radius * 0.78, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (e.typeId === 'petal_golem') {
+      // 云岫花傀：厚实圆石身 + 头顶绯樱花冠
+      ctx.beginPath();
+      ctx.roundRect(-e.radius, -e.radius * 0.88, e.radius * 2, e.radius * 1.76, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FFB6CE';
+      ctx.beginPath();
+      ctx.arc(-6, -e.radius * 0.88, 5, 0, Math.PI * 2);
+      ctx.arc(6, -e.radius * 0.88, 5, 0, Math.PI * 2);
+      ctx.arc(0, -e.radius * 1.02, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (e.typeId === 'frost_wisp') {
+      // 星霜雪灵：菱形悬浮冰晶精灵
+      ctx.beginPath();
+      ctx.moveTo(0, -e.radius * 1.15);
+      ctx.lineTo(e.radius * 0.95, 0);
+      ctx.lineTo(0, e.radius * 1.1);
+      ctx.lineTo(-e.radius * 0.95, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#E8FCFF';
+      ctx.beginPath();
+      ctx.arc(0, -2, e.radius * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (e.typeId === 'star_knight') {
+      // 星穹晶卫：菱甲护盾 + 金色头角
+      ctx.beginPath();
+      ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = e.belly;
+      ctx.beginPath();
+      ctx.moveTo(-12, -e.radius + 4);
+      ctx.lineTo(-6, -e.radius - 9);
+      ctx.lineTo(0, -e.radius + 1);
+      ctx.lineTo(6, -e.radius - 9);
+      ctx.lineTo(12, -e.radius + 4);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -6453,7 +7962,6 @@ class GameRenderer {
       ctx.ellipse(0, 0, e.radius * 0.95, e.radius * 0.88, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      // 小翅膀
       ctx.fillStyle = e.belly;
       ctx.beginPath();
       ctx.ellipse(-e.radius * 0.9, 0, 7, 4.5, -0.4, 0, Math.PI * 2);
@@ -6463,7 +7971,7 @@ class GameRenderer {
     }
 
     // 呆萌小眼睛
-    ctx.fillStyle = INK;
+    ctx.fillStyle = e.typeId === 'star_knight' ? '#FFF5C2' : INK;
     ctx.beginPath();
     ctx.arc(-4.5, 0, 2.1, 0, Math.PI * 2);
     ctx.arc(4.5, 0, 2.1, 0, Math.PI * 2);
@@ -6515,6 +8023,29 @@ class GameRenderer {
     const hop = Math.abs(Math.sin(b.hopPhase)) * 5;
     ctx.translate(0, -hop);
     ctx.scale(1 + b.squash * 0.2, 1 - b.squash * 0.16);
+
+    // 第四/五章羽翼领主专属华丽双翼
+    if (b.id === 'sakura_empress' || b.id === 'celestial_phoenix') {
+      const flap = Math.sin(nowSec * 6.5) * 0.18;
+      const wingCol = b.id === 'sakura_empress' ? '#FFB5CE' : '#8CEEFF';
+      ctx.fillStyle = wingCol;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.6;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        ctx.rotate(flap);
+        ctx.beginPath();
+        ctx.ellipse(b.radius * 1.12, -10, 34, 20, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(b.radius * 0.92, 16, 22, 13, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
 
     // 领主本体
     ctx.fillStyle = b.hitFlash > 0 ? '#FFFFFF' : b.slowTimer > 0 ? '#7CCFE0' : b.color;
@@ -6686,14 +8217,64 @@ class GameRenderer {
     }
   }
 
-  _drawAmbientMotes(ctx, motes, pal, camX, camY, w, h, nowSec) {
-    ctx.fillStyle = pal.particleColor;
+  _drawAmbientMotes(ctx, motes, pal, camX, camY, w, h, nowSec, biomeId = 'meadow') {
     for (const m of motes) {
-      if (!this._inView(m.x, m.y, 20, camX, camY, w, h)) continue;
-      ctx.globalAlpha = 0.45 + Math.sin(nowSec * 2.5 + m.phase) * 0.3;
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
-      ctx.fill();
+      if (!this._inView(m.x, m.y, 24, camX, camY, w, h)) continue;
+      const alpha = 0.5 + Math.sin(nowSec * 2.5 + m.phase) * 0.34;
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.globalAlpha = alpha;
+
+      if (biomeId === 'sakura') {
+        // 旋转飘舞的绯樱花瓣！
+        ctx.rotate(nowSec * 1.4 + m.phase);
+        ctx.fillStyle = m.size > 3.2 ? '#FF9CBE' : '#FFD6E6';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, m.size * 1.55, m.size * 0.85, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (biomeId === 'maple') {
+        // 轻旋飘落的枫叶
+        ctx.rotate(nowSec * 1.1 + m.phase);
+        ctx.fillStyle = m.size > 3.2 ? '#E86C3A' : '#F6A84C';
+        ctx.beginPath();
+        ctx.moveTo(0, -m.size * 1.5);
+        ctx.lineTo(m.size * 1.2, 0);
+        ctx.lineTo(0, m.size * 1.5);
+        ctx.lineTo(-m.size * 1.2, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else if (biomeId === 'aurora') {
+        // 闪烁四角星辉与飘雪
+        ctx.fillStyle = m.size > 3.3 ? '#A6F4FF' : '#FFFFFF';
+        const s = m.size * 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 1.3);
+        ctx.lineTo(s * 0.35, -s * 0.35);
+        ctx.lineTo(s * 1.3, 0);
+        ctx.lineTo(s * 0.35, s * 0.35);
+        ctx.lineTo(0, s * 1.3);
+        ctx.lineTo(-s * 0.35, s * 0.35);
+        ctx.lineTo(-s * 1.3, 0);
+        ctx.lineTo(-s * 0.35, -s * 0.35);
+        ctx.closePath();
+        ctx.fill();
+      } else if (biomeId === 'moonlake') {
+        // 带光晕的萤火虫
+        ctx.fillStyle = 'rgba(138, 255, 224, 0.35)';
+        ctx.beginPath();
+        ctx.arc(0, 0, m.size * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#D8FFF4';
+        ctx.beginPath();
+        ctx.arc(0, 0, m.size * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = pal.particleColor;
+        ctx.beginPath();
+        ctx.arc(0, 0, m.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
   }
@@ -6715,17 +8296,53 @@ class GameRenderer {
   }
 
   _drawAtmosphere(ctx, engine, pal, w, h, nowSec = 0, isCamp = false) {
-    // 顶部暖阳微光与边缘轻柔暗角
+    const biomeId = engine.biome.id;
     ctx.fillStyle = pal.ambientTint;
     ctx.fillRect(0, 0, w, h);
 
-    // 营地待机时叠加柔和斜射林间光束（绘本晨光/月光氛围）
+    // 第五章「星穹雪境」专属：天际流动极光幕布（营地与实战皆可见！）
+    if (biomeId === 'aurora') {
+      ctx.save();
+      const ribbons = [
+        { y: h * 0.12, amp: 24, spd: 0.7, col: 'rgba(92, 248, 212, 0.18)', thick: 72 },
+        { y: h * 0.22, amp: 30, spd: 0.55, col: 'rgba(116, 194, 255, 0.16)', thick: 82 },
+        { y: h * 0.08, amp: 18, spd: 0.9, col: 'rgba(184, 134, 255, 0.15)', thick: 64 },
+      ];
+      for (let r = 0; r < ribbons.length; r++) {
+        const rb = ribbons[r];
+        const grad = ctx.createLinearGradient(0, rb.y - rb.thick * 0.5, 0, rb.y + rb.thick);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(0.5, rb.col);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, rb.y);
+        for (let x = 0; x <= w; x += 48) {
+          const y = rb.y + Math.sin(x * 0.008 + nowSec * rb.spd + r * 2) * rb.amp;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, rb.y + rb.thick);
+        for (let x = w; x >= 0; x -= 48) {
+          const y = rb.y + rb.thick + Math.sin(x * 0.007 + nowSec * rb.spd + r * 2 + 1) * rb.amp * 0.8;
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 营地待机时叠加柔和斜射林间光束
     if (isCamp) {
       ctx.save();
       const beamCol =
-        engine.biome.id === 'moonlake'
+        biomeId === 'aurora'
+          ? 'rgba(156, 232, 255, 0.09)'
+          : biomeId === 'sakura'
+          ? 'rgba(255, 206, 224, 0.16)'
+          : biomeId === 'moonlake'
           ? 'rgba(148, 245, 224, 0.08)'
-          : engine.biome.id === 'maple'
+          : biomeId === 'maple'
           ? 'rgba(255, 214, 140, 0.12)'
           : 'rgba(255, 248, 200, 0.14)';
       ctx.fillStyle = beamCol;
@@ -6742,7 +8359,7 @@ class GameRenderer {
       ctx.restore();
     }
 
-    // 第 3-1 关「迷雾夜巡」专属提灯驱雾光圈：每点亮 1 座祭坛，视野光圈永久扩大！
+    // 夜雾关卡（3-1 / 5-2）专属提灯驱雾光圈：每点亮 1 座祭坛，视野光圈永久扩大！
     const stageMod = engine.stage?.modifier;
     if (!isCamp && stageMod === 'night_fog' && engine.player) {
       const litCount = engine.shrinesLit || 0;
@@ -6750,9 +8367,9 @@ class GameRenderer {
       const px = engine.player.x - engine.camera.x + w / 2;
       const py = engine.player.y - engine.camera.y + h / 2;
       const fog = ctx.createRadialGradient(px, py, baseR * 0.45, px, py, baseR * 1.45);
-      fog.addColorStop(0, 'rgba(10, 26, 30, 0)');
-      fog.addColorStop(0.62, 'rgba(10, 26, 30, 0.38)');
-      fog.addColorStop(1, 'rgba(8, 20, 24, 0.78)');
+      fog.addColorStop(0, 'rgba(10, 22, 34, 0)');
+      fog.addColorStop(0.62, 'rgba(10, 22, 34, 0.38)');
+      fog.addColorStop(1, 'rgba(8, 16, 28, 0.78)');
       ctx.fillStyle = fog;
       ctx.fillRect(0, 0, w, h);
       return;
@@ -6760,7 +8377,16 @@ class GameRenderer {
 
     const vignette = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.36, w / 2, h / 2, Math.max(w, h) * 0.78);
     vignette.addColorStop(0, 'rgba(0,0,0,0)');
-    vignette.addColorStop(1, engine.biome.id === 'moonlake' ? 'rgba(9, 25, 26, 0.38)' : 'rgba(54, 42, 26, 0.16)');
+    vignette.addColorStop(
+      1,
+      biomeId === 'aurora'
+        ? 'rgba(10, 18, 38, 0.42)'
+        : biomeId === 'moonlake'
+        ? 'rgba(9, 25, 26, 0.38)'
+        : biomeId === 'sakura'
+        ? 'rgba(128, 52, 82, 0.14)'
+        : 'rgba(54, 42, 26, 0.16)'
+    );
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, w, h);
   }
@@ -6949,7 +8575,7 @@ class GameRenderer {
 /* ===== src/main.js ===== */
 /**
  * 《微光巡林》主入口与界面交互控制器
- * 负责：存档管理、9大章节关卡选关与首通/三星结算、3秒图解引导、战斗HUD与实时任务条、双端键鼠与触控输入、233 SDK 联动
+ * 负责：存档管理、5大场景20关+无尽模式、遗物图鉴永久战力、5阶小狐狸幻化实时预览、3秒图解引导、战斗HUD与双端输入
  */
 
 
@@ -6961,14 +8587,23 @@ function loadSave() {
   if (!saved) return structuredClone(DEFAULT_SAVE);
   const unlockedStages =
     Array.isArray(saved.unlockedStages) && saved.unlockedStages.length > 0
-      ? saved.unlockedStages
+      ? [...saved.unlockedStages]
       : ['1-1'];
+  const stageStars =
+    saved.stageStars && typeof saved.stageStars === 'object' ? { ...saved.stageStars } : {};
+  if ((stageStars['1-4'] || 0) > 0 && !unlockedStages.includes('endless')) {
+    unlockedStages.push('endless');
+  }
   const selectedStage = STAGES.some((s) => s.id === saved.selectedStage)
     ? saved.selectedStage
     : unlockedStages[unlockedStages.length - 1] || '1-1';
+  const selectedForm = FOX_FORMS.some((f) => f.id === saved.selectedForm)
+    ? saved.selectedForm
+    : 'ranger';
   return {
     ...DEFAULT_SAVE,
     ...saved,
+    bestEndlessTime: Number(saved.bestEndlessTime) || 0,
     upgrades: { ...DEFAULT_SAVE.upgrades, ...(saved.upgrades || {}) },
     settings: { ...DEFAULT_SAVE.settings, ...(saved.settings || {}) },
     unlockedBiomes:
@@ -6977,7 +8612,8 @@ function loadSave() {
         : ['meadow'],
     unlockedStages,
     selectedStage,
-    stageStars: saved.stageStars && typeof saved.stageStars === 'object' ? { ...saved.stageStars } : {},
+    stageStars,
+    selectedForm,
     tutorialSeen: Boolean(saved.tutorialSeen),
     discoveredRelics: Array.isArray(saved.discoveredRelics) ? saved.discoveredRelics : [],
   };
@@ -6986,6 +8622,10 @@ function loadSave() {
 let save = loadSave();
 const persistSave = () => sdk233.saveData('save', save);
 
+function getMainStages() {
+  return STAGES.filter((s) => s.chapter <= 5);
+}
+
 function getSelectedStage() {
   return STAGES.find((s) => s.id === save.selectedStage) || STAGES[0];
 }
@@ -6993,6 +8633,20 @@ function getSelectedStage() {
 function getNextStage(stageId) {
   const idx = STAGES.findIndex((s) => s.id === stageId);
   return idx >= 0 && idx + 1 < STAGES.length ? STAGES[idx + 1] : null;
+}
+
+function getActiveFoxForm() {
+  const chosen = FOX_FORMS.find((f) => f.id === save.selectedForm);
+  if (chosen && chosen.isUnlocked(save)) return chosen;
+  return FOX_FORMS[0];
+}
+
+function getHighestUnlockedFormTier() {
+  let maxTier = 1;
+  for (const f of FOX_FORMS) {
+    if (f.isUnlocked(save) && f.tier > maxTier) maxTier = f.tier;
+  }
+  return maxTier;
 }
 
 function formatStars(count) {
@@ -7016,6 +8670,7 @@ const hudLayer = document.getElementById('hud-layer');
 const campScreen = document.getElementById('camp-screen');
 const guideModal = document.getElementById('guide-modal');
 const stagesModal = document.getElementById('stages-modal');
+const skinsModal = document.getElementById('skins-modal');
 const levelupModal = document.getElementById('levelup-modal');
 const pauseModal = document.getElementById('pause-modal');
 const downedModal = document.getElementById('downed-modal');
@@ -7048,6 +8703,7 @@ const toggleAimBtn = document.getElementById('btn-toggle-aim');
 
 let layoutMode = 'mobile';
 let pendingStartAfterGuide = false;
+let previewFormId = null;
 
 function resolveInitialMode() {
   try {
@@ -7070,7 +8726,7 @@ function showGlobalToast(msg) {
   if (toastTimeout) window.clearTimeout(toastTimeout);
   toastTimeout = window.setTimeout(() => {
     globalToastEl.classList.add('hidden');
-  }, 2500);
+  }, 2600);
 }
 
 let lastResultSummary = null;
@@ -7086,12 +8742,17 @@ const engine = new GameEngine({
   onRunEnd: handleRunEnd,
 });
 
-// 初始化营地动态篝火背景世界（随所选关卡所属林区实时切换画面！）
+// 初始化营地动态篝火背景世界（随所选关卡所属林区 & 小狐狸形态实时切换画面！）
 function initCampPreview() {
   const stage = getSelectedStage();
   const biome = BIOMES.find((b) => b.id === stage.biomeId) || BIOMES[0];
+  const previewForm = previewFormId ? FOX_FORMS.find((f) => f.id === previewFormId) : null;
+  const activeForm = previewForm || getActiveFoxForm();
+  const meta = computeMetaBonuses(save);
+
   engine.stage = stage;
   engine.biome = biome;
+  engine.foxForm = activeForm;
   engine.state = 'idle';
   engine._generateWorld();
   engine.player = {
@@ -7099,7 +8760,7 @@ function initCampPreview() {
     y: 900,
     facingX: 1,
     facingY: 0,
-    shield: save.upgrades.shield || 0,
+    shield: (save.upgrades.shield || 0) + (meta.shield || 0),
     invuln: 0,
     hurtFlash: 0,
     dashActive: 0,
@@ -7243,8 +8904,10 @@ function handleRunEnd(summary) {
   doubledResultUsed = false;
 
   const stage = STAGES.find((s) => s.id === summary.stageId) || STAGES[0];
+  const prevUnlockedForms = new Set(FOX_FORMS.filter((f) => f.isUnlocked(save)).map((f) => f.id));
   let firstClearBonus = null;
   let unlockedNextStage = null;
+  let unlockedEndless = false;
 
   // 写入永久存档
   save.coins += summary.earnedCoins;
@@ -7252,6 +8915,9 @@ function handleRunEnd(summary) {
   save.totalRuns += 1;
   save.totalKills += summary.kills;
   if (summary.score > save.bestScore) save.bestScore = summary.score;
+  if (summary.isEndless && summary.duration > (save.bestEndlessTime || 0)) {
+    save.bestEndlessTime = summary.duration;
+  }
 
   if (summary.cleared) {
     save.totalExtractions += 1;
@@ -7273,6 +8939,14 @@ function handleRunEnd(summary) {
       }
       unlockedNextStage = next;
     }
+
+    // 检查是否触发无尽试炼解锁（通关 1-4 即解锁）
+    for (const st of STAGES) {
+      if (st.unlockAfterStage === stage.id && !save.unlockedStages.includes(st.id)) {
+        save.unlockedStages.push(st.id);
+        unlockedEndless = true;
+      }
+    }
   }
 
   const newlyDiscovered = [];
@@ -7283,12 +8957,30 @@ function handleRunEnd(summary) {
     }
   }
 
+  const newlyUnlockedForms = FOX_FORMS.filter(
+    (f) => f.isUnlocked(save) && !prevUnlockedForms.has(f.id)
+  );
+
   persistSave();
-  renderResultModal(summary, newlyDiscovered, firstClearBonus, unlockedNextStage);
+  renderResultModal(
+    summary,
+    newlyDiscovered,
+    firstClearBonus,
+    unlockedNextStage,
+    unlockedEndless,
+    newlyUnlockedForms
+  );
   sdk233.showInterstitialAd('run_end');
 }
 
-function renderResultModal(summary, newlyDiscovered, firstClearBonus, unlockedNextStage) {
+function renderResultModal(
+  summary,
+  newlyDiscovered,
+  firstClearBonus,
+  unlockedNextStage,
+  unlockedEndless = false,
+  newlyUnlockedForms = []
+) {
   const badge = document.getElementById('result-badge');
   const starsEl = document.getElementById('result-stars');
   const title = document.getElementById('result-title');
@@ -7300,7 +8992,13 @@ function renderResultModal(summary, newlyDiscovered, firstClearBonus, unlockedNe
   const nextBtn = document.getElementById('btn-result-next');
   const nextLabel = document.getElementById('btn-result-next-label');
 
-  if (summary.outcome === 'victory') {
+  if (summary.isEndless && summary.cleared) {
+    badge.textContent = '∞ 星穹无尽试炼 · 满载凯旋';
+    title.textContent = `坚持 ${formatTime(summary.duration)} 凯旋！`;
+    subtitle.textContent = `最高纪录 ${formatTime(save.bestEndlessTime)} · 全部星光币与遗物安全带回！`;
+    starsEl.textContent = formatStars(summary.stars);
+    starsEl.classList.remove('hidden');
+  } else if (summary.outcome === 'victory') {
     badge.textContent = `🏆 第 ${summary.stageCode} 关 · 领主凯旋`;
     title.textContent = `${summary.stageName} 通关！`;
     subtitle.textContent = '成功击败章节领主，全部收获 1.5 倍入库！';
@@ -7315,19 +9013,25 @@ function renderResultModal(summary, newlyDiscovered, firstClearBonus, unlockedNe
   } else {
     badge.textContent = `🍂 第 ${summary.stageCode} 关 · 遗憾撤退`;
     title.textContent = '差一点就通关了';
-    subtitle.textContent = '已带回 35% 星光币，升级营地天赋再战一次！';
+    subtitle.textContent = '已带回 35% 星光币，升级营地天赋或切换高阶狐形态再战！';
     starsEl.classList.add('hidden');
   }
 
-  if (firstClearBonus || unlockedNextStage) {
-    const parts = [];
-    if (firstClearBonus) {
-      parts.push(`🎉 首通奖励 +${firstClearBonus.coins}🪙 +${firstClearBonus.shards}💎`);
-    }
-    if (unlockedNextStage) {
-      parts.push(`🔓 已解锁第 ${unlockedNextStage.code} 关「${unlockedNextStage.name}」`);
-    }
-    firstClearEl.textContent = parts.join(' · ');
+  const unlockNotes = [];
+  if (firstClearBonus) {
+    unlockNotes.push(`🎉 首通奖励 +${firstClearBonus.coins}🪙 +${firstClearBonus.shards}💎`);
+  }
+  if (unlockedNextStage) {
+    unlockNotes.push(`🔓 解锁第 ${unlockedNextStage.code} 关「${unlockedNextStage.name}」`);
+  }
+  if (unlockedEndless) {
+    unlockNotes.push('∞ 已解锁【星穹无尽试炼】');
+  }
+  for (const f of newlyUnlockedForms) {
+    unlockNotes.push(`🦊 解锁新幻化【${f.name}】！回营地【幻化】即可变身`);
+  }
+  if (unlockNotes.length > 0) {
+    firstClearEl.textContent = unlockNotes.join(' · ');
     firstClearEl.classList.remove('hidden');
   } else {
     firstClearEl.classList.add('hidden');
@@ -7357,7 +9061,7 @@ function renderResultModal(summary, newlyDiscovered, firstClearBonus, unlockedNe
       .map((id) => {
         const r = RELICS.find((x) => x.id === id);
         if (!r) return '';
-        const isNew = newlyDiscovered.includes(id) ? '（新!）' : '';
+        const isNew = newlyDiscovered.includes(id) ? '（新!永久生效）' : '';
         return `${r.icon}${r.name}${isNew}`;
       })
       .join(' · ');
@@ -7370,7 +9074,10 @@ function renderResultModal(summary, newlyDiscovered, firstClearBonus, unlockedNe
   // 通关后如果有下一关，突出显示「下一关」一键连战按钮！
   const nextStage = getNextStage(summary.stageId);
   if (summary.cleared && nextStage && save.unlockedStages.includes(nextStage.id)) {
-    nextLabel.textContent = `下一关 · ${nextStage.code} ${nextStage.name}`;
+    nextLabel.textContent =
+      nextStage.id === 'endless'
+        ? '挑战 · ∞ 星穹无尽试炼'
+        : `下一关 · ${nextStage.code} ${nextStage.name}`;
     nextBtn.dataset.stageId = nextStage.id;
     nextBtn.classList.remove('hidden');
   } else {
@@ -7388,12 +9095,24 @@ function renderResultModal(summary, newlyDiscovered, firstClearBonus, unlockedNe
 
 // ================= 游戏大厅渲染 =================
 
+const WORLD_PIPS = [
+  { chapter: 1, icon: '🌿', label: '晨露草甸' },
+  { chapter: 2, icon: '🍁', label: '枫糖秋谷' },
+  { chapter: 3, icon: '🌙', label: '萤光月湖' },
+  { chapter: 4, icon: '🌸', label: '绯樱云涧' },
+  { chapter: 5, icon: '🌌', label: '星穹雪境' },
+  { chapter: 6, icon: '∞', label: '无尽试炼' },
+];
+
 function renderCamp() {
   const stage = getSelectedStage();
   const stageIdx = STAGES.findIndex((s) => s.id === stage.id);
   const biome = BIOMES.find((b) => b.id === stage.biomeId) || BIOMES[0];
   const unlocked = save.unlockedStages.includes(stage.id);
   const stars = save.stageStars[stage.id] || 0;
+  const activeForm = getActiveFoxForm();
+  const mainStages = getMainStages();
+  const unlockedMainCount = mainStages.filter((s) => save.unlockedStages.includes(s.id)).length;
 
   document.getElementById('camp-coins').textContent = save.coins;
   document.getElementById('camp-shards').textContent = save.shards;
@@ -7421,11 +9140,14 @@ function renderCamp() {
   const prevStage = stageIdx > 0 ? STAGES[stageIdx - 1] : null;
   document.getElementById('stage-status').textContent = unlocked
     ? stage.goalText
+    : stage.unlockAfterStage
+    ? `通关 ${stage.unlockAfterStage} 领主解锁`
     : `通关 ${prevStage ? prevStage.code : '上一关'} 解锁`;
 
   const dotsWrap = document.getElementById('stage-dots');
-  dotsWrap.innerHTML = STAGES.map(
-    (s, i) => `<span class="stage-dot ${i === stageIdx ? 'active' : ''}"></span>`
+  dotsWrap.innerHTML = WORLD_PIPS.map(
+    (wp) =>
+      `<span class="world-pip ${wp.chapter === stage.chapter ? 'active' : ''}" title="${wp.label}">${wp.icon}</span>`
   ).join('');
 
   // 主开始按钮
@@ -7433,14 +9155,20 @@ function renderCamp() {
   const startLabel = document.getElementById('btn-start-label');
   if (unlocked) {
     startBtn.classList.remove('unlock-mode');
-    startLabel.textContent = `开始第 ${stage.code} 关`;
+    startLabel.textContent =
+      stage.id === 'endless' ? '开始 ∞ 无尽试炼' : `开始第 ${stage.code} 关`;
   } else {
     startBtn.classList.add('unlock-mode');
-    startLabel.textContent = `前往已解锁关卡`;
+    startLabel.textContent = '前往已解锁关卡';
   }
 
-  // 底部功能栏角标
-  document.getElementById('stages-progress-badge').textContent = `${save.unlockedStages.length}/${STAGES.length}`;
+  // 底部 5 格功能栏角标
+  document.getElementById('stages-progress-badge').textContent = `${unlockedMainCount}/${mainStages.length}`;
+  document.getElementById('skins-badge').textContent = `${activeForm.tier}阶`;
+  document.getElementById('skins-dot').classList.toggle(
+    'hidden',
+    getHighestUnlockedFormTier() <= activeForm.tier
+  );
   document.getElementById('codex-badge').textContent = `${save.discoveredRelics.length}/${RELICS.length}`;
   document.getElementById('upgrade-dot').classList.toggle('hidden', !canAffordAnyUpgrade());
 }
@@ -7459,25 +9187,31 @@ function stepStage(delta) {
 }
 
 function renderStagesModal() {
-  const totalStars = Object.values(save.stageStars).reduce((a, b) => a + b, 0);
+  const mainStages = getMainStages();
+  const unlockedMainCount = mainStages.filter((s) => save.unlockedStages.includes(s.id)).length;
+  const totalMainStars = mainStages.reduce((sum, s) => sum + (save.stageStars[s.id] || 0), 0);
+  const endlessUnlocked = save.unlockedStages.includes('endless');
+
   document.getElementById('stages-summary').textContent =
-    `已解锁 ${save.unlockedStages.length} / ${STAGES.length} 关 · 总星数 ${totalStars} / ${STAGES.length * 3} ★`;
+    `已解锁 ${unlockedMainCount} / ${mainStages.length} 关 · 总星数 ${totalMainStars} / ${mainStages.length * 3} ★${endlessUnlocked ? ' · ∞无尽已开启' : ''}`;
 
   const list = document.getElementById('stages-list');
   list.innerHTML = '';
 
-  const chapters = [1, 2, 3];
+  const chapters = [1, 2, 3, 4, 5, 6];
   for (const ch of chapters) {
     const chStages = STAGES.filter((s) => s.chapter === ch);
+    if (chStages.length === 0) continue;
     const biome = BIOMES.find((b) => b.id === chStages[0].biomeId) || BIOMES[0];
     const chStars = chStages.reduce((sum, s) => sum + (save.stageStars[s.id] || 0), 0);
+    const isEndlessCh = ch === 6;
 
     const group = document.createElement('div');
-    group.className = 'chapter-group';
+    group.className = `chapter-group ${isEndlessCh ? 'endless' : ''}`;
     group.innerHTML = `
       <div class="chapter-title">
         <span>${chStages[0].chapterName}</span>
-        <span>${chStars} / ${chStages.length * 3} ★</span>
+        <span>${isEndlessCh ? (save.bestEndlessTime > 0 ? `最高 ${formatTime(save.bestEndlessTime)}` : '无限刷分') : `${chStars} / ${chStages.length * 3} ★`}</span>
       </div>
     `;
 
@@ -7487,7 +9221,7 @@ function renderStagesModal() {
       const stars = save.stageStars[st.id] || 0;
       const row = document.createElement('button');
       row.type = 'button';
-      row.className = `stage-row ${selected ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`;
+      row.className = `stage-row ${isEndlessCh ? 'endless-row' : ''} ${selected ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`;
       row.innerHTML = `
         <div class="stage-row-code" style="background:linear-gradient(135deg, ${biome.palette.groundA} 0%, ${biome.palette.treeMid} 100%)">
           <span>${unlocked ? st.code : '🔒'}</span>
@@ -7508,9 +9242,13 @@ function renderStagesModal() {
         soundEngine.init();
         soundEngine.playClick();
         if (!unlocked) {
-          const idx = STAGES.findIndex((x) => x.id === st.id);
-          const prev = idx > 0 ? STAGES[idx - 1] : null;
-          showGlobalToast(`请先通关第 ${prev ? prev.code : '1-1'} 关「${prev ? prev.name : ''}」！`);
+          if (st.unlockAfterStage) {
+            showGlobalToast(`通关第 ${st.unlockAfterStage} 关领主即可解锁无尽试炼！点大厅 ◀▶ 可提前预览极光雪境`);
+          } else {
+            const idx = STAGES.findIndex((x) => x.id === st.id);
+            const prev = idx > 0 ? STAGES[idx - 1] : null;
+            showGlobalToast(`请先通关第 ${prev ? prev.code : '1-1'} 关！点大厅 ◀▶ 箭头可提前预览绝美场景`);
+          }
           return;
         }
         save.selectedStage = st.id;
@@ -7519,13 +9257,103 @@ function renderStagesModal() {
         stagesModal.classList.add('hidden');
         initCampPreview();
         renderCamp();
-        showGlobalToast(`🗺️ 已选定第 ${st.code} 关「${st.name}」`);
+        showGlobalToast(
+          st.id === 'endless'
+            ? '∞ 已选定【星穹无尽试炼】！'
+            : `🗺️ 已选定第 ${st.code} 关「${st.name}」`
+        );
       });
       group.appendChild(row);
     }
 
     list.appendChild(group);
   }
+}
+
+// ================= 5 阶小狐狸幻化进阶衣橱（实时篝火变身预览） =================
+
+const FORM_ICONS = ['🦊', '🍁', '🌙', '🌸', '🌌'];
+
+function renderSkinsModal() {
+  const activeForm = getActiveFoxForm();
+  const currentShownId = previewFormId || activeForm.id;
+  const summaryEl = document.getElementById('skins-summary');
+  if (summaryEl) {
+    summaryEl.textContent =
+      layoutMode === 'pc'
+        ? '点击任意形态，左侧小狐狸将实时变身预览！'
+        : '点击任意形态，上方小狐狸将实时变身预览！';
+  }
+
+  const list = document.getElementById('skins-list');
+  list.innerHTML = '';
+
+  FOX_FORMS.forEach((f, idx) => {
+    const unlocked = f.isUnlocked(save);
+    const equipped = activeForm.id === f.id;
+    const previewing = currentShownId === f.id;
+
+    let actionLabel = '🔒 试穿预览';
+    let actionCls = 'is-locked';
+    if (equipped) {
+      actionLabel = '✅ 穿戴中';
+      actionCls = 'is-equipped';
+    } else if (unlocked) {
+      actionLabel = '✨ 换上形态';
+      actionCls = '';
+    } else if (previewing) {
+      actionLabel = '👁️ 预览中';
+      actionCls = 'is-preview';
+    }
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `skin-card ${equipped ? 'equipped' : ''} ${previewing && !equipped ? 'previewing' : ''} ${!unlocked ? 'locked' : ''}`;
+    card.innerHTML = `
+      <div class="skin-orb" style="background:linear-gradient(135deg, ${f.palette.furMain} 0%, ${f.palette.cloak} 100%); box-shadow: 0 0 12px ${f.palette.glow};">
+        <span>${FORM_ICONS[idx] || '🦊'}</span>
+        <span class="skin-tier-pill">${f.tier}阶</span>
+      </div>
+      <div class="skin-info">
+        <div class="skin-head-row">
+          <span class="skin-name">${f.name}</span>
+          <span class="skin-badge">${f.badge}</span>
+        </div>
+        <div class="skin-perk">⚡ ${f.perkText}</div>
+        <div class="skin-unlock">${unlocked ? '✨ 已解锁 · 专属战力永久随形态生效' : `🔓 ${f.unlockText}`}</div>
+      </div>
+      <span class="skin-action-pill ${actionCls}">${actionLabel}</span>
+    `;
+
+    card.addEventListener('click', () => {
+      soundEngine.init();
+      if (unlocked) {
+        save.selectedForm = f.id;
+        previewFormId = null;
+        persistSave();
+        engine.foxForm = f;
+        soundEngine.playLevelUp();
+        renderCamp();
+        renderSkinsModal();
+        showGlobalToast(`🦊 已幻化为 ${f.tier} 阶「${f.name}」！`);
+      } else {
+        previewFormId = f.id;
+        engine.foxForm = f;
+        soundEngine.playClick();
+        renderSkinsModal();
+        showGlobalToast(`👁️ 预览「${f.name}」· ${f.unlockText}`);
+      }
+    });
+
+    list.appendChild(card);
+  });
+}
+
+function closeSkinsModal() {
+  previewFormId = null;
+  engine.campFoxLift = 0;
+  engine.foxForm = getActiveFoxForm();
+  skinsModal.classList.add('hidden');
 }
 
 function renderUpgradesSheet() {
@@ -7564,20 +9392,67 @@ function renderUpgradesSheet() {
   }
 }
 
+function formatMetaBuffList(bonuses) {
+  const parts = [];
+  if (bonuses.dmgMult > 0) parts.push(`全伤害 +${Math.round(bonuses.dmgMult * 100)}%`);
+  if (bonuses.maxHp > 0) parts.push(`生命 +${Math.round(bonuses.maxHp)}`);
+  if (bonuses.critRate > 0) parts.push(`暴击 +${Math.round(bonuses.critRate * 100)}%`);
+  if (bonuses.atkSpd > 0) parts.push(`攻速 +${Math.round(bonuses.atkSpd * 100)}%`);
+  if (bonuses.areaMult > 0) parts.push(`范围 +${Math.round(bonuses.areaMult * 100)}%`);
+  if (bonuses.moveSpd > 0) parts.push(`移速 +${Math.round(bonuses.moveSpd * 100)}%`);
+  if (bonuses.expMult > 0) parts.push(`经验 +${Math.round(bonuses.expMult * 100)}%`);
+  if (bonuses.coinMult > 0) parts.push(`星光币 +${Math.round(bonuses.coinMult * 100)}%`);
+  if (bonuses.magnet > 0) parts.push(`拾取范围 +${Math.round(bonuses.magnet * 100)}%`);
+  if (bonuses.dashCd > 0) parts.push(`冲刺冷却 -${Math.round(bonuses.dashCd * 100)}%`);
+  if (bonuses.shield > 0) parts.push(`开局护盾 +${bonuses.shield}`);
+  if (bonuses.regen > 0) parts.push(`自动回血 +${bonuses.regen}/8s`);
+  if (bonuses.bonusLevelUp > 0) parts.push(`开局额外选 ${bonuses.bonusLevelUp} 技能`);
+  return parts;
+}
+
 function renderCodexSheet() {
+  const count = save.discoveredRelics.length;
   document.getElementById('codex-progress').textContent =
-    `已收集 ${save.discoveredRelics.length} / ${RELICS.length} 件林间珍宝`;
+    `已收集 ${count} / ${RELICS.length} 件林间珍宝 · 每件提供永久战力`;
+
+  // 汇总当前已生效的图鉴 + 形态总永久属性
+  const totalBonuses = computeMetaBonuses(save);
+  const buffParts = formatMetaBuffList(totalBonuses);
+  const summaryEl = document.getElementById('codex-buff-summary');
+  summaryEl.textContent =
+    buffParts.length > 0
+      ? `✨ 当前已激活永久战力（图鉴 + 形态）：${buffParts.join(' · ')}`
+      : '✨ 收集任意遗物即可永久提升全属性！集满 3 / 6 / 9 / 12 件更可激活里程碑羁绊并解锁高阶小狐狸外观！';
+
+  // 4 阶收集里程碑
+  const msBox = document.getElementById('codex-milestones');
+  msBox.innerHTML = CODEX_MILESTONES.map((ms) => {
+    const reached = count >= ms.count;
+    return `
+      <div class="milestone-chip ${reached ? 'reached' : ''}">
+        <div class="milestone-head">
+          <span>${reached ? '✅' : '🎯'} ${ms.name}</span>
+          <span>${Math.min(count, ms.count)}/${ms.count}</span>
+        </div>
+        <div>${ms.desc}</div>
+      </div>
+    `;
+  }).join('');
+
+  // 12 件遗物详情与永久加成
   const list = document.getElementById('codex-list');
   list.innerHTML = '';
   for (const r of RELICS) {
     const found = save.discoveredRelics.includes(r.id);
     const row = document.createElement('div');
     row.className = `codex-item ${found ? '' : 'unknown'}`;
+    const sourceHint = r.bossOnly ? '击败章节领主掉落' : '开启林间星露宝箱获取';
     row.innerHTML = `
       <div class="codex-ico">${found ? r.icon : '❓'}</div>
       <div class="codex-info">
-        <div class="codex-name">${found ? `${r.name} · ${r.rarity}` : '未知林间遗物'}</div>
-        <div class="codex-desc">${found ? `${r.desc}（估值 ${r.value}🪙）` : '开启星露宝箱或击败领主后通关即可收录。'}</div>
+        <div class="codex-name">${found ? `${r.name} · ${r.rarity}` : `未收录遗物 · ${r.rarity}`}</div>
+        <div class="codex-buff-tag">${found ? '✅ 永久生效：' : '🔒 收录即得：'}${r.buffText}</div>
+        <div class="codex-desc">${found ? `${r.desc}（估值 ${r.value}🪙）` : `${sourceHint}，通关带回即可激活永久加成。`}</div>
       </div>
     `;
     list.appendChild(row);
@@ -7604,6 +9479,8 @@ function openGuideModal(startAfter = false) {
 // ================= 按钮事件绑定 =================
 
 function launchSelectedRun(stageIdOverride = null) {
+  previewFormId = null;
+  engine.campFoxLift = 0;
   if (stageIdOverride) {
     save.selectedStage = stageIdOverride;
     const st = getSelectedStage();
@@ -7631,13 +9508,16 @@ function launchSelectedRun(stageIdOverride = null) {
   campScreen.classList.add('hidden');
   guideModal.classList.add('hidden');
   stagesModal.classList.add('hidden');
+  skinsModal.classList.add('hidden');
   resultModal.classList.add('hidden');
   pauseModal.classList.add('hidden');
   downedModal.classList.add('hidden');
   levelupModal.classList.add('hidden');
   hudLayer.classList.remove('hidden');
 
-  engine.startRun(stage.id, save.upgrades);
+  const metaBonuses = computeMetaBonuses(save);
+  const activeForm = getActiveFoxForm();
+  engine.startRun(stage.id, save.upgrades, metaBonuses, activeForm);
 }
 
 function handleStartButtonClick() {
@@ -7658,12 +9538,15 @@ function handleStartButtonClick() {
 
 function returnToCamp() {
   soundEngine.playClick();
+  previewFormId = null;
+  engine.campFoxLift = 0;
   resultModal.classList.add('hidden');
   pauseModal.classList.add('hidden');
   downedModal.classList.add('hidden');
   levelupModal.classList.add('hidden');
   guideModal.classList.add('hidden');
   stagesModal.classList.add('hidden');
+  skinsModal.classList.add('hidden');
   hudLayer.classList.add('hidden');
   campScreen.classList.remove('hidden');
   initCampPreview();
@@ -7691,6 +9574,24 @@ document.getElementById('btn-open-stages').addEventListener('click', () => {
   soundEngine.playClick();
   renderStagesModal();
   stagesModal.classList.remove('hidden');
+});
+document.getElementById('btn-open-skins').addEventListener('click', () => {
+  soundEngine.init();
+  soundEngine.playClick();
+  previewFormId = null;
+  engine.campFoxLift = 0.085;
+  renderSkinsModal();
+  skinsModal.classList.remove('hidden');
+});
+document.getElementById('btn-close-skins').addEventListener('click', () => {
+  soundEngine.playClick();
+  closeSkinsModal();
+});
+skinsModal.addEventListener('click', (e) => {
+  if (e.target === skinsModal) {
+    soundEngine.playClick();
+    closeSkinsModal();
+  }
 });
 
 document.getElementById('btn-open-guide-top').addEventListener('click', () => {

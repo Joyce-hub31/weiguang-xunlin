@@ -3,7 +3,7 @@
  * 暖阳草甸 / 枫糖秋谷 / 萤光月湖 三套氛围光影 + 提灯小狐狸 + 探索罗盘指引
  */
 
-import { WORLD_SIZE } from '../data/gameData.js';
+import { FOX_FORMS, WORLD_SIZE } from '../data/gameData.js';
 
 const INK = '#3B2B23';
 const clampNum = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -29,6 +29,7 @@ export class GameRenderer {
   render(engine, nowSec) {
     const ctx = this.ctx;
     const pal = engine.biome.palette;
+    const biomeId = engine.biome.id;
     const w = this.width;
     const h = this.height;
     const isCamp = engine.state === 'idle';
@@ -46,13 +47,11 @@ export class GameRenderer {
     let focusY = engine.camera.y;
     if (isCamp) {
       if (isWide) {
-        // 电脑横屏：把小狐狸与篝火放在左侧约 30% 处，与右侧关卡/开始按钮形成电影感构图
         focusX = engine.camera.x + w * 0.21;
         focusY = engine.camera.y - h * 0.05;
       } else {
-        // 手机竖屏：把小狐狸与篝火居中略偏上，正好处于标题与底部按钮之间的开放窗口里
         focusX = engine.camera.x;
-        focusY = engine.camera.y + h * 0.055;
+        focusY = engine.camera.y + h * (0.055 + (engine.campFoxLift || 0));
       }
     }
 
@@ -67,10 +66,10 @@ export class GameRenderer {
     ctx.translate(-camX, -camY);
 
     this._drawGround(ctx, pal, camX, camY, w, h, nowSec);
-    this._drawDecor(ctx, engine.decor, pal, camX, camY, w, h, nowSec);
+    this._drawDecor(ctx, engine.decor, pal, camX, camY, w, h, nowSec, biomeId);
     this._drawWorldBorder(ctx, pal);
 
-    // 营地待机专属：林间温暖石环篝火与木牌、花丛底座
+    // 营地待机专属：林间温暖石环篝火与木桩底座
     if (isCamp && engine.player) {
       this._drawCampSiteProps(ctx, engine.player.x, engine.player.y, pal, nowSec);
     }
@@ -101,7 +100,7 @@ export class GameRenderer {
     // 4. 掉落物（星露经验珠、星光币、蜜果）
     this._drawPickups(ctx, engine.pickups, camX, camY, w, h, nowSec);
 
-    // 5. 自动瞄准锁定提示光环（让新手立刻明白小狐狸会自动瞄准射击！）
+    // 5. 自动瞄准锁定提示光环
     if (!isCamp && engine.player && engine.input.aimMode === 'auto') {
       this._drawAutoAimTarget(ctx, engine, nowSec);
     }
@@ -109,17 +108,18 @@ export class GameRenderer {
     // 6. 敌人与 Boss
     for (const e of engine.enemies) {
       if (this._inView(e.x, e.y, 60, camX, camY, w, h)) {
-        this._drawEnemy(ctx, e);
+        this._drawEnemy(ctx, e, nowSec);
       }
     }
     if (engine.boss && !engine.boss.dead) {
       this._drawBoss(ctx, engine.boss, nowSec);
     }
 
-    // 7. 主角（提灯小狐狸）与环绕技能（营地待机大号精致展示）
+    // 7. 主角（5 阶进化提灯小狐狸）与环绕技能
     if (engine.player) {
       const foxScale = isCamp ? (isWide ? 2.25 : 2.05) : 1.16;
-      this._drawPlayer(ctx, engine.player, nowSec, foxScale, isCamp);
+      const foxForm = engine.foxForm || FOX_FORMS[0];
+      this._drawPlayer(ctx, engine.player, nowSec, foxScale, isCamp, foxForm);
       if (!isCamp) {
         this._drawOrbitingSkills(ctx, engine, nowSec);
       }
@@ -132,15 +132,15 @@ export class GameRenderer {
     this._drawLightning(ctx, engine.lightningBolts);
     this._drawParticles(ctx, engine.particles);
 
-    // 9. 林木（绘制在角色上方呈现轻遮挡层次感）
+    // 9. 林木 / 樱花树 / 极光星晶塔
     for (const t of engine.trees) {
       if (this._inView(t.x, t.y, 95, camX, camY, w, h)) {
-        this._drawTree(ctx, t, pal, nowSec);
+        this._drawTree(ctx, t, pal, nowSec, biomeId);
       }
     }
 
-    // 10. 漂浮蒲公英/枫叶/萤火氛围粒子
-    this._drawAmbientMotes(ctx, engine.ambientMotes, pal, camX, camY, w, h, nowSec);
+    // 10. 漂浮蒲公英 / 枫叶 / 萤火 / 樱花瓣 / 极光雪花
+    this._drawAmbientMotes(ctx, engine.ambientMotes, pal, camX, camY, w, h, nowSec, biomeId);
 
     // 11. 伤害与拾取飘字
     this._drawFloatingTexts(ctx, engine.floatingTexts);
@@ -227,17 +227,85 @@ export class GameRenderer {
     ctx.globalAlpha = 1;
   }
 
-  _drawDecor(ctx, decor, pal, camX, camY, w, h, nowSec) {
-    const flowerColors = ['#FFF4CC', '#F8A9B4', '#FFD166', '#B3E5FC'];
+  _drawDecor(ctx, decor, pal, camX, camY, w, h, nowSec, biomeId = 'meadow') {
+    const flowerColors =
+      biomeId === 'sakura'
+        ? ['#FFB6CE', '#FFF0F5', '#FF85B3', '#FFE0A3']
+        : biomeId === 'aurora'
+        ? ['#9EF7FF', '#C4B5FD', '#E0F7FF', '#7CF5D4']
+        : ['#FFF4CC', '#F8A9B4', '#FFD166', '#B3E5FC'];
+
     for (const d of decor) {
-      if (!this._inView(d.x, d.y, 30, camX, camY, w, h)) continue;
+      if (!this._inView(d.x, d.y, 34, camX, camY, w, h)) continue;
       const sway = Math.sin(nowSec * 2.2 + d.phase) * 2.2;
       ctx.save();
       ctx.translate(d.x, d.y);
       ctx.scale(d.scale, d.scale);
 
+      // 星穹雪境：发光冰晶簇与星光雪堆
+      if (biomeId === 'aurora' && (d.type === 'mushroom' || d.type === 'flower')) {
+        const pulse = 0.7 + Math.sin(nowSec * 3.5 + d.phase) * 0.25;
+        ctx.fillStyle = `rgba(126, 238, 255, ${0.2 * pulse})`;
+        ctx.beginPath();
+        ctx.arc(0, -4, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = d.tint % 2 === 0 ? '#7CEEFF' : '#B9A6FF';
+        ctx.strokeStyle = '#193556';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.lineTo(5, -3);
+        ctx.lineTo(0, 3);
+        ctx.lineTo(-5, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#E8FCFF';
+        ctx.beginPath();
+        ctx.moveTo(-4, -9);
+        ctx.lineTo(-8, -1);
+        ctx.lineTo(-3, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        continue;
+      }
+
+      // 绯樱云涧：地面散落樱花瓣与微光云花
+      if (biomeId === 'sakura' && d.type === 'clover') {
+        ctx.fillStyle = d.tint % 2 === 0 ? '#FFA8C5' : '#FFD8E6';
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2 + d.phase;
+          ctx.beginPath();
+          ctx.ellipse(Math.cos(a) * 6, Math.sin(a) * 4, 4.2, 2.2, a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        continue;
+      }
+
+      // 萤光月湖：水面发光睡莲叶
+      if (biomeId === 'moonlake' && d.type === 'stone') {
+        ctx.fillStyle = 'rgba(104, 224, 198, 0.2)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 12, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3A8277';
+        ctx.beginPath();
+        ctx.arc(0, 0, 8, 0.25, Math.PI * 2 - 0.25);
+        ctx.lineTo(0, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#C9FFF1';
+        ctx.beginPath();
+        ctx.arc(1, -2, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        continue;
+      }
+
       if (d.type === 'grass') {
-        ctx.strokeStyle = pal.treeMid;
+        ctx.strokeStyle = biomeId === 'aurora' ? '#6CC9E8' : pal.treeMid;
         ctx.lineWidth = 2;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -275,7 +343,7 @@ export class GameRenderer {
       } else if (d.type === 'mushroom') {
         ctx.fillStyle = '#F6EAD5';
         ctx.fillRect(-2.5, -5, 5, 7);
-        ctx.fillStyle = d.tint % 2 === 0 ? '#E37A6C' : '#E8B458';
+        ctx.fillStyle = biomeId === 'sakura' ? '#F27EA8' : d.tint % 2 === 0 ? '#E37A6C' : '#E8B458';
         ctx.beginPath();
         ctx.arc(0, -5, 6.5, Math.PI, 0);
         ctx.fill();
@@ -305,16 +373,90 @@ export class GameRenderer {
     ctx.globalAlpha = 1;
   }
 
-  _drawTree(ctx, t, pal, nowSec) {
+  _drawTree(ctx, t, pal, nowSec, biomeId = 'meadow') {
     const sway = Math.sin(nowSec * 1.5 + t.swayOffset) * 2.5;
     ctx.save();
     ctx.translate(t.x, t.y);
 
     // 树荫投影
-    ctx.fillStyle = 'rgba(42, 48, 38, 0.16)';
+    ctx.fillStyle = biomeId === 'aurora' ? 'rgba(10, 20, 42, 0.34)' : 'rgba(42, 48, 38, 0.16)';
     ctx.beginPath();
     ctx.ellipse(5, 9, t.canopyR * 0.85, t.canopyR * 0.46, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // 星穹雪境：发光极光晶塔与霜雪星松！
+    if (biomeId === 'aurora') {
+      const r = t.canopyR;
+      const glow = ctx.createRadialGradient(0, -24, 4, 0, -24, r * 1.35);
+      glow.addColorStop(0, 'rgba(124, 238, 255, 0.28)');
+      glow.addColorStop(1, 'rgba(124, 238, 255, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, -24, r * 1.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (t.variant === 0) {
+        // 晶莹棱面极光水晶柱
+        ctx.fillStyle = '#4397C7';
+        ctx.strokeStyle = '#162844';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.42, 6);
+        ctx.lineTo(-r * 0.24, -r * 1.25);
+        ctx.lineTo(0, -r * 1.58);
+        ctx.lineTo(r * 0.26, -r * 1.22);
+        ctx.lineTo(r * 0.42, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#A8F2FF';
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.58);
+        ctx.lineTo(-r * 0.24, -r * 1.25);
+        ctx.lineTo(-r * 0.04, 5);
+        ctx.lineTo(r * 0.16, -r * 0.9);
+        ctx.closePath();
+        ctx.fill();
+
+        // 侧边伴生紫晶
+        ctx.fillStyle = '#9D8EF2';
+        ctx.beginPath();
+        ctx.moveTo(r * 0.22, 6);
+        ctx.lineTo(r * 0.44, -r * 0.72);
+        ctx.lineTo(r * 0.62, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // 覆雪松树（多层锥形 + 冰蓝积雪边）
+        ctx.fillStyle = pal.trunk;
+        ctx.strokeStyle = '#182844';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-t.trunkR * 0.48, -14, t.trunkR * 0.96, 22, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        const layers = [
+          { y: -12, w: r * 0.92, h: r * 0.78, col: pal.treeDark },
+          { y: -30, w: r * 0.74, h: r * 0.72, col: pal.treeMid },
+          { y: -48, w: r * 0.52, h: r * 0.62, col: pal.treeLight },
+        ];
+        for (const l of layers) {
+          ctx.fillStyle = l.col;
+          ctx.beginPath();
+          ctx.moveTo(sway * 0.4, l.y - l.h);
+          ctx.lineTo(l.w + sway * 0.2, l.y);
+          ctx.quadraticCurveTo(0, l.y + 8, -l.w + sway * 0.2, l.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      return;
+    }
 
     // 树干
     ctx.fillStyle = pal.trunk;
@@ -344,6 +486,23 @@ export class GameRenderer {
     ctx.arc(-r * 0.16 + sway, -46, r * 0.36, 0, Math.PI * 2);
     ctx.arc(r * 0.2 + sway, -40, r * 0.26, 0, Math.PI * 2);
     ctx.fill();
+
+    // 绯樱云涧专属：树冠闪烁花簇 + 树下樱瓣点缀
+    if (biomeId === 'sakura') {
+      ctx.fillStyle = '#FFF5F8';
+      ctx.beginPath();
+      ctx.arc(-r * 0.32 + sway, -38, 4.5, 0, Math.PI * 2);
+      ctx.arc(r * 0.18 + sway, -50, 3.8, 0, Math.PI * 2);
+      ctx.arc(r * 0.36 + sway, -28, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (biomeId === 'moonlake') {
+      // 萤光月湖树冠萤光露珠
+      ctx.fillStyle = 'rgba(164, 255, 232, 0.72)';
+      ctx.beginPath();
+      ctx.arc(-r * 0.22 + sway, -36, 3.2, 0, Math.PI * 2);
+      ctx.arc(r * 0.24 + sway, -42, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore();
   }
@@ -749,14 +908,17 @@ export class GameRenderer {
     }
   }
 
-  _drawPlayer(ctx, p, nowSec, scale = 1, isCamp = false) {
+  _drawPlayer(ctx, p, nowSec, scale = 1, isCamp = false, foxForm = null) {
+    const form = foxForm || FOX_FORMS[0];
+    const fp = form.palette;
+
     ctx.save();
     ctx.translate(p.x, p.y);
 
-    // 提灯柔光光环
-    const glowR = isCamp ? 80 : 100;
+    // 提灯柔光光环（高阶形态光环更璀璨）
+    const glowR = (isCamp ? 84 : 104) + (form.tier - 1) * 8;
     const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, glowR * Math.max(1, scale * 0.8));
-    glow.addColorStop(0, 'rgba(255, 232, 148, 0.36)');
+    glow.addColorStop(0, fp.glow || 'rgba(255, 232, 148, 0.36)');
     glow.addColorStop(1, 'rgba(255, 232, 148, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
@@ -764,6 +926,22 @@ export class GameRenderer {
     ctx.fill();
 
     ctx.scale(scale, scale);
+
+    // 五阶星穹狐神专属：脚下旋转微光星阵
+    if (form.halo) {
+      ctx.save();
+      ctx.translate(0, 15);
+      ctx.scale(1, 0.45);
+      ctx.rotate(nowSec * 0.9);
+      ctx.strokeStyle = 'rgba(154, 244, 255, 0.72)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
 
     // 脚底阴影
     ctx.fillStyle = 'rgba(42, 32, 24, 0.24)';
@@ -784,40 +962,60 @@ export class GameRenderer {
     ctx.scale(dirSign, 1);
 
     const hurt = p.hurtFlash > 0;
-    const furMain = hurt ? '#FFD4CC' : '#F28C3C';
-    const furDark = hurt ? '#F5B4A8' : '#D96A24';
-    const cream = '#FFF6E6';
+    const furMain = hurt ? '#FFD4CC' : fp.furMain;
+    const furDark = hurt ? '#F5B4A8' : fp.furDark;
+    const cream = fp.furTip || '#FFF6E6';
 
-    // ===== 1. 大蓬松渐层尾巴（身后，带白色尾尖） =====
-    const tailSway = Math.sin(nowSec * (isCamp ? 2.4 : 6.5) + p.walkCycle * 0.5) * (isCamp ? 0.16 : 0.24);
-    ctx.save();
-    ctx.translate(-9, 8);
-    ctx.rotate(-0.75 + tailSway);
-    const tailGrad = ctx.createLinearGradient(0, 0, -30, 0);
-    tailGrad.addColorStop(0, furDark);
-    tailGrad.addColorStop(0.6, furMain);
-    tailGrad.addColorStop(1, '#F7A85E');
-    ctx.fillStyle = tailGrad;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(2, 2);
-    ctx.bezierCurveTo(-8, 12, -30, 12, -36, 0);
-    ctx.bezierCurveTo(-32, -12, -10, -14, 2, -4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    // 白色尾尖
-    ctx.fillStyle = cream;
-    ctx.beginPath();
-    ctx.moveTo(-26, 7.5);
-    ctx.bezierCurveTo(-31, 7, -36, 4, -36, 0);
-    ctx.bezierCurveTo(-35, -5, -31, -8, -26, -8.5);
-    ctx.quadraticCurveTo(-22, 0, -26, 7.5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    // ===== 1. 进化蓬松尾巴（1阶~3阶单尾 / 4阶双尾 / 5阶星辉五尾扇！） =====
+    const tailCount = form.tails || 1;
+    const baseSway = Math.sin(nowSec * (isCamp ? 2.4 : 6.5) + p.walkCycle * 0.5) * (isCamp ? 0.14 : 0.22);
+    const drawSingleTail = (ox, oy, rot, s = 1, alpha = 1) => {
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.translate(ox, oy);
+      ctx.rotate(rot);
+      ctx.scale(s, s);
+      const tailGrad = ctx.createLinearGradient(0, 0, -32, 0);
+      tailGrad.addColorStop(0, furDark);
+      tailGrad.addColorStop(0.6, furMain);
+      tailGrad.addColorStop(1, cream);
+      ctx.fillStyle = tailGrad;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(2, 2);
+      ctx.bezierCurveTo(-8, 12, -30, 12, -36, 0);
+      ctx.bezierCurveTo(-32, -12, -10, -14, 2, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // 尾尖绒毛
+      ctx.fillStyle = cream;
+      ctx.beginPath();
+      ctx.moveTo(-26, 7.5);
+      ctx.bezierCurveTo(-31, 7, -36, 4, -36, 0);
+      ctx.bezierCurveTo(-35, -5, -31, -8, -26, -8.5);
+      ctx.quadraticCurveTo(-22, 0, -26, 7.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    if (tailCount >= 5) {
+      // 五阶星穹狐神：背后灿烂展开的五道星辉幻尾！
+      const fanAngles = [-1.85, -1.25, -0.68, -2.35, -0.15];
+      fanAngles.forEach((a, idx) => {
+        const wv = Math.sin(nowSec * 3.1 + idx * 1.1) * 0.1;
+        drawSingleTail(-5, 6, a + wv, idx < 3 ? 0.96 : 0.85, idx >= 3 ? 0.86 : 1);
+      });
+    } else if (tailCount === 2) {
+      // 四阶绯樱双尾仙狐：蓬松双尾优雅分叉摇曳！
+      drawSingleTail(-9, 6, -1.28 + baseSway * 0.9, 0.94, 0.96);
+      drawSingleTail(-8, 9, -0.45 + baseSway * 1.1, 1.0, 1);
+    } else {
+      drawSingleTail(-9, 8, -0.75 + baseSway, 1.0, 1);
+    }
 
     // ===== 2. 小短腿（走路时交替） =====
     const legSwing = moving ? Math.sin(p.walkCycle) * 3 : 0;
@@ -833,10 +1031,10 @@ export class GameRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // ===== 3. 森林巡林斗篷（带兜帽边与金扣） =====
+    // ===== 3. 森林巡林斗篷 / 仙袍（随阶位换色与鎏金滚边） =====
     ctx.save();
     ctx.scale(1, breathe);
-    ctx.fillStyle = hurt ? '#FFB8B0' : '#3F8A5A';
+    ctx.fillStyle = hurt ? '#FFB8B0' : fp.cloak;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -848,8 +1046,17 @@ export class GameRenderer {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    // 高阶斗篷底部鎏金饰边
+    if (form.tier >= 2) {
+      ctx.strokeStyle = fp.scarf;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-10, 11.5);
+      ctx.quadraticCurveTo(0, 14.2, 10, 11.5);
+      ctx.stroke();
+    }
     // 斗篷高光
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
     ctx.beginPath();
     ctx.moveTo(-9, 10);
     ctx.quadraticCurveTo(-10, 2, -5, -1);
@@ -858,15 +1065,15 @@ export class GameRenderer {
     ctx.closePath();
     ctx.fill();
     // 奶油色肚皮
-    ctx.fillStyle = cream;
+    ctx.fillStyle = '#FFF6E6';
     ctx.beginPath();
     ctx.ellipse(1, 7, 5, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // ===== 4. 金色围巾（带随风飘动的围巾尾巴） =====
+    // ===== 4. 围巾（随风飘动） =====
     const scarfWave = Math.sin(nowSec * 7) * 1.8;
-    ctx.fillStyle = '#F7C84E';
+    ctx.fillStyle = fp.scarf;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -886,7 +1093,7 @@ export class GameRenderer {
     ctx.arc(5, -1.5, 1.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // ===== 5. 黑尖大狐耳 =====
+    // ===== 5. 大狐耳（随阶位配色耳尖） =====
     const earTwitch = Math.sin(nowSec * 1.3) > 0.96 ? -0.15 : 0;
     const drawEar = (side) => {
       ctx.save();
@@ -902,8 +1109,8 @@ export class GameRenderer {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // 深色耳尖
-      ctx.fillStyle = '#3B2A22';
+      // 深色/星蓝耳尖
+      ctx.fillStyle = fp.earTip || '#3B2A22';
       ctx.beginPath();
       ctx.moveTo(-2.6, -9);
       ctx.quadraticCurveTo(0, -11.5, 2.6, -9);
@@ -911,7 +1118,7 @@ export class GameRenderer {
       ctx.closePath();
       ctx.fill();
       // 粉色内耳
-      ctx.fillStyle = '#FFCDB5';
+      ctx.fillStyle = form.tier === 5 ? '#CBEFFF' : '#FFCDB5';
       ctx.beginPath();
       ctx.moveTo(-3, 2);
       ctx.quadraticCurveTo(-2.5, -5, 0, -8);
@@ -931,7 +1138,6 @@ export class GameRenderer {
     ctx.moveTo(-14, -10);
     ctx.quadraticCurveTo(-15, -22, 0, -23);
     ctx.quadraticCurveTo(15, -22, 14, -10);
-    // 右侧蓬松脸颊绒毛
     ctx.lineTo(17, -6);
     ctx.lineTo(12, -4.5);
     ctx.quadraticCurveTo(6, 0, 0, 0);
@@ -942,13 +1148,13 @@ export class GameRenderer {
     ctx.stroke();
 
     // 额头高光
-    ctx.fillStyle = 'rgba(255, 220, 170, 0.55)';
+    ctx.fillStyle = 'rgba(255, 232, 200, 0.5)';
     ctx.beginPath();
     ctx.ellipse(-3, -18, 5, 2.4, -0.2, 0, Math.PI * 2);
     ctx.fill();
 
     // 奶油白口鼻面罩
-    ctx.fillStyle = cream;
+    ctx.fillStyle = '#FFF7EA';
     ctx.beginPath();
     ctx.moveTo(-11, -6);
     ctx.quadraticCurveTo(-6, -13, 0, -9.5);
@@ -977,8 +1183,9 @@ export class GameRenderer {
       ctx.ellipse(-5.5, -12.5, 2.9, 3.5, 0, 0, Math.PI * 2);
       ctx.ellipse(6, -12.5, 2.9, 3.5, 0, 0, Math.PI * 2);
       ctx.fill();
-      // 琥珀色虹膜反光
-      ctx.fillStyle = '#8A4A1E';
+      // 虹膜反光（随高阶形态呈现琥珀/月青/樱粉/星蓝美瞳！）
+      ctx.fillStyle =
+        form.tier === 5 ? '#58C4F6' : form.tier === 4 ? '#E66795' : form.tier === 3 ? '#4AC6B7' : '#8A4A1E';
       ctx.beginPath();
       ctx.ellipse(-5.5, -11.4, 1.8, 1.4, 0, 0, Math.PI * 2);
       ctx.ellipse(6, -11.4, 1.8, 1.4, 0, 0, Math.PI * 2);
@@ -1016,12 +1223,98 @@ export class GameRenderer {
     ctx.quadraticCurveTo(1.6, -3, 2.8, -4.2);
     ctx.stroke();
 
-    // ===== 8. 手中摇曳的微光提灯 =====
+    // ===== 8. 进阶头饰 / 额纹 / 星环光冕（越进化越华丽！） =====
+    if (form.headgear === 'maple_leaf') {
+      // 二阶：耳侧红金枫叶饰
+      ctx.save();
+      ctx.translate(8.5, -21);
+      ctx.rotate(0.4);
+      ctx.fillStyle = '#E85D32';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(0, -6);
+      ctx.lineTo(4.5, -1);
+      ctx.lineTo(2, 3);
+      ctx.lineTo(0, 1);
+      ctx.lineTo(-2, 3);
+      ctx.lineTo(-4.5, -1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    } else if (form.headgear === 'crescent') {
+      // 三阶：额间发光弯月印记
+      ctx.save();
+      ctx.translate(0.5, -17.5);
+      ctx.fillStyle = '#9CFCE4';
+      ctx.strokeStyle = '#1E5B5A';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.2, 0.3, Math.PI * 1.7);
+      ctx.quadraticCurveTo(-1.2, 0, 2.9, 0.9);
+      ctx.fill();
+      ctx.restore();
+    } else if (form.headgear === 'sakura_crown') {
+      // 四阶：三朵精致绯樱花冠
+      const drawBlossom = (bx, by, br) => {
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.fillStyle = '#FF9EC0';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * br, Math.sin(a) * br, br * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#FFF2A6';
+        ctx.beginPath();
+        ctx.arc(0, 0, br * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+      drawBlossom(-5.5, -22, 2.5);
+      drawBlossom(5.5, -22, 2.5);
+      drawBlossom(0, -24, 3.1);
+    } else if (form.headgear === 'star_halo') {
+      // 五阶：悬浮旋转金色星环光冕 + 璀璨星芒！
+      const floatY = Math.sin(nowSec * 3.4) * 1.8;
+      ctx.save();
+      ctx.translate(0, -34 + floatY);
+      ctx.strokeStyle = '#FFE47A';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 12, 3.6, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#9EF7FF';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 14.5, 4.6, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      // 额前悬浮小星芒
+      ctx.fillStyle = '#FFF8CC';
+      ctx.beginPath();
+      ctx.moveTo(0, -6.5);
+      ctx.lineTo(1.8, -1.5);
+      ctx.lineTo(6.5, 0);
+      ctx.lineTo(1.8, 1.5);
+      ctx.lineTo(0, 6.5);
+      ctx.lineTo(-1.8, 1.5);
+      ctx.lineTo(-6.5, 0);
+      ctx.lineTo(-1.8, -1.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // ===== 9. 手中摇曳的微光提灯（颜色随进化阶位变化） =====
     const lanternSwing = Math.sin(nowSec * (isCamp ? 2.2 : 4.5)) * 0.22;
     ctx.save();
     ctx.translate(11, 2);
     ctx.rotate(lanternSwing);
-    // 提杆
     ctx.strokeStyle = '#6E4B32';
     ctx.lineWidth = 2.2;
     ctx.lineCap = 'round';
@@ -1029,45 +1322,54 @@ export class GameRenderer {
     ctx.moveTo(0, 0);
     ctx.lineTo(8, -4);
     ctx.stroke();
-    // 灯光晕
-    const lg = ctx.createRadialGradient(9, 6, 1, 9, 6, 16);
-    lg.addColorStop(0, 'rgba(255, 240, 160, 0.85)');
+    const lg = ctx.createRadialGradient(9, 6, 1, 9, 6, 18);
+    lg.addColorStop(0, fp.glow || 'rgba(255, 240, 160, 0.85)');
     lg.addColorStop(1, 'rgba(255, 220, 120, 0)');
     ctx.fillStyle = lg;
     ctx.beginPath();
-    ctx.arc(9, 6, 16, 0, Math.PI * 2);
+    ctx.arc(9, 6, 18, 0, Math.PI * 2);
     ctx.fill();
-    // 提环
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(9, -1.5, 2.2, Math.PI, 0);
     ctx.stroke();
-    // 灯顶
-    ctx.fillStyle = '#7A4E2E';
+    ctx.fillStyle = form.tier >= 5 ? '#4A6FA5' : '#7A4E2E';
     ctx.beginPath();
     ctx.roundRect(5, -0.5, 8, 2.8, 1.2);
     ctx.fill();
     ctx.stroke();
-    // 灯身
-    ctx.fillStyle = '#FFE47A';
+    ctx.fillStyle = fp.lantern || '#FFE47A';
     ctx.beginPath();
     ctx.roundRect(5.5, 2, 7, 9, 3);
     ctx.fill();
     ctx.stroke();
-    // 灯芯
     const flick = 1 + Math.sin(nowSec * 12) * 0.12;
     ctx.fillStyle = '#FFFDF0';
     ctx.beginPath();
     ctx.ellipse(9, 6.5, 1.8 * flick, 2.6 * flick, 0, 0, Math.PI * 2);
     ctx.fill();
-    // 灯底
-    ctx.fillStyle = '#7A4E2E';
+    ctx.fillStyle = form.tier >= 5 ? '#4A6FA5' : '#7A4E2E';
     ctx.beginPath();
     ctx.roundRect(5, 10.5, 8, 2.4, 1.2);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
+
+    // 高阶形态专属：周身环绕微光星尘 / 樱花瓣
+    if (form.tier >= 3) {
+      for (let i = 0; i < (form.tier >= 5 ? 5 : 3); i++) {
+        const a = nowSec * 1.9 + (i / (form.tier >= 5 ? 5 : 3)) * Math.PI * 2;
+        const rx = Math.cos(a) * 24;
+        const ry = Math.sin(a) * 14 - 8;
+        ctx.fillStyle = fp.trailColor;
+        ctx.globalAlpha = 0.78;
+        ctx.beginPath();
+        ctx.arc(rx, ry, form.tier >= 5 ? 2.1 : 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
 
     ctx.restore();
 
@@ -1212,7 +1514,7 @@ export class GameRenderer {
     }
   }
 
-  _drawEnemy(ctx, e) {
+  _drawEnemy(ctx, e, nowSec = 0) {
     ctx.save();
     ctx.translate(e.x, e.y);
 
@@ -1241,7 +1543,6 @@ export class GameRenderer {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // 头顶嫩芽
       ctx.strokeStyle = '#6BAE5D';
       ctx.beginPath();
       ctx.moveTo(0, -e.radius + 2);
@@ -1272,10 +1573,75 @@ export class GameRenderer {
       ctx.arc(0, 2, e.radius * 0.9, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      // 橡果帽
       ctx.fillStyle = '#6E462C';
       ctx.beginPath();
       ctx.arc(0, -3, e.radius * 1.02, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (e.typeId === 'sakura_spirit') {
+      // 绯樱灵蝶：扇动粉樱蝶翼
+      const flap = Math.sin(nowSec * 14 + e.hopPhase) * 0.3;
+      ctx.fillStyle = e.hitFlash > 0 ? '#FFF' : e.belly;
+      ctx.save();
+      ctx.rotate(-0.2 + flap);
+      ctx.beginPath();
+      ctx.ellipse(-e.radius * 0.85, -3, 11, 7, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.rotate(0.2 - flap);
+      ctx.beginPath();
+      ctx.ellipse(e.radius * 0.85, -3, 11, 7, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = fillCol;
+      ctx.beginPath();
+      ctx.arc(0, 0, e.radius * 0.78, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (e.typeId === 'petal_golem') {
+      // 云岫花傀：厚实圆石身 + 头顶绯樱花冠
+      ctx.beginPath();
+      ctx.roundRect(-e.radius, -e.radius * 0.88, e.radius * 2, e.radius * 1.76, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FFB6CE';
+      ctx.beginPath();
+      ctx.arc(-6, -e.radius * 0.88, 5, 0, Math.PI * 2);
+      ctx.arc(6, -e.radius * 0.88, 5, 0, Math.PI * 2);
+      ctx.arc(0, -e.radius * 1.02, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (e.typeId === 'frost_wisp') {
+      // 星霜雪灵：菱形悬浮冰晶精灵
+      ctx.beginPath();
+      ctx.moveTo(0, -e.radius * 1.15);
+      ctx.lineTo(e.radius * 0.95, 0);
+      ctx.lineTo(0, e.radius * 1.1);
+      ctx.lineTo(-e.radius * 0.95, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#E8FCFF';
+      ctx.beginPath();
+      ctx.arc(0, -2, e.radius * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (e.typeId === 'star_knight') {
+      // 星穹晶卫：菱甲护盾 + 金色头角
+      ctx.beginPath();
+      ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = e.belly;
+      ctx.beginPath();
+      ctx.moveTo(-12, -e.radius + 4);
+      ctx.lineTo(-6, -e.radius - 9);
+      ctx.lineTo(0, -e.radius + 1);
+      ctx.lineTo(6, -e.radius - 9);
+      ctx.lineTo(12, -e.radius + 4);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -1285,7 +1651,6 @@ export class GameRenderer {
       ctx.ellipse(0, 0, e.radius * 0.95, e.radius * 0.88, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      // 小翅膀
       ctx.fillStyle = e.belly;
       ctx.beginPath();
       ctx.ellipse(-e.radius * 0.9, 0, 7, 4.5, -0.4, 0, Math.PI * 2);
@@ -1295,7 +1660,7 @@ export class GameRenderer {
     }
 
     // 呆萌小眼睛
-    ctx.fillStyle = INK;
+    ctx.fillStyle = e.typeId === 'star_knight' ? '#FFF5C2' : INK;
     ctx.beginPath();
     ctx.arc(-4.5, 0, 2.1, 0, Math.PI * 2);
     ctx.arc(4.5, 0, 2.1, 0, Math.PI * 2);
@@ -1347,6 +1712,29 @@ export class GameRenderer {
     const hop = Math.abs(Math.sin(b.hopPhase)) * 5;
     ctx.translate(0, -hop);
     ctx.scale(1 + b.squash * 0.2, 1 - b.squash * 0.16);
+
+    // 第四/五章羽翼领主专属华丽双翼
+    if (b.id === 'sakura_empress' || b.id === 'celestial_phoenix') {
+      const flap = Math.sin(nowSec * 6.5) * 0.18;
+      const wingCol = b.id === 'sakura_empress' ? '#FFB5CE' : '#8CEEFF';
+      ctx.fillStyle = wingCol;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.6;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        ctx.rotate(flap);
+        ctx.beginPath();
+        ctx.ellipse(b.radius * 1.12, -10, 34, 20, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(b.radius * 0.92, 16, 22, 13, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
 
     // 领主本体
     ctx.fillStyle = b.hitFlash > 0 ? '#FFFFFF' : b.slowTimer > 0 ? '#7CCFE0' : b.color;
@@ -1518,14 +1906,64 @@ export class GameRenderer {
     }
   }
 
-  _drawAmbientMotes(ctx, motes, pal, camX, camY, w, h, nowSec) {
-    ctx.fillStyle = pal.particleColor;
+  _drawAmbientMotes(ctx, motes, pal, camX, camY, w, h, nowSec, biomeId = 'meadow') {
     for (const m of motes) {
-      if (!this._inView(m.x, m.y, 20, camX, camY, w, h)) continue;
-      ctx.globalAlpha = 0.45 + Math.sin(nowSec * 2.5 + m.phase) * 0.3;
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
-      ctx.fill();
+      if (!this._inView(m.x, m.y, 24, camX, camY, w, h)) continue;
+      const alpha = 0.5 + Math.sin(nowSec * 2.5 + m.phase) * 0.34;
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.globalAlpha = alpha;
+
+      if (biomeId === 'sakura') {
+        // 旋转飘舞的绯樱花瓣！
+        ctx.rotate(nowSec * 1.4 + m.phase);
+        ctx.fillStyle = m.size > 3.2 ? '#FF9CBE' : '#FFD6E6';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, m.size * 1.55, m.size * 0.85, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (biomeId === 'maple') {
+        // 轻旋飘落的枫叶
+        ctx.rotate(nowSec * 1.1 + m.phase);
+        ctx.fillStyle = m.size > 3.2 ? '#E86C3A' : '#F6A84C';
+        ctx.beginPath();
+        ctx.moveTo(0, -m.size * 1.5);
+        ctx.lineTo(m.size * 1.2, 0);
+        ctx.lineTo(0, m.size * 1.5);
+        ctx.lineTo(-m.size * 1.2, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else if (biomeId === 'aurora') {
+        // 闪烁四角星辉与飘雪
+        ctx.fillStyle = m.size > 3.3 ? '#A6F4FF' : '#FFFFFF';
+        const s = m.size * 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 1.3);
+        ctx.lineTo(s * 0.35, -s * 0.35);
+        ctx.lineTo(s * 1.3, 0);
+        ctx.lineTo(s * 0.35, s * 0.35);
+        ctx.lineTo(0, s * 1.3);
+        ctx.lineTo(-s * 0.35, s * 0.35);
+        ctx.lineTo(-s * 1.3, 0);
+        ctx.lineTo(-s * 0.35, -s * 0.35);
+        ctx.closePath();
+        ctx.fill();
+      } else if (biomeId === 'moonlake') {
+        // 带光晕的萤火虫
+        ctx.fillStyle = 'rgba(138, 255, 224, 0.35)';
+        ctx.beginPath();
+        ctx.arc(0, 0, m.size * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#D8FFF4';
+        ctx.beginPath();
+        ctx.arc(0, 0, m.size * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = pal.particleColor;
+        ctx.beginPath();
+        ctx.arc(0, 0, m.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
   }
@@ -1547,17 +1985,53 @@ export class GameRenderer {
   }
 
   _drawAtmosphere(ctx, engine, pal, w, h, nowSec = 0, isCamp = false) {
-    // 顶部暖阳微光与边缘轻柔暗角
+    const biomeId = engine.biome.id;
     ctx.fillStyle = pal.ambientTint;
     ctx.fillRect(0, 0, w, h);
 
-    // 营地待机时叠加柔和斜射林间光束（绘本晨光/月光氛围）
+    // 第五章「星穹雪境」专属：天际流动极光幕布（营地与实战皆可见！）
+    if (biomeId === 'aurora') {
+      ctx.save();
+      const ribbons = [
+        { y: h * 0.12, amp: 24, spd: 0.7, col: 'rgba(92, 248, 212, 0.18)', thick: 72 },
+        { y: h * 0.22, amp: 30, spd: 0.55, col: 'rgba(116, 194, 255, 0.16)', thick: 82 },
+        { y: h * 0.08, amp: 18, spd: 0.9, col: 'rgba(184, 134, 255, 0.15)', thick: 64 },
+      ];
+      for (let r = 0; r < ribbons.length; r++) {
+        const rb = ribbons[r];
+        const grad = ctx.createLinearGradient(0, rb.y - rb.thick * 0.5, 0, rb.y + rb.thick);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(0.5, rb.col);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, rb.y);
+        for (let x = 0; x <= w; x += 48) {
+          const y = rb.y + Math.sin(x * 0.008 + nowSec * rb.spd + r * 2) * rb.amp;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, rb.y + rb.thick);
+        for (let x = w; x >= 0; x -= 48) {
+          const y = rb.y + rb.thick + Math.sin(x * 0.007 + nowSec * rb.spd + r * 2 + 1) * rb.amp * 0.8;
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 营地待机时叠加柔和斜射林间光束
     if (isCamp) {
       ctx.save();
       const beamCol =
-        engine.biome.id === 'moonlake'
+        biomeId === 'aurora'
+          ? 'rgba(156, 232, 255, 0.09)'
+          : biomeId === 'sakura'
+          ? 'rgba(255, 206, 224, 0.16)'
+          : biomeId === 'moonlake'
           ? 'rgba(148, 245, 224, 0.08)'
-          : engine.biome.id === 'maple'
+          : biomeId === 'maple'
           ? 'rgba(255, 214, 140, 0.12)'
           : 'rgba(255, 248, 200, 0.14)';
       ctx.fillStyle = beamCol;
@@ -1574,7 +2048,7 @@ export class GameRenderer {
       ctx.restore();
     }
 
-    // 第 3-1 关「迷雾夜巡」专属提灯驱雾光圈：每点亮 1 座祭坛，视野光圈永久扩大！
+    // 夜雾关卡（3-1 / 5-2）专属提灯驱雾光圈：每点亮 1 座祭坛，视野光圈永久扩大！
     const stageMod = engine.stage?.modifier;
     if (!isCamp && stageMod === 'night_fog' && engine.player) {
       const litCount = engine.shrinesLit || 0;
@@ -1582,9 +2056,9 @@ export class GameRenderer {
       const px = engine.player.x - engine.camera.x + w / 2;
       const py = engine.player.y - engine.camera.y + h / 2;
       const fog = ctx.createRadialGradient(px, py, baseR * 0.45, px, py, baseR * 1.45);
-      fog.addColorStop(0, 'rgba(10, 26, 30, 0)');
-      fog.addColorStop(0.62, 'rgba(10, 26, 30, 0.38)');
-      fog.addColorStop(1, 'rgba(8, 20, 24, 0.78)');
+      fog.addColorStop(0, 'rgba(10, 22, 34, 0)');
+      fog.addColorStop(0.62, 'rgba(10, 22, 34, 0.38)');
+      fog.addColorStop(1, 'rgba(8, 16, 28, 0.78)');
       ctx.fillStyle = fog;
       ctx.fillRect(0, 0, w, h);
       return;
@@ -1592,7 +2066,16 @@ export class GameRenderer {
 
     const vignette = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.36, w / 2, h / 2, Math.max(w, h) * 0.78);
     vignette.addColorStop(0, 'rgba(0,0,0,0)');
-    vignette.addColorStop(1, engine.biome.id === 'moonlake' ? 'rgba(9, 25, 26, 0.38)' : 'rgba(54, 42, 26, 0.16)');
+    vignette.addColorStop(
+      1,
+      biomeId === 'aurora'
+        ? 'rgba(10, 18, 38, 0.42)'
+        : biomeId === 'moonlake'
+        ? 'rgba(9, 25, 26, 0.38)'
+        : biomeId === 'sakura'
+        ? 'rgba(128, 52, 82, 0.14)'
+        : 'rgba(54, 42, 26, 0.16)'
+    );
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, w, h);
   }

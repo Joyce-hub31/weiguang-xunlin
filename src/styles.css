@@ -817,24 +817,24 @@ button:active:not(:disabled) {
   padding-left: 2px;
 }
 
-/* 底部 4 格游戏功能栏 */
+/* 底部 5 格游戏功能栏 */
 .camp-dock {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
 }
 
 .dock-btn {
   position: relative;
   background: linear-gradient(180deg, #fffaf0 0%, #eedfc0 100%);
-  border: 2.3px solid var(--ink);
-  border-radius: 15px;
-  padding: 9px 4px 8px;
+  border: 2.2px solid var(--ink);
+  border-radius: 14px;
+  padding: 9px 2px 7px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 900;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.82), 0 4px 0 rgba(56, 38, 29, 0.34);
 }
@@ -843,12 +843,16 @@ button:active:not(:disabled) {
   filter: brightness(1.04);
 }
 
+.dock-btn.skins-dock {
+  background: linear-gradient(180deg, #fff4f8 0%, #f7d6e3 100%);
+}
+
 .dock-btn.accent {
   background: linear-gradient(180deg, #fff3c7 0%, #f9d578 100%);
 }
 
 .dock-ico {
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.1;
 }
 
@@ -1152,12 +1156,21 @@ button:active:not(:disabled) {
 }
 
 /* 抽屉式天赋与图鉴 */
+.sheet-card {
+  padding-top: 0;
+}
+
 .sheet-header {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--paper);
+  padding: 15px 0 8px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 
 .sheet-header h2 {
@@ -1249,21 +1262,27 @@ button:active:not(:disabled) {
 
 .global-toast {
   position: absolute;
-  top: calc(58px + env(safe-area-inset-top));
+  top: calc(56px + env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
-  max-width: 88%;
+  width: max-content;
+  max-width: min(90%, 520px);
   background: rgba(52, 35, 25, 0.94);
   color: #fff8e4;
   font-size: 12.5px;
   font-weight: 800;
+  line-height: 1.38;
   padding: 8px 15px;
-  border-radius: 999px;
+  border-radius: 18px;
   border: 1.5px solid rgba(255, 228, 132, 0.55);
   z-index: 50;
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
   box-shadow: 0 8px 24px rgba(32, 22, 14, 0.32);
+}
+
+body[data-mode="pc"] .global-toast {
+  top: 15px;
 }
 
 /* ================= 双端适配：手机竖屏版 vs 电脑横屏版 ================= */
@@ -1732,4 +1751,283 @@ body[data-mode="pc"] .stages-sheet {
   font-weight: 800;
   color: #9e5a16;
 }
+
+/* ================= v3.0：5大场景标记、幻化衣橱（实时篝火预览）、图鉴永久战力 ================= */
+
+.world-pip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+  background: rgba(56, 38, 29, 0.1);
+  color: var(--ink-muted);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.world-pip.active {
+  background: #ffe08a;
+  border: 1.4px solid var(--ink);
+  color: var(--ink);
+  transform: scale(1.08);
+}
+
+.chapter-group.endless .chapter-title {
+  background: linear-gradient(90deg, rgba(40, 74, 126, 0.16) 0%, rgba(114, 72, 168, 0.14) 100%);
+  border-radius: 10px;
+  padding: 5px 8px;
+  color: #283f73;
+}
+
+.stage-row.endless-row {
+  background: linear-gradient(135deg, #f3f7ff 0%, #ede7ff 100%);
+  border-color: #46619c;
+}
+
+.stage-row.endless-row.selected {
+  background: linear-gradient(135deg, #e8f3ff 0%, #f4e6ff 100%);
+  border-color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+/* 小狐狸 5 阶幻化衣橱（透明轻遮罩，让篝火小狐狸实时变身展示不被遮挡！） */
+.skins-backdrop {
+  background: rgba(24, 16, 10, 0.16);
+  backdrop-filter: none;
+  align-items: flex-end;
+  padding: 10px;
+}
+
+.skins-sheet {
+  max-height: 45%;
+  padding: 0 13px 14px;
+}
+
+body[data-mode="pc"] .skins-backdrop {
+  align-items: center;
+  justify-content: flex-end;
+  padding: 18px 26px;
+}
+
+body[data-mode="pc"] .skins-sheet {
+  max-width: 470px;
+  max-height: 86%;
+  padding: 0 16px 16px;
+}
+
+.skins-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skin-card {
+  width: 100%;
+  text-align: left;
+  background: var(--paper-soft);
+  border: 2.2px solid rgba(56, 38, 29, 0.28);
+  border-radius: 15px;
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.skin-card:hover {
+  transform: translateY(-1px);
+  background: #fffdf5;
+}
+
+.skin-card.previewing {
+  border-color: #d96c8e;
+  background: #fff7fa;
+  box-shadow: 0 3px 0 rgba(217, 108, 142, 0.45);
+}
+
+.skin-card.equipped {
+  border-color: var(--ink);
+  background: linear-gradient(135deg, #fff9e2 0%, #ffefc2 100%);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.skin-card.locked {
+  background: #f0e7d5;
+}
+
+.skin-card.locked.previewing {
+  background: #fff6f9;
+  border-color: #b45a8c;
+}
+
+.skin-orb {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 2.2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.48);
+}
+
+.skin-tier-pill {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff8dc;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.skin-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.skin-head-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.skin-name {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.skin-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(224, 103, 146, 0.16);
+  color: #9e355c;
+}
+
+.skin-perk {
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #2c7342;
+}
+
+.skin-unlock {
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.skin-action-pill {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 5px 9px;
+  border-radius: 10px;
+  border: 1.8px solid var(--ink);
+  background: #fff9e8;
+  color: var(--ink);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.skin-action-pill.is-equipped {
+  background: #67be79;
+  color: #fffef7;
+}
+
+.skin-action-pill.is-preview {
+  background: #ffe1ef;
+  color: #8c2853;
+  border-color: #b45a8c;
+}
+
+.skin-action-pill.is-locked {
+  background: #e2d8c5;
+  color: #77685b;
+  border-color: rgba(56, 38, 29, 0.35);
+}
+
+/* 图鉴永久战力汇总 + 4阶里程碑羁绊 */
+.codex-sheet {
+  max-width: 520px;
+}
+
+body[data-mode="pc"] .codex-sheet {
+  max-width: 600px;
+}
+
+.codex-buff-summary {
+  background: linear-gradient(135deg, #eef9e8 0%, #fff4cf 100%);
+  border: 2px solid #488a55;
+  border-radius: 13px;
+  padding: 9px 11px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #245732;
+  margin-bottom: 9px;
+  line-height: 1.45;
+}
+
+.codex-milestones {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.milestone-chip {
+  background: var(--paper-soft);
+  border: 1.8px solid rgba(56, 38, 29, 0.24);
+  border-radius: 11px;
+  padding: 6px 8px;
+  font-size: 11px;
+  line-height: 1.32;
+  color: var(--ink-muted);
+}
+
+.milestone-chip.reached {
+  background: linear-gradient(135deg, #fff5cb 0%, #e7f8dc 100%);
+  border-color: #468a53;
+  color: var(--ink);
+}
+
+.milestone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 900;
+  margin-bottom: 2px;
+}
+
+.codex-buff-tag {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(59, 140, 81, 0.16);
+  color: #236939;
+}
+
+.codex-item.unknown .codex-buff-tag {
+  background: rgba(56, 38, 29, 0.1);
+  color: #77685c;
+}
+
 
